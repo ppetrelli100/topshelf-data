@@ -1570,6 +1570,18 @@
           "result": "clean",
           "n": 27,
           "at": "2026-10-13T19:59:40.225Z"
+        },
+        {
+          "result": "changes",
+          "n": 27,
+          "added": [
+            "Oda Austefjord"
+          ],
+          "removed": [
+            "Oda Bruland Austefjord"
+          ],
+          "fields": {},
+          "at": "2026-11-29T18:32:29.314Z"
         }
       ],
       "at": "2026-10-13T19:59:40.225Z"
