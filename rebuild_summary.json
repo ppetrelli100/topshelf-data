@@ -1,14 +1,200 @@
 {
-  "generated": "2026-11-24T13:47:53.602Z",
+  "generated": "2026-11-29T18:04:32.517Z",
   "applied": [],
   "players": {
     "before": 13478,
-    "after": 13478
+    "after": 13479
   },
   "removed": [],
-  "added": [],
-  "changedPlayers": 0,
-  "changedCells": 0,
-  "fieldDiffs": {},
-  "examples": []
+  "added": [
+    "meriguet|laure"
+  ],
+  "changedPlayers": 7,
+  "changedCells": 24,
+  "fieldDiffs": {
+    "Notable": 6,
+    "City": 2,
+    "State": 2,
+    "School": 2,
+    "Team": 2,
+    "College": 2,
+    "Country": 1,
+    "Soph": 1,
+    "Jr": 1,
+    "Sr": 1,
+    "Highest": 1,
+    "Yr1": 1,
+    "Yr2": 1,
+    "Yr3": 1
+  },
+  "examples": [
+    {
+      "pk": "benson|shay",
+      "name": "Shay Benson",
+      "field": "Notable",
+      "from": "",
+      "to": "Not in St. Thomas 11/13/26 Signing Day Announcement"
+    },
+    {
+      "pk": "chelko|sarah",
+      "name": "Sarah Chelko",
+      "field": "City",
+      "from": "",
+      "to": "Okemos"
+    },
+    {
+      "pk": "chelko|sarah",
+      "name": "Sarah Chelko",
+      "field": "State",
+      "from": "",
+      "to": "MI"
+    },
+    {
+      "pk": "chelko|sarah",
+      "name": "Sarah Chelko",
+      "field": "School",
+      "from": "",
+      "to": "Culver Academies"
+    },
+    {
+      "pk": "chelko|sarah",
+      "name": "Sarah Chelko",
+      "field": "Team",
+      "from": "",
+      "to": "Culver Academies"
+    },
+    {
+      "pk": "chelko|sarah",
+      "name": "Sarah Chelko",
+      "field": "College",
+      "from": "",
+      "to": "Colgate"
+    },
+    {
+      "pk": "davis|audrey",
+      "name": "Audrey Davis",
+      "field": "Notable",
+      "from": "",
+      "to": "Not announced in recruiting class by Wisconsin on 11/24"
+    },
+    {
+      "pk": "koch|maysie",
+      "name": "Maysie Koch",
+      "field": "Notable",
+      "from": "",
+      "to": "Not in St. Thomas 11/13/26 Signing Day Announcement"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Country",
+      "from": "CAN",
+      "to": "Intl"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "City",
+      "from": "",
+      "to": "Weisswasser"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "State",
+      "from": "",
+      "to": "GER"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "School",
+      "from": "",
+      "to": "Ontario Hockey Academy"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Team",
+      "from": "",
+      "to": "Ontario Hockey Academy"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "College",
+      "from": "",
+      "to": "Lindenwood"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Soph",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Jr",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Sr",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Highest",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Yr1",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Yr2",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Yr3",
+      "from": "",
+      "to": "WNT-O"
+    },
+    {
+      "pk": "poindl|charleen",
+      "name": "Charleen Poindl",
+      "field": "Notable",
+      "from": "",
+      "to": "Team Germany U18 2025,2026 (2X) Youth Olympics 2024, Senior Worlds"
+    },
+    {
+      "pk": "steward|rachel",
+      "name": "Rachel Steward",
+      "field": "Notable",
+      "from": "Moved from 2027-28 class, not in Penn State '27 class announcement",
+      "to": "Penn State Announced 11/25/26 via Insta"
+    },
+    {
+      "pk": "virnig|josephine",
+      "name": "Josephine Virnig",
+      "field": "Notable",
+      "from": "",
+      "to": "Not announced in recruiting class by Wisconsin on 11/24"
+    }
+  ]
 }
