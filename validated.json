@@ -2490,6 +2490,20 @@
           "result": "clean",
           "n": 30,
           "at": "2026-10-13T19:59:40.225Z"
+        },
+        {
+          "result": "changes",
+          "n": 30,
+          "added": [
+            "Maddie Smith",
+            "Katie Downey"
+          ],
+          "removed": [
+            "Maddie Smith",
+            "Katie Downey"
+          ],
+          "fields": {},
+          "at": "2026-11-29T18:38:46.262Z"
         }
       ],
       "at": "2026-10-13T19:59:40.225Z"
