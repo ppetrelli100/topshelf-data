@@ -65574,19 +65574,6 @@
         "prevSchool": "Bishop Kearney Selects"
       },
       {
-        "name": "Ellie Dimatos",
-        "pk": "dimatos|eleanor",
-        "y": "So",
-        "pos": "D",
-        "ht": "5-5",
-        "home": "Princeton",
-        "st": "NJ",
-        "ctry": "US",
-        "no": "4",
-        "sh": "R",
-        "prevSchool": "Junior Flyers"
-      },
-      {
         "name": "Chloe Brinson",
         "pk": "brinson|chloe",
         "y": "Fr",
@@ -65611,6 +65598,19 @@
         "no": "7",
         "sh": "R",
         "prevSchool": "Etobicoke Dolphins"
+      },
+      {
+        "name": "Ellie Dimatos",
+        "pk": "dimatos|eleanor",
+        "y": "So",
+        "pos": "D",
+        "ht": "5-5",
+        "home": "Princeton",
+        "st": "NJ",
+        "ctry": "US",
+        "no": "10",
+        "sh": "R",
+        "prevSchool": "Junior Flyers"
       },
       {
         "name": "Teja Gatfield",
@@ -65770,7 +65770,7 @@
       },
       {
         "name": "Ani Kozak",
-        "pk": "kozak|ani",
+        "pk": "kozak|eliana",
         "y": "Sr",
         "pos": "F",
         "ht": "5-9",
