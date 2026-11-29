@@ -2198,6 +2198,20 @@
           "result": "clean",
           "n": 22,
           "at": "2026-10-13T19:59:40.225Z"
+        },
+        {
+          "result": "changes",
+          "n": 22,
+          "added": [
+            "Ani Kozak"
+          ],
+          "removed": [
+            "Ani Kozak"
+          ],
+          "fields": {
+            "no": 1
+          },
+          "at": "2026-11-29T18:36:20.739Z"
         }
       ]
     },
