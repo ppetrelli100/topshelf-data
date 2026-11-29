@@ -1505,6 +1505,16 @@
           "result": "clean",
           "n": 26,
           "at": "2026-10-13T19:56:42.625Z"
+        },
+        {
+          "result": "changes",
+          "n": 25,
+          "added": [],
+          "removed": [
+            "Pusle Dyring-Andersen"
+          ],
+          "fields": {},
+          "at": "2026-11-29T18:28:00.197Z"
         }
       ],
       "at": "2026-10-13T19:56:42.625Z"
