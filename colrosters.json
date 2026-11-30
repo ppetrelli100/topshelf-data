@@ -56713,18 +56713,6 @@
         "prevSchool": "Flex School"
       },
       {
-        "name": "Pusle Dyring-Andersen",
-        "pk": "dyringandersen|pusle",
-        "y": "Sr",
-        "pos": "D",
-        "ht": "5-9",
-        "home": "Stockholm",
-        "st": "Sweden",
-        "ctry": "Europe",
-        "no": "15",
-        "prevSchool": "Kunskapsgymnasiet"
-      },
-      {
         "name": "Tatiana Blichova",
         "pk": "blichova|tatiana",
         "y": "So",
@@ -65586,19 +65574,6 @@
         "prevSchool": "Bishop Kearney Selects"
       },
       {
-        "name": "Ellie Dimatos",
-        "pk": "dimatos|eleanor",
-        "y": "So",
-        "pos": "D",
-        "ht": "5-5",
-        "home": "Princeton",
-        "st": "NJ",
-        "ctry": "US",
-        "no": "4",
-        "sh": "R",
-        "prevSchool": "Junior Flyers"
-      },
-      {
         "name": "Chloe Brinson",
         "pk": "brinson|chloe",
         "y": "Fr",
@@ -65623,6 +65598,19 @@
         "no": "7",
         "sh": "R",
         "prevSchool": "Etobicoke Dolphins"
+      },
+      {
+        "name": "Ellie Dimatos",
+        "pk": "dimatos|eleanor",
+        "y": "So",
+        "pos": "D",
+        "ht": "5-5",
+        "home": "Princeton",
+        "st": "NJ",
+        "ctry": "US",
+        "no": "10",
+        "sh": "R",
+        "prevSchool": "Junior Flyers"
       },
       {
         "name": "Teja Gatfield",
@@ -65782,7 +65770,7 @@
       },
       {
         "name": "Ani Kozak",
-        "pk": "kozak|ani",
+        "pk": "kozak|eliana",
         "y": "Sr",
         "pos": "F",
         "ht": "5-9",
@@ -66532,6 +66520,7 @@
         "st": "NS",
         "ctry": "Canada",
         "no": "1",
+        "sh": "L",
         "prevSchool": "West Kent Steamers"
       },
       {
@@ -66544,6 +66533,7 @@
         "st": "MT",
         "ctry": "US",
         "no": "2",
+        "sh": "L",
         "prevSchool": "Bishop Kearney Selects"
       },
       {
@@ -66555,7 +66545,8 @@
         "home": "Andover",
         "st": "MN",
         "ctry": "US",
-        "no": "3"
+        "no": "3",
+        "sh": "R"
       },
       {
         "name": "Shayla Beaudette",
@@ -66579,6 +66570,7 @@
         "st": "IL",
         "ctry": "US",
         "no": "5",
+        "sh": "L",
         "prevSchool": "Chicago Mission"
       },
       {
@@ -66603,6 +66595,7 @@
         "st": "IL",
         "ctry": "US",
         "no": "7",
+        "sh": "L",
         "prevSchool": "Chicago Mission"
       },
       {
@@ -66615,6 +66608,7 @@
         "st": "MN",
         "ctry": "US",
         "no": "8",
+        "sh": "R",
         "prevSchool": "Edina High School"
       },
       {
@@ -66627,6 +66621,7 @@
         "st": "ON",
         "ctry": "Canada",
         "no": "9",
+        "sh": "L",
         "prevSchool": "Oakville Hornets"
       },
       {
@@ -66639,13 +66634,14 @@
         "st": "MI",
         "ctry": "US",
         "no": "11",
+        "sh": "R",
         "prevSchool": "Little Caesars"
       },
       {
         "name": "Brynn Holvenstot",
         "pk": "holvenstot|brynn",
         "y": "Fr",
-        "pos": "D",
+        "pos": "F",
         "ht": "5-7",
         "home": "Fond Du Lac",
         "st": "WI",
@@ -66663,6 +66659,7 @@
         "st": "NY",
         "ctry": "US",
         "no": "14",
+        "sh": "R",
         "prevSchool": "Shattuck St. Mary's"
       },
       {
@@ -66675,6 +66672,7 @@
         "st": "IL",
         "ctry": "US",
         "no": "15",
+        "sh": "L",
         "prevSchool": "Chicago Mission"
       },
       {
@@ -66699,6 +66697,7 @@
         "st": "ON",
         "ctry": "Canada",
         "no": "21",
+        "sh": "L",
         "prevSchool": "Etobicoke"
       },
       {
@@ -66711,6 +66710,7 @@
         "st": "PA",
         "ctry": "US",
         "no": "22",
+        "sh": "L",
         "prevSchool": "Philadelphia Jr. Flyers"
       },
       {
@@ -66735,6 +66735,7 @@
         "st": "ON",
         "ctry": "Canada",
         "no": "24",
+        "sh": "R",
         "prevSchool": "Mississauga Jr. Hurricanes"
       },
       {
@@ -66747,6 +66748,7 @@
         "st": "Czechia",
         "ctry": "Europe",
         "no": "26",
+        "sh": "L",
         "prevSchool": "MoDo"
       },
       {
@@ -66795,6 +66797,7 @@
         "st": "PA",
         "ctry": "US",
         "no": "30",
+        "sh": "L",
         "prevSchool": "Bishop Kearney Selects"
       },
       {
