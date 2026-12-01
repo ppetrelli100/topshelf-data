@@ -13,6 +13,8 @@ v2 is a transparent scorecard (replaces the per-age logistic + stepped isotonic 
   3. Range = fixed log-odds half-width by how much is known (widest for U15-only).
 The weights are judgement anchored on observed D1 rates for 2006-2009 births; edit the WEIGHTS block to tune.
 The tier-if-D1 model is unchanged (multinomial logistic, weak signal).
+Excluding NEWHA (the page's default view): rating x (1 - share), where share = the part of past D1 commits at a similar rating
+who went to a NEWHA school (one fitted curve, see NEWHA below). It lowers low ratings much more than high ones and keeps the order.
 """
 import json,os,re,sys,math,collections as C
 import numpy as np
@@ -443,6 +445,29 @@ import datetime
 
 tclf,tmu,tsd=tier_model(); SEEN={x['pk'] for x in train}
 CSORT={}; out=[]; HALF17=set(); U15TOP=set()   # top-half U16/17 players; players with only a top-quartile U15
+# NEWHA: the chance a D1 player lands at a NEWHA school falls steadily as the rating rises (about 58% of past D1 players rated
+# under 15, 18% at 55-75, under 5% at 90+). Fitted on D1 skaters from resolved birth years, each scored as they stood at each age
+# (2009s are left out: still committing, and NEWHA schools tend to commit late). All NEWHA schools are tier 4.
+NEWHA={k for k,v in d1.items() if v.get('conference')=='NEWHA'}
+NEWHA_YEARS={15:(2008,),16:(2007,2008),17:(2006,2007,2008)}
+nx_,ny_=[],[]
+for a_,yrs_ in NEWHA_YEARS.items():
+    for x_ in rows:
+        if x_['by'] in yrs_ and x_['y'] and x_['pos']!='G':
+            nx_.append([logit(score(x_['pk'],x_['by'],x_['by']+a_)['p'])]); ny_.append(int(M[x_['pk']]['College'] in NEWHA))
+nclf_=LogisticRegression(C=1e6,max_iter=1000).fit(nx_,ny_); NW_A,NW_B=float(nclf_.intercept_[0]),float(nclf_.coef_[0][0])
+assert NW_B<0   # if this ever flips, the excluded view would need rethinking
+def newha_share(p): return inv(NW_A+NW_B*logit(min(max(p,1e-4),1-1e-4)))
+def outside(p): return p*(1-newha_share(p))
+def label_x(s_):
+    e=s_['e']; return scale(outside(s_['p']),e['top'],middle(e),e['q17'] is None,outside(s_['hi']) if e['age']==15 else None)
+btx={a:{s_:[0,0] for s_ in SCALE} for a in PAST}   # same check as bt, for the excluding-NEWHA words (success = D1 outside NEWHA)
+for a,yrs in PAST.items():
+    for x in rows:
+        if x['by'] not in yrs or x['pos']=='G' or (a==17 and not resolved(x)): continue
+        lab=label_x(score(x['pk'],x['by'],x['by']+a))
+        btx[a][lab][0]+=1; btx[a][lab][1]+=int(x['y'] and M[x['pk']]['College'] not in NEWHA)
+XROW={}
 for pk in sorted(pop):
     p=M.get(pk)
     if not p or p.get('Country')!='US' or not isinstance(p.get('BirthYr'),int) or not (2007<=p['BirthYr']<=2011): continue
@@ -467,6 +492,7 @@ for pk in sorted(pop):
     out.append([pk,p['Name'],by,x['pos'],age,round(s_['p'],3),cm,col or '',(d1[col]['tier'] if col in d1 else ''),[round(float(v),3) for v in tp],drivers(pk,by,fa),s_['club'] or '',
                 (p['Grad'] if isinstance(p.get('Grad'),int) else by+18),label(s_),near5(s_['lo']),near5(s_['hi']),
                 {15:'Low',16:'Medium',17:'High'}[age],NOTE[age]%by,fa,bwhy])
+    XROW[pk]=[round(outside(s_['p']),3),near5(outside(s_['lo'])),near5(outside(s_['hi'])),label_x(s_),round(newha_share(s_['p']),3)]
 # list order only (rating, label and range are untouched): a top-half U16/17 result sorts above everyone who has just a
 # top-quartile U15. Past D1 share: about 82% against 75%. Applied within each class, so classes with no such U15 players are unaffected.
 ceil=C.defaultdict(float)
@@ -474,24 +500,28 @@ for r in out:
     if r[0] in U15TOP: ceil[r[12]]=max(ceil[r[12]],r[5])
 for r in out: r.append(round(ceil[r[12]]+r[5]/1000,6) if r[0] in HALF17 and r[5]<=ceil.get(r[12],0) else r[5])
 for r in out:
-    _,rk_,major_,_=exposure(r[0]); r+= [CSORT[r[0]],[rk_,int(major_)],CTPE.get(r[0])]
+    _,rk_,major_,_=exposure(r[0]); r+= [CSORT[r[0]],[rk_,int(major_)],CTPE.get(r[0]),XROW[r[0]]]
 # projected positions for each recruiting class: D1 players due to graduate as seniors the spring before it arrives, minus the
 # players assumed to stay for a 5th year (FIFTH is only the default; the page has a slider and does the subtraction and the split).
 # Counted from the latest rosters (this year's Sr/Jr/So/Fr become the next four classes' graduating seniors); redshirts count with their class year.
 FIFTH=40
 rosters_=json.load(open(D+'colrosters.json')); season=max(rosters_); first=int(season[:4])+1
-def d1list_(s): return [p for school,l in rosters_[s].items() if school in d1 for p in l]
+def d1list_(s,skip=()): return [p for school,l in rosters_[s].items() if school in d1 and school not in skip for p in l]
 def pos_(p): c=str(p.get('pos') or '')[:1].upper(); return c if c in ('F','D','G') else ''
 positions={}
 for i,yr_ in enumerate(['Sr','Jr','So','Fr']):
     c_=C.Counter(pos_(p) for p in d1list_(season) if str(p.get('y') or '').replace('R-','')==yr_)
     positions[str(first+i)]=dict(seniors=sum(c_.values()),now=yr_,season=season,byPos={k:c_[k] for k in ('F','D','G')})
+    c_=C.Counter(pos_(p) for p in d1list_(season,NEWHA) if str(p.get('y') or '').replace('R-','')==yr_)
+    positions[str(first+i)]['x']=dict(seniors=sum(c_.values()),byPos={k:c_[k] for k in ('F','D','G')})
 # US positions: the share of past D1 commits who were American, by position, applied (on the page) to each class's projected positions.
 # "Past" = commit classes that have already arrived (arrival season no later than the latest rosters); later classes are still committing.
 past_=[x for x in json.load(open(D+'commits.json')) if x.get('College') in d1 and re.match(r'\d{4}-\d\d$',str(x.get('EST. ARRIVAL') or '')) and x['EST. ARRIVAL']<=season]
-tot_=C.Counter(pos_({'pos':x.get('POS')}) for x in past_); am_=C.Counter(pos_({'pos':x.get('POS')}) for x in past_ if x.get('Country')=='USA')
 arr_=sorted({int(x['EST. ARRIVAL'][:4]) for x in past_})
-usShare=dict(first=arr_[0],last=arr_[-1],byPos={k:dict(us=am_[k],commits=tot_[k]) for k in ('F','D','G')})
+def shares_(l):
+    tot_=C.Counter(pos_({'pos':x.get('POS')}) for x in l); am_=C.Counter(pos_({'pos':x.get('POS')}) for x in l if x.get('Country')=='USA')
+    return {k:dict(us=am_[k],commits=tot_[k]) for k in ('F','D','G')}
+usShare=dict(first=arr_[0],last=arr_[-1],byPos=shares_(past_),x=shares_([x for x in past_ if x.get('College') not in NEWHA]))
 # spots already taken: D1 commits listed so far for each class, by position (all and American). "later" (junior and senior
 # classes only) = the average number of commits that classes already on campus added after this same date at the same stage.
 def day_(x):
@@ -500,28 +530,37 @@ def day_(x):
 def arrive_(y): return f'{y}-{(y+1)%100:02d}'
 D1C_=[x for x in json.load(open(D+'commits.json')) if x.get('College') in d1]
 today_=datetime.date.today()
-for yr_,v_ in positions.items():
-    cl_=[x for x in D1C_ if x.get('EST. ARRIVAL')==arrive_(int(yr_))]
-    v_['committed']={k:dict(n=sum(pos_({'pos':x.get('POS')})==k for x in cl_),
-                            us=sum(pos_({'pos':x.get('POS')})==k and x.get('Country')=='USA' for x in cl_)) for k in ('F','D','G','')}
-    if int(yr_)-int(season[:4]) not in (1,2): continue
+def taken_(yr_,commits_):
+    """-> committed spots for a class, plus (junior and senior classes) the average later commits of classes now on campus"""
+    cl_=[x for x in commits_ if x.get('EST. ARRIVAL')==arrive_(int(yr_))]
+    got_=dict(committed={k:dict(n=sum(pos_({'pos':x.get('POS')})==k for x in cl_),
+                                us=sum(pos_({'pos':x.get('POS')})==k and x.get('Country')=='USA' for x in cl_)) for k in ('F','D','G','')})
+    if int(yr_)-int(season[:4]) not in (1,2): return got_
     after_={}
     for a_ in arr_:
         shift_=a_-int(yr_)
         cut_=today_.replace(year=today_.year+shift_,day=min(today_.day,28) if today_.month==2 else today_.day)
-        l_=[x for x in D1C_ if x.get('EST. ARRIVAL')==arrive_(a_) and day_(x)]
+        l_=[x for x in commits_ if x.get('EST. ARRIVAL')==arrive_(a_) and day_(x)]
         if any(day_(x)<=cut_ for x in l_):       # only classes already being tracked at that date
             after_[a_]=C.Counter(pos_({'pos':x.get('POS')}) for x in l_ if day_(x)>cut_)
     if after_:
-        v_['later']=dict(classes=sorted(after_),all=sum(sum(c.values()) for c in after_.values())/len(after_),
-                         **{k:sum(c[k] for c in after_.values())/len(after_) for k in ('F','D','G')})
+        got_['later']=dict(classes=sorted(after_),all=sum(sum(c.values()) for c in after_.values())/len(after_),
+                           **{k:sum(c[k] for c in after_.values())/len(after_) for k in ('F','D','G')})
+    return got_
+for yr_,v_ in positions.items():
+    v_.update(taken_(yr_,D1C_))
+    v_['x'].update(taken_(yr_,[x for x in D1C_ if x.get('College') not in NEWHA]))
 meta=dict(built=datetime.date.today().isoformat(),model='v2 scorecard',
           note='Rating scale + range for US players in the recruited pool; camp-led scorecard; club and TPE game data adjust it where camps say less.',
-          fields=['pk','name','by','pos','asofAge','centre','committedTo','college','tier','tierProbs(1-4|D1)','drivers','club','gradYr','scale','lo','hi','info','infoNote','factors[group,sign,strength,text,short,certainty]','bandWhy','sortKey','campSort','team[mhrRank,majorPipeline]','clubTpe[quartile,level,season,gp]'],
+          fields=['pk','name','by','pos','asofAge','centre','committedTo','college','tier','tierProbs(1-4|D1)','drivers','club','gradYr','scale','lo','hi','info','infoNote','factors[group,sign,strength,text,short,certainty]','bandWhy','sortKey','campSort','team[mhrRank,majorPipeline]','clubTpe[quartile,level,season,gp]','exNewha[centre,lo,hi,scale,newhaShare]'],
+          newha=dict(schools=sorted(NEWHA),a=round(NW_A,4),b=round(NW_B,4),n=len(ny_)),backtestX={str(a):v for a,v in btx.items()},
           n=len(out),positions=positions,usShare=usShare,fifth=FIFTH,tpeBuilt=tpe_built,train=len(train),majorClubs=sorted(MAJOR),scale=SCALE,backtest={str(a):v for a,v in bt.items()})
 json.dump(dict(meta=meta,rows=out),open(os.path.join(D,'..','hockeyfile','d1prob.json'),'w'),separators=(',',':'))
 print('CHECK against past players (n, share who went D1) by age and rating')
 for a in bt: print(' age',a,{s_:(v[0],round(v[1]/v[0],2) if v[0] else None) for s_,v in bt[a].items()})
+print('CHECK excluding NEWHA (n, share who went D1 outside NEWHA)')
+for a in btx: print(' age',a,{s_:(v[0],round(v[1]/v[0],2) if v[0] else None) for s_,v in btx[a].items()})
+print('NEWHA schools:',', '.join(sorted(NEWHA)),'| curve',round(NW_A,3),round(NW_B,3),'on',len(ny_))
 print('camp rows skipped (birth year does not fit the camp):',BADROWS)
 print('major pipeline clubs:',', '.join(sorted(MAJOR)))
 print('wrote d1prob.json',len(out),'players')
