@@ -1548,6 +1548,11 @@
   ],
   "pkExceptions": [
     {
+      "pk": "carroll|violet",
+      "school": "Middlesex",
+      "to": "carroll|violet2030"
+    },
+    {
       "pk": "king|olivia",
       "school": "Maine",
       "to": "king|oliviame"
