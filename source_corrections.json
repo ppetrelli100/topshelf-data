@@ -40,6 +40,7 @@
     {"source": "ccm", "personkey": "landry|annabelle", "field": "Position", "from": "Defense", "to": "Forward", "note": "Lovell Academy website roster (16U Tier 1, Nov 2026) lists Annabelle Landry as Forward; roster already F", "added": "2026-11-20", "applied": "2026-11-21"},
     {"source": "ndc", "personkey": "tyksinski|addison", "field": "Position", "from": "D", "to": "F", "note": "Lovell Academy website roster (16U Tier 1, Nov 2026) lists Addison Tyksinski as Forward; roster already F", "added": "2026-11-20", "applied": "2026-11-21"},
     {"source": "ndc", "personkey": "tyksinski|addison", "field": "Position", "from": "Defense", "to": "Forward", "note": "Lovell Academy website roster (16U Tier 1, Nov 2026) lists Addison Tyksinski as Forward; roster already F", "added": "2026-11-20", "applied": "2026-11-21"},
-    {"source": "nepsac", "personkey": "goffredo|julianna", "field": "Name", "from": "Julianna Goffredo", "to": "Juliana Goffredo", "note": "Tabor roster spelling; RPI/colrosters/TPE use Juliana", "applied": "2026-11-23"}
+    {"source": "nepsac", "personkey": "goffredo|julianna", "field": "Name", "from": "Julianna Goffredo", "to": "Juliana Goffredo", "note": "Tabor roster spelling; RPI/colrosters/TPE use Juliana", "applied": "2026-11-23"},
+    {"source": "tourn", "personkey": "tierney|mackenzie", "field": "Grad", "from": "2029", "to": "2030", "note": "Reclass: Middlesex 2026-27 roster (PM confirmed Dec 4 2026)", "added": "2026-12-04", "applied": "2026-12-04"}
   ]
 }

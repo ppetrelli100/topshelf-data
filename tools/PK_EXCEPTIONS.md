@@ -22,3 +22,4 @@ one, so the context isn't lost if it needs revisiting.
 Add a row here whenever a new `pkExceptions` entry is added, even a brief
 one -- better a placeholder note to fill in later than losing the context
 entirely.
+| `carroll\|violet` | School: Middlesex | `carroll\|violet2030` | Dec 2026: two players. Original: 2025, forward, Milton MA, Williston, Holy Cross (stays base key). New: 2030, goalie, Hanover NH, Middlesex. |
