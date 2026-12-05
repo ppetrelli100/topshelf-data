@@ -33,7 +33,7 @@ for s in spec['games']:
         d.update(player_id='tpe:%d' % r['player_id'], team_id='tpe:%d' % r['team_id'], team_name=tname[r['team_id']],
                  is_opponent=0 if r['team_id'] == htid else 1, position=r['position'], first_name=r['first'], last_name=r['last'])
         out.append(d)
-    g = dict(D); g.update({k: s[k] for k in ('result', 'overtime') if k in s})
+    g = dict(D); g.update({k: s[k] for k in ('result', 'overtime', 'age_bracket', 'event_type', 'league_family', 'country_guess') if k in s})
     games.append(dict(tpe_id=s['tpe_id'], gid=str(uuid.uuid5(uuid.NAMESPACE_URL, 'tpe-game:%d' % s['tpe_id'])), game_date=s['date'], season=season_of(s['date']),
         tracked_team=hn, opponent=an, score_for=s['home_score'], score_against=s['away_score'], result=g['result'], overtime=g['overtime'],
         age_bracket=g['age_bracket'], event_type=g['event_type'], league_family=g['league_family'], country_guess=g['country_guess'],
