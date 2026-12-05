@@ -1377,6 +1377,510 @@
    "tracked_team": "Winchendon School Wapiti U19 W",
    "opponent": "Bay State Breakers U19 (Green) W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178897,
+   "gid": "ff4cf000-b9f0-5925-9180-db40142cfd56",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "London Devilettes U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176748,
+   "gid": "f708acd6-d992-5180-9de0-9af5ebb9fc1a",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "NAHA Winter Hawks U19 White W",
+   "opponent": "Northwood School Huskies U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174330,
+   "gid": "384361fa-a33a-5acd-8506-cc634c57b9e5",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-15",
+   "tracked_team": "Mount Academy Saints U19 W",
+   "opponent": "NAHA Winter Hawks U19 White W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174326,
+   "gid": "e947a83d-c0d8-5762-a2b3-ce6465a5c35e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-13",
+   "tracked_team": "NAHA Winter Hawks U19 White W",
+   "opponent": "Northwood School Huskies U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176914,
+   "gid": "2501b647-7605-5c7b-8e95-f943e7cbcfa0",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Fox Motors U16",
+   "opponent": "Belle Tire U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176913,
+   "gid": "ba26f148-1aa9-513d-8e2b-61bd68b3e5d5",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Compuware U16",
+   "opponent": "Fox Motors U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177015,
+   "gid": "48a22a74-a803-5d69-b316-d775f75996e2",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Chicago Mission U14 W",
+   "opponent": "Philadelphia Jr. Flyers U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177040,
+   "gid": "128682d8-44b4-5612-afd7-af0e7daaeb6c",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Toronto Leaside Wildcats U15 AA W",
+   "opponent": "Philadelphia Jr. Flyers U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176870,
+   "gid": "f7279870-607c-584b-b4ab-eda38a7cb9ef",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Philadelphia Jr. Flyers U14 T1",
+   "opponent": "Toronto Leaside Wildcats U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176878,
+   "gid": "53298f35-7b3d-5d41-b9df-ad15c3aba66b",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Windy City Storm U14 W",
+   "opponent": "Philadelphia Jr. Flyers U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176872,
+   "gid": "65d39855-0a76-5aa0-94cc-46988ab4940f",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Little Caesars 14U W",
+   "opponent": "North York Storm U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176880,
+   "gid": "004dea2c-6061-5d54-80a9-0450dddf3772",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Chicago Mission U14 W",
+   "opponent": "Little Caesars 14U W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176864,
+   "gid": "8b37ac38-805d-5363-9b1f-cbca77c09551",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Little Caesars 14U W",
+   "opponent": "Milwaukee Jr. Admirals U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176869,
+   "gid": "8f3f291a-2385-586f-9741-a0eaba8bfe4a",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Chicago Mission U14 W",
+   "opponent": "Milwaukee Jr. Admirals U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177011,
+   "gid": "4e338f82-0db0-558d-9f65-78e93024ab71",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Little Caesars U16 W",
+   "opponent": "Philadelphia Jr. Flyers U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177045,
+   "gid": "f3984f63-ae5d-551d-8922-546a04afc635",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Team Illinois U16",
+   "opponent": "Philadelphia Jr. Flyers U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176873,
+   "gid": "498c3790-77ff-5c78-a1a8-753c49ce1514",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Philadelphia Jr. Flyers U16 T1",
+   "opponent": "Durham West Lightning U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176865,
+   "gid": "5b8ee8b7-c524-5bcd-b4a2-8d79b67d3b90",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Fox Motors U16 W",
+   "opponent": "Philadelphia Jr. Flyers U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178900,
+   "gid": "83816174-b2e1-52fb-b462-a0a1dfeda4da",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Oakville Hornets U18 AA",
+   "opponent": "Little Caesars U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176871,
+   "gid": "77a85183-bcb3-5bfb-8628-8ce3598dca22",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Milwaukee Jr. Admirals U16 W",
+   "opponent": "Little Caesars U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176877,
+   "gid": "2ccca78f-8247-574d-98a5-7887e5bd107e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Little Caesars U16 W",
+   "opponent": "Toronto Leaside Wildcats U18 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176867,
+   "gid": "e400ed52-5826-53be-8f89-d7bfae6100b1",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Little Caesars U16 W",
+   "opponent": "Belle Tire U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178904,
+   "gid": "08aab291-9b50-5dd9-acd0-596a3ec40d28",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Ottawa Lady Senators U18 AA",
+   "opponent": "Chicago Mission U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176719,
+   "gid": "d284c17f-2aca-532c-9f82-172e4674e824",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "Connecticut Polar Bears U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176717,
+   "gid": "b214df0d-b156-5c0c-b467-4bfdd9bb071d",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shattuck St. Marys U16 W",
+   "opponent": "Chicago Mission U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176718,
+   "gid": "05af021b-c949-5e99-8f5d-25281ac17af8",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "NAHA Winter Hawks U16 Red W",
+   "opponent": "Chicago Mission U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177013,
+   "gid": "59e775c5-3b5c-5380-9382-bac6a8649e3c",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Team Illinois U19 W",
+   "opponent": "Philadelphia Jr. Flyers U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176876,
+   "gid": "5e19d01d-401b-57e6-b226-c3c66b02eff3",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Belle Tire U19 T1 W",
+   "opponent": "Philadelphia Jr. Flyers U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177006,
+   "gid": "7ebbe3e1-fc5e-5b93-a2bc-f6f0db4a5d9e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Milwaukee Jr. Admirals U19 W",
+   "opponent": "Philadelphia Jr. Flyers U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176861,
+   "gid": "4350d8d5-a2f5-5fdd-9b51-3e0b9cf4d608",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Philadelphia Jr. Flyers U19 T1 W",
+   "opponent": "Team Illinois U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178868,
+   "gid": "64c06d59-abd4-5fce-b0e2-7cede7e15b4e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Brampton Jr. Canadettes U22 W",
+   "opponent": "Little Caesars U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177014,
+   "gid": "5909f0b5-3850-540f-9523-04471e97fc4b",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Little Caesars U19 W",
+   "opponent": "Belle Tire U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177044,
+   "gid": "5e62d67a-7bd8-5ef8-83a6-e7238ebe619e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Little Caesars U19 W",
+   "opponent": "Team Illinois U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176875,
+   "gid": "9fa81e9b-2f01-5ab0-b6d6-d76fe49aa114",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Little Caesars U19 W",
+   "opponent": "Milwaukee Jr. Admirals U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176862,
+   "gid": "7c456323-5893-58e2-aba6-abd2074b66c5",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Little Caesars U19 W",
+   "opponent": "London Devilettes U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178853,
+   "gid": "e77c294a-ad63-5a89-9d04-577e28fea6c5",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Mission 19",
+   "opponent": "Barrie Sharks U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178863,
+   "gid": "4f0a7669-96c1-50ab-9a8b-163cda7caf26",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Bluewater Hawks U22 W",
+   "opponent": "Mission 19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176745,
+   "gid": "44731368-cba0-5855-8659-cd53ec83bee7",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Mission 19",
+   "opponent": "Northwood School Huskies U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176573,
+   "gid": "93a37b25-a975-5f46-b065-13c37e0c09dd",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shattuck St. Marys U19",
+   "opponent": "Mission 19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176744,
+   "gid": "3b623d59-d04d-5e02-9459-a0760d1d3e44",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Mission 19",
+   "opponent": "Boston Americans U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176575,
+   "gid": "1e74eaad-c90f-5395-8b6a-d1c4617cdc8e",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Shattuck St. Marys U19",
+   "opponent": "Bishop Kearney Selects 19U",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176574,
+   "gid": "47545948-55e2-575d-8416-2f4bacb0fa52",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Northwood School Huskies U19 W",
+   "opponent": "Shattuck St. Marys U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176723,
+   "gid": "61c1ec58-f77c-57c3-b3c4-e1e786b52f98",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "NAHA Winter Hawks U16 Red W",
+   "opponent": "Shattuck St. Marys U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176722,
+   "gid": "756ef034-6efb-5ac9-8229-5a3ffbfab204",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shattuck St. Marys U16 W",
+   "opponent": "Connecticut Polar Bears U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176720,
+   "gid": "0af0b695-98d8-5e31-826b-8978dceef6bd",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "NAHA Winter Hawks U16 Red W",
+   "opponent": "Shattuck St. Marys U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176721,
+   "gid": "962a59f4-03e9-56f8-ba65-ba2115a0eb9c",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Bishop Kearney U16",
+   "opponent": "Shattuck St. Marys U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174302,
+   "gid": "7cb656a6-f5b8-5166-9e20-a2e67fd6f3ed",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-13",
+   "tracked_team": "Stanstead College Spartans U16 (Prep) W",
+   "opponent": "NAHA Winter Hawks U16 Red W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174314,
+   "gid": "d9967a2b-e987-52b8-b029-19661df00628",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-15",
+   "tracked_team": "Mount Academy Saints U16 (Prep) W",
+   "opponent": "Winchendon School Wapiti U16 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174303,
+   "gid": "b4875052-978e-5e93-8979-16b7358954b1",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-14",
+   "tracked_team": "Stanstead College Spartans U16 (Prep) W",
+   "opponent": "Winchendon School Wapiti U16 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174315,
+   "gid": "c2e4a0b3-b139-55e7-929b-f108bdfd06a9",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-13",
+   "tracked_team": "Washington Pride U16 W",
+   "opponent": "Winchendon School Wapiti U16 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 174316,
+   "gid": "0d44aad4-5611-5bde-bc66-883c37f66e3c",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-13",
+   "tracked_team": "College Bourget Voltigeurs U16 (Prep) W",
+   "opponent": "Winchendon School Wapiti U16 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177012,
+   "gid": "58e50f24-97a4-539c-afd8-a530ffe3a6d7",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Belle Tire U16 T1",
+   "opponent": "Fox Motors U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177046,
+   "gid": "bbb85dd2-fb72-50a1-9fa2-890cd01fb934",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Durham West Lightning U18 AA",
+   "opponent": "Fox Motors U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176874,
+   "gid": "dfb7b02a-d9cd-5a51-aaa2-af160ae99c07",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Team Illinois U16",
+   "opponent": "Fox Motors U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176879,
+   "gid": "67e77bc8-6b78-594f-9d23-97cec5b2c1e9",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Fox Motors U16 W",
+   "opponent": "Durham West Lightning U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176881,
+   "gid": "77730c99-8695-559f-8c12-94f05938af11",
+   "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Team Illinois U16",
+   "opponent": "Philadelphia Jr. Flyers U16 T1",
+   "status": "active"
   }
  ],
  "absorbed": []
