@@ -10,11 +10,11 @@ import pandas as pd
 import numpy as np
 
 HOME = os.path.expanduser('~')
-EXP = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HOME, 'mnt/Hub Export 2026-10-31')
-TSD = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HOME, 'mnt/topshelf-data')
+EXP = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'raw', 'hub-2026-10-31')
+TSD = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(TSD, 'hub')
 os.makedirs(OUT, exist_ok=True)
-rd = lambda f, **k: pd.read_csv(os.path.join(EXP, f), low_memory=False, **k)
+rd = lambda f, **k: pd.read_csv(os.path.join(EXP, f if os.path.exists(os.path.join(EXP, f)) else f + '.gz'), low_memory=False, **k)
 
 # ---------- dimensions ----------
 season = rd('season.csv')
