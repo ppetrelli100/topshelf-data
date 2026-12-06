@@ -1,0 +1,18 @@
+# "Get [game] from TPE" -- the one routine for TopShelf AND NEPSAC (Dec 6, 2026)
+One standard capture feeds both sites. No shot maps / passing detail (those are a separate "deep capture", on request only).
+Needs the user's Chrome (Claude in Chrome) signed in to TPE and GitHub. No tokens. Not possible from a phone's Chrome (no extensions).
+
+1. Find the game: TPE home page (portal.tpeteam.com/premium/home) recent activity, click Analytics on the row; the game id is in the page requests (gameIds=NNN) / the row. Team ids: GET /api/teams with header X-Auth-Token = localStorage 'auth-key' (inside the page).
+2. Capture: run tools/tpe_capture.js in the TPE tab (GAME_ID filled in). Data ends up in window.name (the tool output is truncated at ~1 KB, so it cannot be read back directly).
+3. Hand-off: in the same tab navigate to https://github.com/ppetrelli100/topshelf-data/new/main?filename=hub_extras/inbox/tpe_game_<id>.json . window.name survives the cross-site navigation.
+   Paste into the editor: el=document.querySelector('.cm-content'); el.focus(); dispatch a ClipboardEvent('paste') with DataTransfer text/plain = window.name; then click "Commit changes..." and the green Commit button (commit to main).
+   (Several games: join as one file only if converter is extended; default = one file per game.)
+4. Cloud side (sandbox clone of topshelf-data, git pull first):
+   - cp hub_extras/inbox/tpe_game_<id>.json /tmp/cap/ ; write hub_extras/spec_<date>_<name>.json (team_ids from step 1, alias {}, "roster_school": {portal team name: NEPSAC school} for NEPSAC teams so placeholder players are named from the roster by jersey; games[] with tpe_id/date/home/away/scores/competition; home = first team listed on the portal)
+   - python3 tools/make_extra_batch.py SPEC /tmp/cap hub_extras/batch_<date>_<name>.json   (checks goals vs score; a mismatch = stop and look)
+   - git mv hub_extras/inbox/tpe_game_<id>.json hub_extras/captures/
+   - python3 tools/build_hub_json.py ; python3 tools/build_hub_hudl.py ; python3 tools/build_hub_d1.py   (~3 min total; run in the background and poll; commit all hub/*.json together)
+   - commit + push topshelf-data (updates TopShelf incl. the TPE tab D1 Overlay; data is served live, no site rebuild)
+5. NEPSAC (clone ppetrelli100/nepsac): python3 -I tools/import_hub_capture.py /path/to/topshelf-data <id> ; python3 tools/build_toi.py ; python3 tools/build_scout.py /path/to/topshelf-data/hub/hub_toi.json ; commit data/*.json + push (auto-deploys). Skips games where both teams are not NEPSAC schools.
+6. Verify: fetch https://topshelf.pages.dev/data/hub/hub_meta.json (built date) and a player's rows in hub_d1_ps.json from a signed-in Chrome tab; for NEPSAC check data/tpe_games.json on origin/main.
+Known gaps: TPE team-name placeholder players are only named when the team is in roster_school (jersey -> roster name); period scores are blank; playoff games are typed "Regular season".
