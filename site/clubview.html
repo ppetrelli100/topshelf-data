@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<title>ClubView</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--surface:#eaedec;--card:#fff;
+  --accent:#1d4ed8;--accent-bg:#eff6ff;--accent-text:#1e40af;
+  --radius:8px;--max:1240px;
+  --pos-f-bg:#e8edf6;--pos-f-ink:#3b5a8a;
+  --pos-d-bg:#faeee6;--pos-d-ink:#b84b00;
+  --pos-g-bg:#e6f3ec;--pos-g-ink:#3a7a5a;
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+/* NAV */
+.nav{background:var(--card);border-bottom:0.5px solid var(--line);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+  .nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:var(--radius);white-space:nowrap;flex:none}
+.nav-links a:hover{background:var(--surface)}
+.nav-links a.here{color:var(--accent);background:var(--accent-bg)}
+.nav-sep{color:var(--line);font-size:18px}
+.nav-refresh{background:var(--surface);border:1px solid var(--line);cursor:pointer;color:var(--accent);padding:5px 10px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;line-height:1}
+.nav-refresh:hover{background:var(--surface);color:var(--accent)}
+.nav-refresh.spinning{animation:spin .7s linear infinite}
+
+/* SPINNER */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:11px;height:11px;border:1.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px}
+
+/* PAGE */
+.page{max-width:var(--max);margin:0 auto;padding:20px}
+.page-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:22px;font-weight:500;flex:1}
+.status{font-size:12px;color:var(--muted)}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+
+/* TYPE TABS - LEFT */
+.type-tabs{display:flex;gap:6px}
+.tab-short{display:none}
+.tab-long{display:inline}
+.type-tab{font-size:12px;font-weight:500;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+.type-tab:hover{border-color:#9ca3af}
+.type-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* DROPDOWNS - RIGHT */
+.drop-group{display:flex;gap:8px;margin-left:auto}
+.drop-wrap{position:relative}
+.filter-btn{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:6px 10px;border-radius:var(--radius);border:0.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.filter-btn:hover{border-color:#9ca3af}
+.filter-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-text)}
+.chevron{font-size:10px;margin-left:2px}
+.dropdown{position:absolute;top:calc(100% + 4px);right:0;min-width:180px;background:var(--card);border:0.5px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:100;padding:6px 0;display:none}
+.dropdown.open{display:block}
+.drop-item{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+.drop-item:hover{background:var(--surface)}
+.drop-item input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;flex-shrink:0}
+.drop-divider{border:none;border-top:0.5px solid var(--line);margin:4px 0}
+.drop-action{padding:6px 12px;font-size:12px;color:var(--accent);cursor:pointer;font-weight:500}
+.drop-action:hover{background:var(--accent-bg)}
+.drop-group-label{padding:7px 12px 3px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface)}
+#drop-school{min-width:230px;max-height:380px;overflow-y:auto}
+
+/* SUMMARY CARDS */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.scard{background:var(--card);border:0.5px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.scard-lbl{font-size:11px;color:var(--muted);margin-bottom:3px}
+.scard-lbl-select{font-size:11px;color:var(--muted);margin-bottom:3px;background:transparent;border:none;padding:0;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.scard-lbl-select:focus{outline:none}
+.scard-val{font-size:24px;font-weight:500;color:var(--ink)}
+.tab-note{font-size:12px;color:var(--muted);margin:-6px 0 16px;font-style:italic}
+
+/* SPLIT PANE */
+.split{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+
+/* LIST PANEL */
+.panel{background:var(--card);border:0.5px solid var(--line);border-top:2px solid #b0b8bf;border-radius:12px;overflow:hidden}
+.panel-head{display:grid;grid-template-columns:26px 1fr 54px 48px;gap:8px;padding:8px 12px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:0.5px solid var(--line);background:var(--surface)}
+.lrow{display:grid;grid-template-columns:26px 1fr 54px 48px;gap:8px;padding:9px 12px;align-items:center;border-bottom:0.5px solid var(--line);cursor:pointer}
+.lrow:last-child{border-bottom:none}
+.lrow:hover{background:var(--surface)}
+.lrow.sel{background:var(--accent-bg)}
+.rank{font-size:12px;color:var(--muted);text-align:right}
+.club-name{font-size:13px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow.sel .club-name{color:var(--accent-text)}
+.lcount{font-size:13px;font-weight:500;text-align:right;color:var(--ink)}
+.lrow.sel .lcount{color:var(--accent-text)}
+.lpct{font-size:12px;color:var(--muted);text-align:right}
+.empty-panel{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* DETAIL PANE */
+.detail{background:var(--card);border:0.5px solid var(--line);border-radius:12px;overflow:hidden}
+.detail-head{padding:10px 16px 8px;border-top:2px solid #b0b8bf;border-bottom:0.5px solid var(--line);background:var(--card);display:flex;align-items:baseline;gap:10px}
+.detail-title{font-size:16px;font-weight:500;color:var(--ink)}
+.detail-sub{font-size:12px;color:var(--muted)}
+.detail-empty{padding:48px 16px;text-align:center;color:var(--muted);font-size:13px}
+.sortable{cursor:pointer;user-select:none}
+.sortable:hover{color:var(--ink)}
+.dtable-head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) 52px 80px;gap:10px;padding:6px 16px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:0.5px solid var(--line);background:var(--surface)}
+.drow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) 52px 80px;gap:10px;padding:5px 16px;align-items:center;border-bottom:0.5px solid var(--line)}
+.drow:last-child{border-bottom:none}
+.drow:hover{background:var(--surface)}
+.pname{font-size:13px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-link{color:inherit; text-decoration:none}
+.pv-link:hover{color:var(--accent); text-decoration:underline}
+.school{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos-pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pos-F{background:var(--pos-f-bg);color:var(--pos-f-ink)}
+.pos-D{background:var(--pos-d-bg);color:var(--pos-d-ink)}
+.pos-G{background:var(--pos-g-bg);color:var(--pos-g-ink)}
+.arrival{font-size:12px;color:var(--muted);font-weight:600}
+.arrival[data-s="2025-26"]{color:#9a7050}
+.arrival[data-s="2026-27"]{color:#1a7a3a}
+.arrival[data-s="2027-28"]{color:#6b20b8}
+.arrival[data-s="2028-29"]{color:#0040cc}
+
+/* MOBILE */
+@media(max-width:700px){
+  .dtable-head{grid-template-columns:minmax(0,1.8fr) minmax(0,1.4fr) 60px;gap:6px;padding:6px 12px}
+  .dtable-head span:nth-child(3){display:none}  /* hide Pos header */
+  .drow{grid-template-columns:minmax(0,1.8fr) minmax(0,1.4fr) 60px;gap:6px;padding:5px 12px}
+  .drow>span:nth-child(3){display:none}  /* hide pos pill */
+  .pname{font-size:12px}
+  .school{font-size:12px}
+  .arrival{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
+  .nav-logo{display:none}
+  .nav-sep{display:none}
+  .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .controls{flex-wrap:wrap}
+  .type-tabs{order:1;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .type-tab{flex-shrink:0;font-size:11px;padding:6px 10px}
+  .tab-long{display:none}
+  .tab-short{display:inline}
+  .drop-group{order:2;margin-left:0}
+  .summary{grid-template-columns:1fr 1fr 1fr}
+  .scard-val{font-size:18px}
+  .split{grid-template-columns:1fr;gap:0}
+  .panel-head,.lrow{grid-template-columns:22px 1fr 44px 40px}
+
+  /* mobile detail drawer */
+  .detail{display:none;margin-top:10px;border-radius:12px}
+  .detail.mobile-open{display:block}
+  .mobile-back{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;border-bottom:0.5px solid var(--line);background:var(--surface)}
+  .mobile-back svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
+@media(min-width:701px){
+  .mobile-back{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html" id="navLogo" title="Refresh live data">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html" class="here">Clubs</a>
+    <a href="camps.html">Camps</a>
+    <a href="teamview.html">Teams</a>
+    <a href="playerview.html">Players</a>
+    <a href="tpe.html">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+
+<div class="page">
+  <div class="page-head">
+    <h1>ClubView</h1>
+    <span class="status" id="status">Loading…</span>
+    <button class="nav-refresh" id="navRefresh" title="Refresh live data" aria-label="Refresh live data">⟳</button>
+  </div>
+
+  <div class="controls">
+    <div class="type-tabs" id="type-tabs">
+      <div class="type-tab"    data-type="All"            onclick="setType(this)"><span class="tab-long">All</span><span class="tab-short">All</span></div>
+      <div class="type-tab on" data-type="Club-USA"       onclick="setType(this)"><span class="tab-long">Club-USA</span><span class="tab-short">Club-USA</span></div>
+      <div class="type-tab"    data-type="Club-Canada"    onclick="setType(this)"><span class="tab-long">Club-Canada</span><span class="tab-short">Club-CAN</span></div>
+      <div class="type-tab"    data-type="Prep"           onclick="setType(this)"><span class="tab-long">Prep School</span><span class="tab-short">Prep</span></div>
+      <div class="type-tab"    data-type="Hockey Academy" onclick="setType(this)"><span class="tab-long">Academy</span><span class="tab-short">Academy</span></div>
+      <div class="type-tab"    data-type="High School"    onclick="setType(this)"><span class="tab-long">High School (MN)</span><span class="tab-short">HS</span></div>
+    </div>
+
+    <div class="drop-group">
+      <div class="drop-wrap">
+        <div class="filter-btn" id="btn-season" onclick="toggleDrop('season')">
+          <span id="season-label">All seasons</span><span class="chevron">▾</span>
+        </div>
+        <div class="dropdown" id="drop-season">
+          <div class="drop-action" onclick="setAllSeasons(true)">Select all</div>
+          <div class="drop-action" onclick="setAllSeasons(false)">Clear all</div>
+          <hr class="drop-divider">
+          <label class="drop-item"><input type="checkbox" value="2025-26" checked onchange="onFilter()"> 2025-26</label>
+          <label class="drop-item"><input type="checkbox" value="2026-27" checked onchange="onFilter()"> 2026-27</label>
+          <label class="drop-item"><input type="checkbox" value="2027-28" checked onchange="onFilter()"> 2027-28</label>
+          <label class="drop-item"><input type="checkbox" value="2028-29" checked onchange="onFilter()"> 2028-29</label>
+        </div>
+      </div>
+
+      <div class="drop-wrap">
+        <div class="filter-btn" id="btn-conf" onclick="toggleDrop('conf')">
+          <span id="conf-label">All conferences</span><span class="chevron">▾</span>
+        </div>
+        <div class="dropdown" id="drop-conf">
+          <div class="drop-action" onclick="setAllConfs(true)">Select all</div>
+          <div class="drop-action" onclick="setAllConfs(false)">Clear all</div>
+          <hr class="drop-divider">
+          <div id="conf-options"></div>
+        </div>
+      </div>
+
+      <div class="drop-wrap">
+        <div class="filter-btn" id="btn-school" onclick="toggleDrop('school')">
+          <span id="school-label">All schools</span><span class="chevron">▾</span>
+        </div>
+        <div class="dropdown" id="drop-school">
+          <div class="drop-action" onclick="setAllSchools(true)">Select all</div>
+          <div class="drop-action" onclick="setAllSchools(false)">Clear all</div>
+          <hr class="drop-divider">
+          <div id="school-options"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="scard"><div class="scard-lbl">D1 commits</div><div class="scard-val" id="s-total">—</div></div>
+    <div class="scard"><div class="scard-lbl">of all D1 commits</div><div class="scard-val" id="s-pct">—</div></div>
+    <div class="scard"><select class="scard-lbl-select" id="s-top10-lbl" onchange="onTopNChange(this.value)"></select><div class="scard-val" id="s-top10">—</div></div>
+  </div>
+
+  <div class="tab-note" id="tab-note" style="display:none"></div>
+
+  <div class="split">
+    <div class="panel">
+      <div class="panel-head">
+        <span>#</span><span id="col-label">Club</span>
+        <span style="text-align:right">Commits</span>
+        <span style="text-align:right">%</span>
+      </div>
+      <div id="club-list"><div class="empty-panel">Loading…</div></div>
+    </div>
+
+    <div class="detail" id="detail-pane">
+      <div class="mobile-back" onclick="closeMobileDetail()">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to list
+      </div>
+      <div class="detail-empty" id="detail-empty">Select a club to see commits</div>
+      <div id="detail-content" style="display:none">
+        <div class="detail-head">
+          <span class="detail-title" id="detail-title"></span>
+          <span class="detail-sub" id="detail-sub"></span>
+        </div>
+        <div class="dtable-head" id="dtable-head">
+          <span class="sortable" data-col="name" onclick="sortDetail('name')">Player</span>
+          <span class="sortable" data-col="school" onclick="sortDetail('school')">School</span>
+          <span class="sortable" data-col="pos" onclick="sortDetail('pos')">Pos</span>
+          <span class="sortable" data-col="season" onclick="sortDetail('season')">Arrival ▲</span>
+        </div>
+        <div id="detail-rows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Types where we use College (col T) as the display name instead of CURRENT TEAM (col V)
+// Per-tab config:
+// Club-USA: types=[Club-USA,Prep], group by Club(clean) col V, exclude blank col V (overlaps Prep tab on purpose)
+// Club-CAN: types=[Club-Canada],   group by Club(clean) col V, exclude blank col V
+// Prep:     types=[Prep],          group by School(clean) col T, exclude blank col T
+// Academy:  types=[Hockey Academy],group by School(clean) col T, exclude blank col T
+// HS (MN):  types=[High School],   group by School(clean) col T, exclude blank col T
+// All:      merges every type; a Prep-type row with a club listed (col V)
+//           is grouped by that club instead of its prep school -- see
+//           clubNameFor() below.
+const TAB_CONFIG = {
+  // "All" merges every type into one ranked list -- see clubNameFor() below
+  // for the per-row grouping rule (it's not a single field for every type).
+  "All":            { types: ["Club-USA","Club-Canada","Prep","Hockey Academy","High School"] },
+  // Club-USA: includes both real club-team commits AND Prep athletes who
+  // also play for a US club (their feeder club, via Club(clean)). This
+  // deliberately overlaps with the Prep tab -- a Prep player with a club
+  // shows up in both places, once by school and once by club -- so you
+  // can see the same player's commit counted either way depending on
+  // which lens (school vs. club) you're looking through. The All tab
+  // avoids this double-count for its own combined total; this tab does
+  // not, on purpose.
+  "Club-USA":       { types: ["Club-USA","Prep"], field: "clubClean"   },
+  "Club-Canada":    { types: ["Club-Canada"],     field: "clubClean"   },
+  "Prep":           { types: ["Prep"],            field: "schoolClean" },
+  "Hockey Academy": { types: ["Hockey Academy"],  field: "schoolClean" },
+  "High School":    { types: ["High School"],     field: "schoolClean" },
+};
+// Per-row natural grouping field, used only by the "All" tab below.
+const TYPE_FIELD = {
+  "Club-USA":       "clubClean",
+  "Club-Canada":    "clubClean",
+  "Prep":           "schoolClean",
+  "Hockey Academy": "schoolClean",
+  "High School":    "schoolClean",
+};
+// Left-panel column header per tab (the list isn't always "Club").
+const COL_LABEL = {
+  "All":            "Club / School",
+  "Club-USA":       "Club",
+  "Club-Canada":    "Club",
+  "Prep":           "Prep School",
+  "Hockey Academy": "Academy",
+  "High School":    "High School",
+};
+// Callout shown under the summary cards for tabs whose counts overlap with
+// another tab's, so the numbers aren't mistaken for a standalone total.
+const TAB_NOTE = {
+  "Prep": "Not exclusive of Club-USA; most Prep players also play club.",
+};
+function clubNameFor(r){
+  if(currentType === "All"){
+    // A Prep athlete who also plays for a US club (Club(clean) populated)
+    // is grouped by that club instead of their prep school -- otherwise
+    // clubs like East Coast Wizards, whose commits are ALL tagged Type
+    // "Prep", would never appear in the All view at all. Prep athletes
+    // with no club affiliation still fall back to their prep school.
+    if(r.type === "Prep" && r.clubClean) return r.clubClean;
+    return r[TYPE_FIELD[r.type]] || "";
+  }
+  const cfg = TAB_CONFIG[currentType];
+  return cfg ? (r[cfg.field] || "") : "";
+}
+
+let ALL_COMMITS = [];
+let currentType = "Club-USA";
+let topN = null; // null = use the default for the current type
+const TOP_N_OPTIONS = [5,6,7,8,9,10,11,12,13,14,15];
+const TOP_N_CONFIG = {
+  "All":            { n:10, noun:"clubs/schools" },
+  "Club-USA":       { n:10, noun:"clubs" },
+  "Club-Canada":    { n:10, noun:"clubs" },
+  "Prep":           { n:10, noun:"prep schools" },
+  "Hockey Academy": { n:5,  noun:"academies" },
+  "High School":    { n:10, noun:"high schools" },
+};
+function onTopNChange(val){
+  topN = parseInt(val, 10);
+  render();
+}
+let selectedClub = null;
+let detailSort = {col:"season", dir:-1};  // col: name|school|pos|season, dir: 1=asc -1=desc
+let openDrop = null;
+const isMobile = () => window.innerWidth <= 700;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function playerHref(pk){ return pk ? "playerview.html?pk="+encodeURIComponent(pk) : ""; }
+function nameLink(name, pk){
+  const href = playerHref(pk);
+  return href ? `<a class="pv-link" href="${href}">${esc(name)}</a>` : esc(name);
+}
+
+// ECAC hockey splits into the Ivy League members and everyone else; the
+// source data just has one "ECAC" conference value, so we break it into
+// ECAC-Ivy / ECAC-Other here based on the commit's D1 destination.
+const ECAC_IVY_SCHOOLS = new Set(["Brown","Cornell","Dartmouth","Harvard","Princeton","Yale"]);
+// A couple of schools carry an inconsistent Conference value across rows in
+// the source sheet (old/stray tags) -- force them to their real conference.
+const SCHOOL_CONFERENCE_OVERRIDE = { "Maine":"Hockey East", "Penn State":"AHA" };
+// Display order for conference groups in the Schools dropdown.
+const CONF_GROUP_ORDER = ["ECAC-Ivy","ECAC-Other","Hockey East","WCHA","AHA","NEWHA"];
+
+function normalizeRow(r, idx){
+  const type = r["Type"] || r.type || "";
+  const school = r["College"] || r.college || r.school || "";  // D1 destination
+  let conference = SCHOOL_CONFERENCE_OVERRIDE[school] || r["Conference"] || r.conference || "";
+  if(conference === "ECAC") conference = ECAC_IVY_SCHOOLS.has(school) ? "ECAC-Ivy" : "ECAC-Other";
+  return {
+    name:        r["NAME"] || r.name || "",
+    personkey:   r["personkey"] || r.personkey || "",
+    school,
+    schoolClean: r["School(clean)"] || r.schoolClean || "",    // col T: prep/academy/HS name
+    clubClean:   r["Club(clean)"]   || r.clubClean   || "",    // col V: cleaned club name
+    pos:         (r["POS"] || r.pos || "").toUpperCase().trim(),
+    type,
+    season:      r["EST. ARRIVAL"] || r.season || "",
+    conference,
+    currentTeam: r["CURRENT TEAM"] || r.currentTeam || "",     // col E: raw combined
+    dateKey:     (()=>{ const d = new Date(r["Date Added"] || r["Date Added_clean"] || r.date || ""); return isNaN(d) ? 0 : d.getTime(); })(),
+    feedIdx:     idx || 0,                                     // file order: new commits are appended, so later = newer
+  };
+}
+
+// ── CLICK DELEGATION ─────────────────────────────────────
+// Using data-club attributes avoids quote-escaping issues with apostrophes
+document.addEventListener("click", e => {
+  const row = e.target.closest(".lrow[data-club]");
+  if(row) selectClub(row.dataset.club);
+});
+
+// ── FILTERS ──────────────────────────────────────────────
+function getSelectedSeasons(){ return new Set([...document.querySelectorAll("#drop-season input:checked")].map(c=>c.value)); }
+function getSelectedConfs(){
+  const all = document.querySelectorAll("#conf-options input");
+  const checked = [...document.querySelectorAll("#conf-options input:checked")];
+  return { confs: new Set(checked.map(c=>c.value)), allSelected: checked.length === all.length };
+}
+function getSelectedSchools(){
+  const all = document.querySelectorAll("#school-options input");
+  const checked = [...document.querySelectorAll("#school-options input:checked")];
+  return { schools: new Set(checked.map(c=>c.value)), allSelected: checked.length === all.length };
+}
+
+function buildConfOptions(){
+  const confs = [...new Set(ALL_COMMITS.map(r=>r.conference).filter(Boolean))].sort();
+  $("conf-options").innerHTML = confs.map(c=>`<label class="drop-item"><input type="checkbox" value="${esc(c)}" checked onchange="onFilter()"> ${esc(c)}</label>`).join("");
+}
+
+// All 45 D1 destination schools, grouped by conference (ECAC-Ivy first,
+// then ECAC-Other, Hockey East, WCHA, AHA, NEWHA) and alphabetical within
+// each group. Built from the live data so a school added/removed in the
+// sheet is picked up automatically; only the group order is fixed.
+function buildSchoolOptions(){
+  const byGroup = {};
+  ALL_COMMITS.forEach(r=>{
+    if(!r.school || !r.conference) return;
+    (byGroup[r.conference] || (byGroup[r.conference] = new Set())).add(r.school);
+  });
+  const groups = CONF_GROUP_ORDER.filter(g=>byGroup[g]);
+  Object.keys(byGroup).forEach(g=>{ if(!groups.includes(g)) groups.push(g); });
+  $("school-options").innerHTML = groups.map(g=>{
+    const schools = [...byGroup[g]].sort();
+    return `<div class="drop-group-label">${esc(g)}</div>` +
+      schools.map(s=>`<label class="drop-item"><input type="checkbox" value="${esc(s)}" checked onchange="onFilter()"> ${esc(s)}</label>`).join("");
+  }).join("");
+}
+
+function setAllSeasons(on){ document.querySelectorAll("#drop-season input").forEach(c=>c.checked=on); onFilter(); }
+function setAllConfs(on){ document.querySelectorAll("#conf-options input").forEach(c=>c.checked=on); onFilter(); }
+function setAllSchools(on){ document.querySelectorAll("#school-options input").forEach(c=>c.checked=on); onFilter(); }
+
+function toggleDrop(name){
+  const el = $("drop-"+name);
+  if(openDrop && openDrop !== name) $("drop-"+openDrop).classList.remove("open");
+  el.classList.toggle("open");
+  openDrop = el.classList.contains("open") ? name : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".drop-wrap")){ document.querySelectorAll(".dropdown.open").forEach(d=>d.classList.remove("open")); openDrop=null; }
+});
+
+function updateFilterLabels(){
+  const seasons = getSelectedSeasons();
+  const totalS = document.querySelectorAll("#drop-season input").length;
+  $("season-label").textContent = seasons.size===totalS ? "All seasons" : seasons.size===1 ? [...seasons][0] : seasons.size+" seasons";
+  $("btn-season").classList.toggle("active", seasons.size < totalS);
+
+  const {confs, allSelected} = getSelectedConfs();
+  $("conf-label").textContent = allSelected ? "All conferences" : confs.size===1 ? [...confs][0] : confs.size+" conferences";
+  $("btn-conf").classList.toggle("active", !allSelected);
+
+  const {schools, allSelected: allSchoolsSelected} = getSelectedSchools();
+  $("school-label").textContent = allSchoolsSelected ? "All schools" : schools.size===1 ? [...schools][0] : schools.size+" schools";
+  $("btn-school").classList.toggle("active", !allSchoolsSelected);
+}
+
+function setType(tab){
+  document.querySelectorAll(".type-tab").forEach(t=>t.classList.remove("on"));
+  tab.classList.add("on");
+  currentType = tab.dataset.type;
+  selectedClub = null;
+  topN = null;
+  closeMobileDetail();
+  render();
+}
+
+function onFilter(){ selectedClub = null; render(); }
+
+// ── DATA FILTERING ────────────────────────────────────────
+function filteredRows(){
+  const seasons = getSelectedSeasons();
+  const {confs, allSelected} = getSelectedConfs();
+  const {schools, allSelected: allSchoolsSelected} = getSelectedSchools();
+  const cfg = TAB_CONFIG[currentType] || { types: [currentType], field: "clubClean" };
+  const typeSet = new Set(cfg.types);
+  return ALL_COMMITS.filter(r =>
+    typeSet.has(r.type) &&
+    seasons.has(r.season) &&
+    (allSelected || confs.has(r.conference)) &&
+    (allSchoolsSelected || schools.has(r.school)) &&
+    clubNameFor(r) !== ""   // exclude blank grouping field (mirrors spreadsheet)
+  );
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function render(){
+  updateFilterLabels();
+  $("col-label").textContent = COL_LABEL[currentType] || "Club";
+  const note = TAB_NOTE[currentType] || "";
+  $("tab-note").textContent = note;
+  $("tab-note").style.display = note ? "" : "none";
+  const rows = filteredRows();
+  const total = rows.length;
+
+  // Grand total = all non-excluded types, same season/conf/school filters (for % of total)
+  const seasons = getSelectedSeasons();
+  const {confs, allSelected} = getSelectedConfs();
+  const {schools, allSelected: allSchoolsSelected} = getSelectedSchools();
+  const EXCLUDED = new Set(["","USports","International"]);
+  const grandTotal = ALL_COMMITS.filter(r =>
+    !EXCLUDED.has(r.type) &&
+    seasons.has(r.season) &&
+    (allSelected || confs.has(r.conference)) &&
+    (allSchoolsSelected || schools.has(r.school))
+  ).length;
+
+  // Count by club name
+  const counts = {};
+  const clubRows = {}; // store rows per club for detail pane
+  rows.forEach(r=>{
+    const club = clubNameFor(r);
+    counts[club] = (counts[club]||0) + 1;
+    if(!clubRows[club]) clubRows[club] = [];
+    clubRows[club].push(r);
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+
+  // Summary cards
+  $("s-total").textContent = total;
+  $("s-pct").textContent = grandTotal ? Math.round(total/grandTotal*100)+"%" : "—";
+  const topCfg = TOP_N_CONFIG[currentType] || { n:10, noun:"clubs" };
+  const nOptions = TOP_N_OPTIONS.filter(n=>n<sorted.length);
+  nOptions.push(sorted.length); // always include "all" as the final option
+  if(!nOptions.includes(topCfg.n) && topCfg.n<sorted.length) nOptions.push(topCfg.n);
+  nOptions.sort((a,b)=>a-b);
+  if(topN===null || !nOptions.includes(topN)) topN = nOptions.includes(topCfg.n) ? topCfg.n : nOptions[0];
+  const topSel = $("s-top10-lbl");
+  topSel.innerHTML = nOptions.map(n=>{
+    const label = n>=sorted.length ? `All ${n} ${topCfg.noun}` : `Top ${n} ${topCfg.noun}`;
+    return `<option value="${n}"${n===topN?" selected":""}>${label}</option>`;
+  }).join("");
+  const topsum = sorted.slice(0,topN).reduce((s,e)=>s+e[1],0);
+  $("s-top10").textContent = total ? Math.round(topsum/total*100)+"%" : "—";
+
+  // Club list
+  if(!sorted.length){
+    $("club-list").innerHTML = '<div class="empty-panel">No commits match these filters.</div>';
+    renderDetail(null, []);
+    return;
+  }
+
+  // Auto-select first if none
+  if(!selectedClub || !counts[selectedClub]) selectedClub = sorted[0][0];
+
+  $("club-list").innerHTML = sorted.map(([club, cnt], i)=>{
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    const isSel = club === selectedClub;
+    return `<div class="lrow${isSel?" sel":""}" data-club="${esc(club)}">
+      <span class="rank">${i+1}</span>
+      <span class="club-name" title="${esc(club)}">${esc(club)}</span>
+      <span class="lcount">${cnt}</span>
+      <span class="lpct">${pct}%</span>
+    </div>`;
+  }).join("");
+
+  renderDetail(selectedClub, clubRows[selectedClub]||[]);
+}
+
+function selectClub(club){
+  selectedClub = club;
+
+  // Re-render list to update selection highlight
+  const rows = filteredRows();
+  const total = rows.length;
+  const counts = {};
+  const clubRows = {};
+  rows.forEach(r=>{
+    const c = clubNameFor(r);
+    counts[c] = (counts[c]||0)+1;
+    if(!clubRows[c]) clubRows[c]=[];
+    clubRows[c].push(r);
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+
+  $("club-list").innerHTML = sorted.map(([c, cnt], i)=>{
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    const isSel = c === selectedClub;
+    return `<div class="lrow${isSel?" sel":""}" data-club="${esc(c)}">
+      <span class="rank">${i+1}</span>
+      <span class="club-name" title="${esc(c)}">${esc(c)}</span>
+      <span class="lcount">${cnt}</span>
+      <span class="lpct">${pct}%</span>
+    </div>`;
+  }).join("");
+
+  renderDetail(club, clubRows[club]||[]);
+
+  // Mobile: show detail drawer
+  if(isMobile()){
+    $("detail-pane").classList.add("mobile-open");
+    $("detail-pane").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+
+function renderDetail(club, rows){
+  if(!club || !rows.length){
+    $("detail-empty").style.display="";
+    $("detail-content").style.display="none";
+    return;
+  }
+  $("detail-empty").style.display="none";
+  $("detail-content").style.display="";
+  $("detail-title").textContent = club;
+  $("detail-sub").textContent = rows.length+" commit"+(rows.length===1?"":"s");
+
+  function applySort(rows){
+    const {col, dir} = detailSort;
+    return [...rows].sort((a,b)=>{
+      const av = col==="pos" ? (a.pos||"") : col==="school" ? (a.school||"") : col==="name" ? (a.name||"") : (a.season||"");
+      const bv = col==="pos" ? (b.pos||"") : col==="school" ? (b.school||"") : col==="name" ? (b.name||"") : (b.season||"");
+      // Within the same sort value (e.g. same arrival season), most recent commit first:
+      // Date Added desc, then file order desc (same-day commits have no time of day,
+      // and new commits are appended to commits.json). Not flipped by dir.
+      return (av.localeCompare(bv) * dir) || (b.dateKey - a.dateKey) || (b.feedIdx - a.feedIdx);
+    });
+  }
+  const sorted = applySort(rows);
+  // Update header indicators
+  document.querySelectorAll(".sortable").forEach(s=>{
+    const base = {name:"Player",school:"School",pos:"Pos",season:"Arrival"}[s.dataset.col];
+    s.textContent = s.dataset.col === detailSort.col ? base+(detailSort.dir===1?" ▲":" ▼") : base;
+  });
+
+  $("detail-rows").innerHTML = sorted.map(r=>{
+    const pos = r.pos||"—";
+    const posClass = ["F","D","G"].includes(pos) ? "pos-"+pos : "";
+    const schoolCol = r.school;  // always the D1 destination (College col B)
+    return `<div class="drow">
+      <span class="pname" title="${esc(r.name)}">${nameLink(r.name, r.personkey)||"—"}</span>
+      <span class="school" title="${esc(schoolCol)}">${esc(schoolCol)||"—"}</span>
+      <span>${posClass?`<span class="pos-pill ${posClass}">${esc(pos)}</span>`:esc(pos)}</span>
+      <span class="arrival" data-s="${esc(r.season)}">${esc(r.season)||"—"}</span>
+    </div>`;
+  }).join("");
+}
+
+function sortDetail(col){
+  if(detailSort.col === col){ detailSort.dir *= -1; }
+  else { detailSort.col = col; detailSort.dir = col==="season" ? -1 : 1; }
+  // Re-render detail with current club rows
+  const rows = filteredRows().filter(r=>clubNameFor(r)===selectedClub);
+  renderDetail(selectedClub, rows);
+}
+
+function closeMobileDetail(){
+  $("detail-pane").classList.remove("mobile-open");
+}
+
+// ── LOAD ─────────────────────────────────────────────────
+// Single source of truth for all seasons: commits.json, auto-pushed to GitHub
+// by Apps Script whenever Commits_raw changes (see topshelf-data repo). No more
+// static file + live-fetch split -- this one file always reflects the sheet.
+const COMMITS_FEED_URL = "/data/commits.json";
+
+function applyCommits(rawRows){
+  ALL_COMMITS = rawRows.map((r,i)=>normalizeRow(r,i));
+  buildConfOptions();
+  buildSchoolOptions();
+
+  // Deep link from Commits' School/Club link: ?type=<ClubView type>&club=<name>
+  const params = new URLSearchParams(location.search);
+  const urlType = params.get("type");
+  const urlClub = params.get("club");
+  if(urlType){
+    const tab = document.querySelector('.type-tab[data-type="' + CSS.escape(urlType) + '"]');
+    if(tab){
+      document.querySelectorAll(".type-tab").forEach(t=>t.classList.remove("on"));
+      tab.classList.add("on");
+      currentType = urlType;
+    }
+  }
+  // Set BEFORE the single render() call below, rather than calling
+  // render() once and then selectClub() again afterward -- that redundant
+  // second pass was the actual bug behind the "Shattuck problem": for
+  // whichever club render()'s own auto-select fallback already happened to
+  // land on (i.e. the #1-ranked club in that tab), immediately re-running
+  // the full selectClub() codepath a second time was clobbering the detail
+  // pane back to empty instead of leaving the already-correct render alone.
+  if(urlClub) selectedClub = urlClub;
+
+  render();
+
+  if(urlClub && isMobile()){
+    $("detail-pane").classList.add("mobile-open");
+    $("detail-pane").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  $("status").textContent = ALL_COMMITS.length+" commits";
+}
+function fetchCommits(){
+  $("status").innerHTML = '<span class="spinner"></span>Updating…';
+  return fetch(COMMITS_FEED_URL, { cache: "no-store" })
+    .then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(rows=>{
+      if(!Array.isArray(rows)) throw "bad response";
+      applyCommits(rows);
+    })
+    .catch(err=>{
+      console.error("Load failed:", err);
+      $("status").textContent = (ALL_COMMITS.length||0)+" commits · could not refresh";
+    });
+}
+function forceRefresh(){ fetchCommits(); }
+
+(function load(){
+  $("status").textContent = "Loading…";
+  fetchCommits();
+})();
+
+(function(){
+  const logo=document.getElementById('navLogo'), btn=document.getElementById('navRefresh');
+  function trigger(e){ e.preventDefault(); forceRefresh(); }
+  if(logo) logo.addEventListener('click', trigger);
+  if(btn) btn.addEventListener('click', trigger);
+})();
+</script>
+</body>
+</html>

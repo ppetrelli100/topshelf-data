@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster bookmark - TopShelf</title>
+<style>
+  :root{ --bg:#eaedec; --card:#fff; --ink:#15181d; --muted:#6b7280; --line:#e4e7e3; --accent:#1d4ed8; --accent-soft:#eef2ff; --radius:12px; }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:720px; margin:0 auto; padding:24px 16px 60px}
+  h1{font-size:24px; margin:0 0 4px; letter-spacing:-.02em}
+  .sub{color:var(--muted); margin:0 0 18px}
+  .card{background:var(--card); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px; box-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06)}
+  .card h2{font-size:16px; margin:0 0 8px}
+  ol{margin:6px 0 0; padding-left:22px} li{margin:6px 0}
+  .bm{display:inline-block; padding:10px 18px; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; cursor:grab; user-select:none}
+  .bm:hover{filter:brightness(1.08)}
+  .hint{color:var(--muted); font-size:13.5px}
+  textarea{width:100%; min-height:96px; font:12px/1.4 ui-monospace,Consolas,monospace; padding:8px; border:1px solid var(--line); border-radius:8px}
+  button.copy{font:inherit; font-weight:600; padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer}
+  code{background:var(--accent-soft); padding:1px 5px; border-radius:5px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Roster bookmark</h1>
+  <p class="sub">For schools whose site blocks the automatic Validate (Colgate, Long Island, Northeastern, Vermont, Yale).</p>
+
+  <div class="card">
+    <h2>1. Add it to your bookmarks bar (one time)</h2>
+    <p>Drag this button up to your browser's bookmarks bar:</p>
+    <p><a id="bm" class="bm" href="#" draggable="true">Send roster to TopShelf</a></p>
+    <p class="hint">Bookmarks bar hidden? Press <code>Ctrl+Shift+B</code> (Mac: <code>Cmd+Shift+B</code>) to show it.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Use it on each school</h2>
+    <ol>
+      <li>Open the school's women's hockey <b>roster page</b> for the season you want, and let it finish loading. For example, <code>.../roster/2026-27</code> for the current season, or <code>.../roster/2025-26</code> for last season.</li>
+      <li>Make sure the page is showing the roster as a <b>table</b> (rows with columns for name, position, class, hometown). Many schools' default view is picture cards, which the reader can't use. Switch with the <i>Roster View</i> dropdown on the page, or add <code>?view=2</code> to the end of the address (that works for Colgate). Then click <b>Send roster to TopShelf</b> in your bookmarks bar.</li>
+      <li>TopShelf opens on that school and season and validates the roster, exactly like the Validate button. If there are differences, press <b>Update now</b> as usual.</li>
+    </ol>
+    <p class="hint">If nothing opens, your browser blocked the pop-up. Allow pop-ups for the school's site and click the bookmark again.</p>
+  </div>
+
+  <div class="card">
+    <h2>Can't drag it?</h2>
+    <p class="hint">Create a bookmark by hand: right-click the bookmarks bar, choose "Add page", name it <i>Send roster to TopShelf</i>, and paste this in as the URL.</p>
+    <textarea id="code" readonly></textarea>
+    <p><button class="copy" id="copy">Copy</button> <span id="copied" class="hint"></span></p>
+  </div>
+
+  <div class="card">
+    <h2>Coaches bookmark (for the Coaches tab on Updates)</h2>
+    <p>Same idea for coaching staffs. Drag this to your bookmarks bar too:</p>
+    <p><a id="bmc" class="bm" href="#" draggable="true">Send coaches to TopShelf</a></p>
+    <p class="hint">Use it on a school's women's hockey <b>coaches page</b> (let it finish loading), only for schools where the Coaches tab says it couldn't read the site automatically. TopShelf opens the Coaches tab on that school with the page already read.</p>
+  </div>
+
+  <p class="hint"><a href="collegeview.html">Back to CollegeView</a></p>
+</div>
+
+<script>
+(function(){
+  // Runs on the school's own roster page. Sends that page's HTML to CollegeView (this site) in a new tab.
+  // Only ever talks to this site's origin, and CollegeView only accepts it from a page that matches
+  // the address it reports.
+  var O = location.origin;
+  // The bookmark opens a tab synchronously (so the browser allows it), strips scripts/styles from the
+  // page, gzips it, and puts the result in the address of that tab: /collegeview.html#roster=<url>&z=<data>.
+  // Nothing else is sent anywhere, and it does not depend on the school page allowing window.opener.
+  var code = "javascript:(function(){var O='" + O + "',w=window.open('about:blank','_blank');" +
+    "if(!w){alert('Pop-up blocked - allow pop-ups for this site, then click the bookmark again.');return;}" +
+    "if(typeof CompressionStream==='undefined'){w.close();alert('This browser is too old for the roster bookmark.');return;}" +
+    "var h=document.documentElement.outerHTML.replace(/<script[\\s\\S]*?<\\/script>/gi,'').replace(/<style[\\s\\S]*?<\\/style>/gi,'');" +
+    "new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){" +
+    "var b=new Uint8Array(ab),s='';for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));" +
+    "var z=btoa(s).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');" +
+    "w.location.href=O+'/collegeview.html#roster='+encodeURIComponent(location.href)+'&z='+z;});})();";
+  document.getElementById('bm').setAttribute('href', code);
+  var codeC = code.replace("/collegeview.html#roster=", "/updates.html#coaches=");
+  document.getElementById('bmc').setAttribute('href', codeC);
+  document.getElementById('bmc').addEventListener('click', function(e){ e.preventDefault(); alert('Drag this button to your bookmarks bar - do not click it here. Then click it from the bookmarks bar while you are on a school coaches page.'); });
+
+  var ta = document.getElementById('code'); ta.value = code;
+  document.getElementById('bm').addEventListener('click', function(e){ e.preventDefault(); alert('Drag this button to your bookmarks bar - do not click it here. Then click it from the bookmarks bar while you are on a school roster page.'); });
+  document.getElementById('copy').addEventListener('click', function(){
+    ta.select();
+    try{ document.execCommand('copy'); document.getElementById('copied').textContent = 'Copied'; }catch(e){ document.getElementById('copied').textContent = 'Select the text and copy it'; }
+  });
+})();
+</script>
+</body>
+</html>

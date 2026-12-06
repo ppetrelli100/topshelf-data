@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams — TopShelf</title>
+<link rel="icon" href="favicon-64.png">
+<link rel="stylesheet" href="hubteam.css">
+<style>
+:root{
+  --bg:#eaedec; --card:#fff; --ink:#15181d; --ink-soft:#6b7280;
+  --line:#e6e8ec; --accent:#1d4ed8; --accent-soft:#eef2ff;
+  --sage:#5f7a6d; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.10);
+  --data:#4b5563; --warn:#e0281f;
+  --muted:#6b7280; --surface:#f9fafb;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
+
+/* nav — matches the shared site nav exactly */
+.nav{background:var(--card,#fff);border-bottom:0.5px solid var(--line,#e5e7eb);padding:0 20px;height:52px;
+  display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted,#6b7280);text-decoration:none}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted,#6b7280);text-decoration:none;
+  padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+.nav-links a:hover{background:var(--surface,#f9fafb)}
+.nav-links a.here{color:#1d4ed8;background:#eff6ff}
+.nav-sep{color:#e5e7eb;font-size:18px}
+@media(max-width:700px){.nav-logo{display:none} .nav-sep{display:none} .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}}
+
+.head{padding:26px 0 16px}
+.head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.head p{margin:6px 0 0;color:var(--ink-soft)}
+
+/* view toggle */
+.viewtabs{display:flex;gap:6px;margin:0 0 14px}
+.vtab{font:inherit;font-weight:700;font-size:13px;padding:8px 16px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+.vtab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.vtab:hover:not(.active){background:var(--surface)}
+
+/* MHR History view */
+.mhr-ctl{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+.mhr-grp{min-width:0}
+.mhr-grp>label.t{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.mhr-chk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.mhr-chk label{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap}
+.mhr-chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.mhr-mini{font-size:11px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0 0 0 4px;font:inherit;font-size:11px}
+.mhr-grp select,.mhr-grp input[type=search],.mhr-grp input[type=text]{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mhr-tbl-wrap{overflow-x:auto;max-width:100%}
+.mhr-tbl{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}
+.mhr-tbl th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mhr-tbl th.s{cursor:pointer} .mhr-tbl th.s:hover{color:var(--ink)}
+.mhr-tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mhr-tbl td.num,.mhr-tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mhr-tbl td.dim{color:#c9ced6}
+.mhr-tbl td.num:not(.dim){color:var(--ink)}
+.mhr-tbl td.name{font-weight:400;white-space:normal;min-width:220px;max-width:380px}
+.mhr-tbl th:nth-child(1),.mhr-tbl td:nth-child(1){position:sticky;left:0;background:#fff;z-index:1}
+.mhr-tbl th:nth-child(1){background:var(--surface);z-index:2}
+.mhr-logo{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.mhr-badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.mhr-ovr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mhr-ovr input{flex:1 1 260px;min-width:0}
+.mhr-btn{font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.mhr-btn.alt{background:#fff;color:var(--accent)}
+.mhr-det>summary{cursor:pointer;list-style:none} .mhr-det>summary::-webkit-details-marker{display:none}
+.mhr-det>summary h2::before{content:"▸ ";color:var(--ink-soft)} .mhr-det[open]>summary h2::before{content:"▾ "}
+.mhr-det[open]>summary{border-bottom:1px solid var(--line)}
+.mhr-alist{margin:6px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink-soft)}
+.mhr-alist li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;align-items:center}
+.mhr-alist li span{min-width:0;overflow-wrap:anywhere}
+.nat-al{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.nat-al h3{flex:1 1 100%;margin:0;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.nat-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;background:#fff}
+.nat-chip.bub{opacity:.7;border-style:dashed}
+.nat-chip small{color:var(--ink-soft);font-size:11px}
+.nat-tbl td{white-space:normal;vertical-align:top}
+.nat-tbl td.dn{font-weight:700;white-space:nowrap}
+.nat-t{display:flex;align-items:center;gap:4px;padding:2px 0;font-size:13px}
+.nat-t .rk{display:inline-block;min-width:30px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:12px}
+.nat-t .rt{margin-left:auto;padding-left:10px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:12px}
+.nat-t.champ{font-weight:700}
+.nat-b{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;white-space:nowrap}
+.nat-b.c{background:#e6f7ee;color:#0f8a52}
+.nat-b.a{background:var(--accent-soft);color:var(--accent)}
+.nat-b.x{background:#fff1e6;color:#d9480f}
+@media (max-width:700px){
+  .mhr-ctl{padding:12px;gap:14px;flex-direction:column}
+  .mhr-tbl td.name{min-width:150px;max-width:200px}
+}
+
+/* controls */
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:16px 18px;display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+.ctl input,.ctl select{font:inherit;padding:8px 11px;border:1px solid #d6dae0;border-radius:8px;
+  background:#fff;color:var(--ink)}
+.ctl input#teamInput{width:340px}
+.ctl input#teamInputA,.ctl input#teamInputB{width:220px}
+.ctl select#seasonSel{width:118px}
+.ctl input:focus,.ctl select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.combo{position:relative}
+.ctl-pair{display:contents}
+.combo-row{display:flex;align-items:center;gap:10px}
+.mhr-pill{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;
+  padding:3px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.mhr-pill small{font-size:9px;letter-spacing:.07em;font-weight:700;opacity:.8}
+.mhr-pill:empty{display:none}
+.mhr-diff{display:none;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:7px 12px;border-radius:10px;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.mhr-diff b{font-weight:800;margin-left:auto}
+@media(max-width:700px){.mhr-diff{display:flex} #mhrDiffPill{display:none!important}}
+#mhrDiffPill.up{background:#e3f4e8;color:#1b7a3c}
+#mhrDiffPill.down{background:#fdeaea;color:#b42318}
+#mhrDiffPill.even{background:#eef0f3;color:#667085}
+.combo-list{position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:4px;background:#fff;
+  border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.14);
+  max-height:320px;overflow:auto;display:none}
+.combo-list.open{display:block}
+.combo-item{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.combo-item:hover,.combo-item.hi{background:var(--accent-soft)}
+.combo-item .ci-meta{color:var(--ink-soft);font-size:12px;white-space:nowrap}
+.combo-empty{padding:10px 12px;color:var(--ink-soft)}
+
+/* level multi-select */
+.lvl-btn{font:inherit;padding:8px 11px;border:1px solid #d6dae0;border-radius:8px;background:#fff;
+  color:var(--ink);cursor:pointer;text-align:left;min-width:190px;max-width:280px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl-btn:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.lvl-item{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px}
+.lvl-item:hover{background:var(--accent-soft)}
+.lvl-item input{margin:0}
+
+/* layout */
+.cols{display:flex;gap:20px;align-items:flex-start;margin-top:20px}
+.main{flex:1 1 auto;min-width:0;max-width:100%}
+.side{flex:0 0 288px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);margin-bottom:16px;min-width:0;max-width:100%}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;
+  justify-content:space-between;align-items:baseline;gap:10px}
+.card-h h2{margin:0;font-size:14px;font-weight:700}
+.card-h .sub{color:var(--ink-soft);font-size:12px}
+.card-b{padding:6px 16px 14px}
+
+/* team identity */
+.tname{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.th-name{position:relative}
+.th-name.has-logo{padding-left:50px}
+.tlogo{position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:42px;height:42px;object-fit:contain;border-radius:7px;
+  background:#fff;border:1px solid var(--line)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;
+  font-weight:700;vertical-align:2px;margin-left:8px}
+.pill.us{background:#e4ecfd;color:#2f5bd6}
+.pill.can{background:#fde3e6;color:#c9314a}
+
+/* roster table */
+table{border-collapse:collapse;width:max-content;min-width:100%}
+.sum table{width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:#fbfbfc;font-size:11px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;user-select:none;
+  border-bottom:1px solid #d6dae0}
+thead th:hover{color:var(--ink)}
+th.c-camp{text-align:center}
+thead th .ar{color:var(--accent);font-size:10px;margin-left:3px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f7f9fc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td{color:var(--ink-soft)}
+td.idx{color:#aeb4bd;font-weight:600}
+td.name{color:var(--ink);font-weight:700;font-size:14.5px}
+td.name a{color:var(--ink);text-decoration:none}
+td.c-camp{text-align:center}
+td.name a:hover{color:var(--accent);text-decoration:underline}
+/* position badges — collegeview scheme */
+.posp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.01em}
+.posp.pF{background:#eef2ff;color:#3b5bdb}
+.posp.pD{background:#fff1e6;color:#d9480f}
+.posp.pG{background:#e6f7ee;color:#0f8a52}
+.posp.pX{background:#f3f4f6;color:var(--ink-soft)}
+
+/* camp attainment badges — identical to collegeview.html */
+.camp{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:2px 5px; border-radius:5px; white-space:nowrap; min-width:38px;
+  text-align:center; box-sizing:border-box}
+.camp-x{color:#aab0b8; background:transparent; font-weight:600; padding:2px 4px}
+.camp-miss{color:#c0392b; background:transparent; font-weight:700; padding:2px 4px}
+.commit{color:var(--ink);font-weight:600}
+td.school{color:var(--ink)}
+.tick{color:var(--ink-soft)}
+.dash{color:#c3c8d0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tbl-wrap{max-height:none}
+
+/* summary */
+.sum table{width:100%}
+.sum th,.sum td{padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.sum thead th{position:static;background:none;border-bottom:1px solid #d6dae0;cursor:default}
+.sum td.v{text-align:right;font-variant-numeric:tabular-nums;color:var(--data);font-weight:600}
+.sum tr.tot td{border-bottom:none;font-weight:700;color:var(--ink);padding-top:7px}
+.sum tr.tot td.v{color:var(--ink)}
+.statline{display:flex;justify-content:space-between;align-items:center;
+  padding:13px 16px;cursor:help}
+.statline .sl-lb{font-weight:700;font-size:14px}
+.statline .sl-vl{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--data)}
+.statline.accent{background:var(--accent-soft);border-color:#dbe3fb}
+.statline.accent .sl-lb{color:var(--accent)}
+.statline.accent .sl-vl{color:var(--accent);font-weight:800;font-size:20px}
+.foot{color:var(--ink-soft);font-size:12px;padding:2px 2px 0}
+.empty{padding:38px 16px;text-align:center;color:var(--ink-soft)}
+.err{padding:12px 16px;color:var(--warn);font-weight:600;margin-bottom:12px}
+.rl-short{display:none}
+
+/* comparison view */
+.cmp-tables{display:flex;gap:20px;align-items:flex-start;margin-top:20px}
+.cmp-panel{flex:1 1 0;min-width:0;max-width:100%}
+/* combined stat-comparison table (one Label / Team1 / Team2 table, same
+   format at every breakpoint — easier to scan than two card stacks) */
+.cmp-summary{margin-top:16px;max-width:calc(50% - 10px)}
+.cmp-summary table{width:100%;table-layout:fixed}
+.cmp-summary th:first-child,.cmp-summary td:first-child{width:44%}
+.cmp-summary th:nth-child(2),.cmp-summary td:nth-child(2),
+.cmp-summary th:nth-child(3),.cmp-summary td:nth-child(3){width:28%}
+.cmp-summary th{padding:8px 3px;border-bottom:1px solid #d6dae0;font-size:10.5px;
+  font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-soft);text-align:right;
+  white-space:normal;word-break:break-word;line-height:1.25;vertical-align:bottom}
+.cmp-summary th:first-child{text-align:left}
+.cmp-summary td{padding:6px 3px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-summary td:first-child{padding-left:4px}
+.cmp-summary td.v{text-align:right;font-variant-numeric:tabular-nums;color:var(--data);font-weight:600}
+tr.cmp-cat td{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-soft);background:var(--surface);padding:7px 4px 5px;border-bottom:1px solid var(--line)}
+tr.cmp-cat:first-child td{border-top:none}
+
+/* frozen #/Name columns — used in Comparison View at every breakpoint,
+   since each panel is narrow regardless of screen size. Desktop gets a
+   wider name column (room for a full name) since only #, Name, Birth Yr,
+   Grad, Pos and Highest need to be visible without scrolling; mobile
+   narrows it back down (see the max-width:700 override below) */
+.scroll.frz{position:relative}
+.frz thead th:nth-child(1),.frz thead th:nth-child(2),
+.frz tbody td:nth-child(1),.frz tbody td:nth-child(2){position:sticky;background:var(--card)}
+.frz thead th:nth-child(1),.frz thead th:nth-child(2){background:#fbfbfc;z-index:6}
+.frz tbody td:nth-child(1),.frz tbody td:nth-child(2){z-index:4}
+.frz th:nth-child(1),.frz td:nth-child(1){left:0;width:26px;min-width:26px;padding-right:2px}
+.frz th:nth-child(2),.frz td:nth-child(2){left:26px;width:200px;min-width:200px;max-width:200px;
+  overflow:hidden;text-overflow:ellipsis}
+.frz th:nth-child(2)::after,.frz td:nth-child(2)::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:6px;
+  transform:translateX(100%);pointer-events:none;
+  background:linear-gradient(90deg,rgba(16,24,40,.10),rgba(16,24,40,0))}
+.frz tbody tr:hover td:nth-child(1),.frz tbody tr:hover td:nth-child(2){background:#f7f9fc}
+
+/* All Teams section — 3 side-by-side level cards (19U/16U/14U), each with
+   its own sortable team/power-score table. Independent of the Detailed/
+   Comparison view above; driven by the shared season selector. */
+.at-section{margin-top:20px}
+.at-section .card-h{flex-wrap:wrap;row-gap:10px}
+.at-sortsel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+.at-sortsel select{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid #d6dae0;border-radius:8px;background:#fff}
+.at-filter{display:flex;gap:14px;flex-wrap:wrap}
+.at-radio{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.at-radio input{margin:0}
+.at-mobile-filters{display:none;gap:8px}
+.at-mchk{display:flex;align-items:center;gap:14px;flex:0 0 auto;font-size:13px;color:var(--ink)}
+.at-mchk label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.at-mchk input{margin:0;width:17px;height:17px}
+.at-mobile-filters select{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid #d6dae0;
+  border-radius:7px;background:#fff;color:var(--ink);min-width:0;flex:0 0 auto;width:auto;margin-left:auto}
+.at-cards{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.at-panel{flex:1 1 280px;min-width:260px;max-width:100%;margin-bottom:0}
+.at-panel table{width:100%;table-layout:fixed}
+.at-panel th:nth-child(1),.at-panel td:nth-child(1){width:11%;text-align:center}
+.at-panel td.rk{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.at-panel th:nth-child(2),.at-panel td:nth-child(2){width:43%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-panel th:nth-child(3),.at-panel td:nth-child(3){width:24%;padding-left:16px}
+.at-panel th:nth-child(4),.at-panel td:nth-child(4){width:22%;text-align:center}
+.at-panel td.name{font-weight:400}
+.at-panel td.name a{color:var(--ink);text-decoration:none;font-weight:400}
+.at-panel td.name a:hover{color:var(--accent);text-decoration:underline}
+
+@media (max-width:1080px){ .cols{flex-direction:column} .side{flex:1 1 auto;width:100%} }
+@media (max-width:700px){
+  .at-cards{flex-direction:column} .at-panel{width:100%}
+  .at-desktop-only{display:none}
+  .at-mobile-filters{display:flex;width:100%;align-items:center}
+}
+
+@media (max-width:700px){
+  .wrap{padding:0 12px 40px}
+  .rl-full{display:none} .rl-short{display:inline}
+
+  .viewtabs{gap:8px}
+  .vtab{flex:1;text-align:center;padding:9px 10px}
+
+  /* 1. controls must never exceed the viewport */
+  .controls{padding:12px;gap:12px;flex-direction:column;align-items:stretch}
+  .ctl{width:100%}
+  .ctl input#teamInput{width:100%}
+  .ctl .combo-row input#teamInputA,.ctl .combo-row input#teamInputB{width:auto;flex:1 1 0;min-width:0}
+  .ctl select#seasonSel{width:100%}
+  /* Level (left) and Season (right) share one line */
+  .ctl-pair{display:flex;gap:12px;align-items:flex-end;width:100%}
+  .ctl-pair .ctl{width:auto}
+  .ctl-pair #levelCtl{order:1;flex:1 1 0;min-width:0}
+  .ctl-pair #seasonCtl{order:2;flex:0 0 116px}
+  .ctl .lvl-btn{width:100%;min-width:0;max-width:100%}
+
+  /* 2+3. tighter rows and columns */
+  th,td{padding:5px 6px;font-size:12.5px}
+  thead th{font-size:10px;letter-spacing:.03em}
+  td.name{font-size:12.5px}
+
+  /* freeze # + Name in Detailed View; everything after the second column scrolls */
+  .scroll{position:relative;overflow-x:auto}
+  .controls,.card-h,.statline{max-width:100%}
+  thead th:nth-child(1),thead th:nth-child(2),
+  tbody td:nth-child(1),tbody td:nth-child(2){
+    position:sticky;background:var(--card)}
+  thead th:nth-child(1),thead th:nth-child(2){background:#fbfbfc;z-index:6}
+  tbody td:nth-child(1),tbody td:nth-child(2){z-index:4}
+  th:nth-child(1),td:nth-child(1){left:0;width:26px;min-width:26px;padding-right:2px}
+  th:nth-child(2),td:nth-child(2){left:26px;width:112px;min-width:112px;max-width:112px;
+    overflow:hidden;text-overflow:ellipsis}
+  /* edge shading so the frozen pair reads as pinned */
+  th:nth-child(2)::after,td:nth-child(2)::after{
+    content:"";position:absolute;top:0;right:0;bottom:0;width:6px;
+    transform:translateX(100%);pointer-events:none;
+    background:linear-gradient(90deg,rgba(16,24,40,.10),rgba(16,24,40,0))}
+  tbody tr:hover td:nth-child(1),tbody tr:hover td:nth-child(2){background:#f7f9fc}
+  .camp{font-size:9.5px;padding:1px 4px;min-width:34px;letter-spacing:0}
+  .posp{width:19px;height:19px;font-size:10px;border-radius:5px}
+  .card-h{padding:11px 12px}
+  .tname{font-size:17px}
+  .th-name.has-logo{padding-left:40px}
+  .tlogo{width:34px;height:34px}
+  .card-b{padding:4px 12px 10px}
+  .statline{padding:11px 12px}
+
+  /* comparison view: stack team 1 above team 2 on mobile; narrow the
+     frozen Name column back down from desktop's wider 200px; the summary
+     table also goes back to full width (desktop constrains it to one
+     panel's width, matching the two roster tables above it) */
+  .cmp-tables{flex-direction:column;margin-top:14px}
+  .frz th:nth-child(2),.frz td:nth-child(2){width:112px;min-width:112px;max-width:112px}
+  .cmp-summary{max-width:none}
+}
+/* Embedded "Data Available" view (loaded in an iframe on tpe.html via ?view=tpegms) */
+.embed .nav,.embed .head,.embed #viewTabs,.embed #teamCtlDetail,.embed #levelCtl,.embed #view{display:none!important}
+.embed .wrap{padding-top:4px}
+.gms-ok{color:#0f8a52;font-weight:700}
+.gms-low{color:#c1503f;font-weight:700}
+.gms-hudl{display:inline-block;min-width:2ch;text-align:right;color:#5a6472;font-weight:600;font-variant-numeric:tabular-nums}.gms-hudl.gms-zero{color:#b4bac3;font-weight:400}.gms-sep{color:#b4bac3;margin:0 4px}
+.gms-wait{color:#8a919b;font-size:12px}
+.gms-n{color:#2b3340;font-weight:600}.gms-zero{color:#b4bac3}.gms-ok[data-gt],.gms-n[data-gt]{cursor:help}
+.gms-pop{position:fixed;z-index:60;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(20,30,50,.18);padding:8px 11px;font-size:12px;line-height:1.55;max-height:72vh;overflow:auto;white-space:nowrap;pointer-events:none;color:var(--ink)}
+.gms-pop .gp-sub,.gms-pop .gp-g{color:#0f8a52}
+.gms-pop .gp-note{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:11px}
+.gms-retry{color:#c1503f;font-size:12px;text-decoration:underline}
+.pick body{background:transparent}
+.pick .wrap{padding:0}
+.pick #mainControls{display:none!important}
+.pick #atSection{margin-top:0;border:0;box-shadow:none;background:transparent}
+.pick .at-section>.card-h{padding-left:0;padding-right:0}
+.pick-sel td{background:#e8efff!important}
+.pick-sel td.name a{font-weight:700}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html" id="navLogo">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html">Clubs</a>
+    <a href="camps.html">Camps</a>
+    <a href="teamview.html" class="here">Teams</a>
+    <a href="playerview.html">Players</a>
+    <a href="tpe.html">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+<script src="hubteam.js"></script>
+<script src="hubdata.js"></script>
+<script src="hubice.js"></script>
+
+<div class="wrap">
+  <div class="head">
+    <h1>Teams</h1>
+    <p>Tournament rosters with player development history and team summaries.</p>
+  </div>
+
+  <div class="viewtabs" id="viewTabs">
+    <button type="button" class="vtab active" data-mode="detail">Single Team</button>
+    <button type="button" class="vtab" data-mode="compare">Comparison View</button>
+    <button type="button" class="vtab" data-mode="mhrcur">MHR Current</button>
+    <button type="button" class="vtab" data-mode="mhr">MHR History</button>
+  </div>
+
+  <div id="mhrCurPanel" style="display:none">
+    <div class="mhr-ctl">
+      <div class="mhr-grp"><label class="t">Country</label><div class="mhr-chk" id="mcCountry"></div></div>
+      <div class="mhr-grp"><label class="t">Level</label><div class="mhr-chk" id="mcLevel"></div></div>
+      <div class="mhr-grp"><label class="t" for="mcSearch">Search</label><input type="search" id="mcSearch" placeholder="Team name…"></div>
+      <div class="mhr-grp"><label class="t" for="mcRegion" id="mcRegionLbl">District / Province</label><select id="mcRegion"><option value="">All</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>MHR Current <span class="sub" id="mcSub"></span></h2></div>
+      <div class="card-b"><div class="mhr-tbl-wrap" id="mcTable"></div>
+        <div class="sub" id="mcNote" style="font-size:12px;color:var(--ink-soft);margin-top:8px"></div></div>
+    </div>
+    <div class="card" id="mcNatCard" style="margin-top:16px">
+      <div class="card-h"><h2>Road to Nationals <span class="sub" id="mcNatSub"></span></h2></div>
+      <div class="card-b">
+        <div class="mhr-chk" id="mcNatLv" style="margin-bottom:12px"></div>
+        <div id="mcNatAL"></div>
+        <div class="mhr-tbl-wrap" id="mcNatTable"></div>
+        <div class="sub" id="mcNatNote" style="font-size:12px;color:var(--ink-soft);margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mhrPanel" style="display:none">
+    <div class="mhr-ctl">
+      <div class="mhr-grp"><label class="t">Country</label><div class="mhr-chk" id="mhrCountry"></div></div>
+      <div class="mhr-grp"><label class="t">Level</label><div class="mhr-chk" id="mhrLevel"></div></div>
+      <div class="mhr-grp"><label class="t">Seasons <button type="button" class="mhr-mini" id="mhrSeasonAll">all</button><button type="button" class="mhr-mini" id="mhrSeasonLast3">last 3</button></label><div class="mhr-chk" id="mhrSeason"></div></div>
+      <div class="mhr-grp"><label class="t" for="mhrMin">Min. seasons</label><select id="mhrMin"></select></div>
+      <div class="mhr-grp"><label class="t" for="mhrSearch">Search</label><input type="search" id="mhrSearch" placeholder="Team name…"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>MHR History <span class="sub" id="mhrSub"></span></h2></div>
+      <div class="card-b"><div class="mhr-tbl-wrap" id="mhrTable"></div></div>
+    </div>
+    <details class="card mhr-det">
+      <summary class="card-h"><h2>Name overrides <span class="sub">merge renamed teams into one</span></h2></summary>
+      <div class="card-b">
+        <div class="mhr-ovr">
+          <input type="text" id="mhrFrom" list="mhrNames" placeholder="Team name as listed (e.g. Lovell Academy Lions (Tier1) 16U (MA))">
+          <input type="text" id="mhrTo" list="mhrNames" placeholder="…is the same as (e.g. Lovell Academy Lions 16U (MA))">
+          <button type="button" class="mhr-btn" id="mhrAdd">Add</button>
+        </div>
+        <datalist id="mhrNames"></datalist>
+        <div id="mhrOvrMsg" class="sub" style="font-size:12px;color:var(--ink-soft)"></div>
+        <ul class="mhr-alist" id="mhrAliasList"></ul>
+        <div class="mhr-ovr"><button type="button" class="mhr-btn alt" id="mhrCopy">Copy your overrides as JSON</button>
+        <span style="font-size:12px;color:var(--ink-soft)">Your overrides save in this browser. To make them permanent for everyone, paste the copied rows into <b>mhr_aliases.json</b> in topshelf-data.</span></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="controls" id="mainControls">
+    <div class="ctl combo" id="teamCtlDetail">
+      <label for="teamInput">Team</label>
+      <input id="teamInput" type="search" autocomplete="off" placeholder="Start typing a team…"
+             role="combobox" aria-expanded="false" aria-controls="teamList">
+      <div class="combo-list" id="teamList" role="listbox"></div>
+    </div>
+
+    <div class="ctl combo" id="teamCtlA" style="display:none">
+      <label for="teamInputA">Team 1</label>
+      <div class="combo-row">
+        <input id="teamInputA" type="search" autocomplete="off" placeholder="Start typing a team…"
+               role="combobox" aria-expanded="false" aria-controls="teamListA">
+        <span class="mhr-pill" id="mhrPillA" title="MyHockeyRankings rating"></span>
+      </div>
+      <div class="combo-list" id="teamListA" role="listbox"></div>
+    </div>
+    <div class="ctl combo" id="teamCtlB" style="display:none">
+      <label for="teamInputB">Team 2</label>
+      <div class="combo-row">
+        <input id="teamInputB" type="search" autocomplete="off" placeholder="Start typing a team…"
+               role="combobox" aria-expanded="false" aria-controls="teamListB">
+        <span class="mhr-pill" id="mhrPillB" title="MyHockeyRankings rating"></span>
+        <span class="mhr-pill" id="mhrDiffPill" title="Team 2 MHR rating minus Team 1"></span>
+      </div>
+      <div class="combo-list" id="teamListB" role="listbox"></div>
+    </div>
+
+    <div class="ctl-pair">
+    <div class="ctl" id="seasonCtl">
+      <label for="seasonSel">Season</label>
+      <select id="seasonSel"></select>
+    </div>
+
+    <div class="ctl combo" id="levelCtl">
+      <label>Level</label>
+      <button type="button" class="lvl-btn" id="levelBtn" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="combo-list" id="levelList" role="listbox"></div>
+    </div>
+    </div>
+  </div>
+
+  <div id="view"></div>
+
+  <div class="card at-section" id="atSection">
+    <div class="card-h">
+      <h2>All Teams <span class="sub" id="atSeasonLabel"></span></h2>
+      <label class="at-sortsel">Rank by
+        <select id="atSortSel" aria-label="Rank teams by">
+          <option value="score">Power score</option>
+          <option value="mhr">MHR ranking</option>
+        </select>
+      </label>
+      <div class="at-filter at-desktop-only" id="atCountryCtl">
+        <label class="at-radio"><input type="checkbox" value="US" checked> US</label>
+        <label class="at-radio"><input type="checkbox" value="CAN"> CAN</label>
+      </div>
+      <div class="at-mobile-filters at-mobile-only" id="atMobileFilters">
+        <div class="at-mchk" id="atCountryChk" role="group" aria-label="Country">
+          <label><input type="checkbox" value="US" checked> US</label>
+          <label><input type="checkbox" value="CAN"> CAN</label>
+        </div>
+        <select id="atLevelSelect" aria-label="Level">
+          <option value="19U">19U / U22</option>
+          <option value="16U">16U / U18</option>
+          <option value="14U">14U / U15</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-b">
+      <div class="at-cards" id="atCards"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- config ---------- */
+// Must match the master.json URL used by collegeview.html
+const MASTER_URL = "/data/master.json";
+const ROSTERS_URL = "/data/rosters.json";
+const HUB_BASE = "/data/hub/";
+if(window.HubTeam) HubTeam.init({base:HUB_BASE, getMaster:function(){ return MASTER || {}; }});
+if(window.HubIce) HubIce.init({base:HUB_BASE, getMaster:function(){ return MASTER || {}; }});
+const SEASONS = ["2024-25","2025-26","2026-27"];
+const DEFAULT_SEASON = "2026-27";
+let HUB_STATE = "loading";
+const GMS_TIPS = {};
+let HUBDISP = {}, HUBDISP_SEASON = null;
+// Hub name -> the team's name on this site (e.g. "Mission 19" -> "Chicago Mission 19U"), built from the same roster matching as the counts.
+function buildHubDisp(){
+  if(!(GMSV && window.HubTeam) || HUBDISP_SEASON === season || HubTeam.api.gamesFor({team:"", players:[]}, season) == null) return;
+  HUBDISP = {}; HUBDISP_SEASON = season;
+  teamsFor(season).forEach(t=>{
+    const hn = HubTeam.api.hubNameFor(t, season);
+    if(hn){ const ck = HubTeam.api.canonKey(hn); if(!HUBDISP[ck]) HUBDISP[ck] = t.team; }
+  });
+}
+function tipHtml(opps){
+  const nm = o=>esc(HUBDISP[HubTeam.api.canonKey(o.name)] || o.name.replace(/\s+W$/,''))+(o.n>1?` (${o.n})`:'');
+  return opps.map(o=>o.sub ? `<div class="gp-sub">${nm(o)}</div>` : `<div>${nm(o)}</div>`).join("")
+    + `<div class="gp-note"><span class="gp-g">Green</span> = likely subscriber (${HubTeam.api.SUB_MIN}+games)</div>`;
+}
+const VIEW_Q = new URLSearchParams(location.search).get("view");
+const GMSV = VIEW_Q === "tpegms";    // Data Available view (see tpe.html)
+const PICK = VIEW_Q === "tpepick";   // team picker for tpe.html Team Data tab: same All Teams cards, click posts the team to the parent
+const EMBED = GMSV || PICK;
+let pickSel = null;
+if(EMBED) document.documentElement.classList.add("embed");
+if(PICK) document.documentElement.classList.add("pick");
+let tpeOpenOnce = new URLSearchParams(location.search).get("tpe") === "1";   // ?tpe=1 -> open the Team TPE data card on arrival
+const defAtSort = m => GMSV ? {k:"rank", d:1} : {k:m, d:-1};
+
+/* ---------- age-level model (US/CAN convention pairs) ---------- */
+// 14U == Cdn U15; 16U == Cdn U18; 19U == Cdn U22. Matched against the team
+// name string itself since Rosters carries no separate Level field. Handles
+// the plain "14U"/"16U"/"19U" suffix, the Cdn "U15"/"U18"/"U22" prefix (which
+// may run directly into a following division code like "U18AA"), and the
+// bare NN-code forms seen in the data ("18AA", "16-1", "16-2").
+const LEVELS = [
+  {key:"14U", label:"14U / U15"},
+  {key:"16U", label:"16U / U18"},
+  {key:"19U", label:"19U / U22"}
+];
+const DEFAULT_LEVELS = ["16U"];
+
+function classifyLevel(teamName){
+  const n = String(teamName||"").toUpperCase();
+  if(/\b14U\b/.test(n)) return "14U";
+  if(/\b16U\b/.test(n)) return "16U";
+  if(/\b19U\b/.test(n)) return "19U";
+  if(/\bU15/.test(n)) return "14U";
+  if(/\bU18/.test(n)) return "16U";
+  if(/\bU22/.test(n)) return "19U";
+  const m = n.match(/\b(14|15|16|17|18|19|22)(AA|A|-\d)\b/);
+  if(m){
+    const num = m[1];
+    if(num==="14" || num==="15") return "14U";
+    if(num==="16" || num==="17" || num==="18") return "16U";
+    if(num==="19" || num==="22") return "19U";
+  }
+  return null;
+}
+
+/* Some teams (mostly MN club rosters, e.g. "MN Elite Gold - Compass
+   Capital") carry no age token anywhere in their name, so classifyLevel()
+   above returns null and they silently vanish from every Level filter and
+   from team search. Fall back to inferring the level from the roster's own
+   grad years: calibrate each season's typical grad-year center for 14U/16U/
+   19U from the teams whose *names* DO carry an explicit token, then assign
+   the unlabeled team to whichever center its median grad year is closest
+   to. Calibration is cached per season since it depends only on ROSTERS. */
+const _levelCalCache = new Map();
+function medianGrad(players){
+  const g = (players||[]).map(p=>parseInt(p&&p.rg,10)).filter(x=>!isNaN(x)).sort((a,b)=>a-b);
+  if(!g.length) return null;
+  const mid = g.length>>1;
+  return g.length%2 ? g[mid] : (g[mid-1]+g[mid])/2;
+}
+function levelCalibration(seasonKey){
+  if(_levelCalCache.has(seasonKey)) return _levelCalCache.get(seasonKey);
+  const sums = {"14U":0,"16U":0,"19U":0}, counts = {"14U":0,"16U":0,"19U":0};
+  for(const t of teamsFor(seasonKey)){
+    const lvl = classifyLevel(t.team);
+    if(!lvl) continue;
+    const med = medianGrad(t.players);
+    if(med==null) continue;
+    sums[lvl]+=med; counts[lvl]++;
+  }
+  const means = {};
+  for(const k of Object.keys(sums)) if(counts[k]) means[k]=sums[k]/counts[k];
+  _levelCalCache.set(seasonKey, means);
+  return means;
+}
+function levelForTeam(t, seasonKey){
+  const named = classifyLevel(t.team);
+  if(named) return named;
+  const med = medianGrad(t.players);
+  if(med==null) return null;
+  const means = levelCalibration(seasonKey);
+  let best = null, bestDist = Infinity;
+  for(const k of Object.keys(means)){
+    const d = Math.abs(means[k]-med);
+    if(d<bestDist){ bestDist=d; best=k; }
+  }
+  return best;
+}
+
+/* ---------- camp-level model ---------- */
+// Points: WNT/U18 = 3, U1617/ProvTeam = 2, U15/CCM68/ProvCamp = 1
+/* Rank any camp label, 0 = none. Pattern-based, because Canadian labels are
+   province-dependent (ONcamp, TmON-R...) and can't be enumerated.
+     4  WNT / WNT-C / WNT-O
+     3  U18 / U18-C / U18N
+     2  U1617 / Tm* (prov team) / U18P (legacy)
+     1  U15 / U16 / *camp (prov camp) / CCM68
+   NOTE ranking and SCORING differ: WNT outranks U18 when picking a player's
+   highest level, but both are worth 3 points. Using one function for both
+   made a WNT-C in a later year lose a tie to a U18 in an earlier one. */
+function lvlTier(v){
+  const t = String(v==null?"":v).trim();
+  if(!t || t.toLowerCase()==="x") return 0;
+  const u = t.toUpperCase();
+  if(u.startsWith("WNT")) return 4;
+  if(u==="U18" || u==="U18-C" || u==="U18N") return 3;
+  if(u==="U1617" || u==="U18P" || /^TM/.test(u)) return 2;
+  if(u==="U15" || u==="U16" || u==="ON_U16" || u==="CCM68" || /CAMP$/.test(u)) return 1;
+  return 0;
+}
+// Points cap at 3: WNT and U18 both score 3. ON_U16 (Ontario U16 camp-only,
+// no team level) is worth half a Prov Camp point rather than a full point.
+// Ontario is special-cased above the rest of the provinces (Paulash, Sep
+// 2026): Ontario's U18 provincial camp (label "ONcamp") scores 2 instead of
+// the usual 1 for a prov camp, and Ontario's Red/Blue provincial teams
+// (labels "TmON-R"/"TmON-B") score 3 instead of the usual 2 for a prov team.
+// Every other province's *camp / Tm* labels are unaffected. Bucket
+// categorization (lvlTier, above) is unchanged -- these players still count
+// under the normal "Prov Team"/"Prov Camp" summary rows, only the point
+// value differs.
+const pts = v => {
+  const t = String(v==null?"":v).trim();
+  const u = t.toUpperCase();
+  if(u==="ON_U16") return 0.5;
+  if(u==="ONCAMP") return 2;
+  if(/^TMON(-|$)/.test(u)) return 3;
+  return Math.min(lvlTier(v), 3);
+};
+
+// WNT and U18 share 3 points for scoring but are separate summary rows.
+// ON_U16 is CAN-only (camp-only, no team level at U16) and gets its own row
+// rather than folding into Prov Camp, since it scores differently (0.5 pt).
+const BUCKETS = [
+  {key:"wnt", us:"WNT",    can:"WNT-C",           test:v=>lvlTier(v)===4},
+  {key:"u18", us:"U18",    can:"U18-C",           test:v=>lvlTier(v)===3},
+  {key:"mid", us:"U16/17", can:"U18 Prov Team",   test:v=>lvlTier(v)===2},
+  {key:"low", us:"U15",    can:"U18 Prov Camp",   test:v=>lvlTier(v)===1 && String(v).toUpperCase()!=="CCM68" && String(v).toUpperCase()!=="ON_U16"},
+  {key:"u16", us:null,     can:"U16 camp (ON)",   test:v=>String(v).trim().toUpperCase()==="ON_U16"}
+];
+// Neutral (country-agnostic) labels for the same buckets, used in the
+// combined mobile comparison table where the two teams may be US and CAN.
+const CMP_BUCKET_LABELS = ["WNT","U18","U16-17/Prov Team","U15/Prov Camp","U16 camp (ON)"];
+
+/* ---------- state ---------- */
+let MASTER = null, MASTER_ERR = null;
+let ROSTERS = null, ROSTERS_ERR = null;
+let season = DEFAULT_SEASON;
+let levels = new Set(DEFAULT_LEVELS);
+let mode = "detail"; // "detail" | "compare" | "mhr" | "mhrcur"
+
+let teamName = null;               // Detailed View selection
+let detailTeamShown = false;       // true while Detailed View shows a team (then the All Teams card is hidden)
+function syncAtVisibility(){
+  const isM = mode==="mhr" || mode==="mhrcur";
+  const el = document.getElementById("atSection");
+  if(el) el.style.display = (isM || mode==="compare" || (mode==="detail" && detailTeamShown)) ? "none" : "";
+}
+let sortKey = "n", sortDir = 1;
+
+let teamNameA = null, teamNameB = null; // Comparison View selections
+let sortKeyA = "n", sortDirA = 1;
+let sortKeyB = "n", sortDirB = 1;
+
+// All Teams section — level order is displayed descending (19U -> 16U -> 14U)
+// per Paulash; independent sort state per level card, default sorted by
+// power score descending.
+const AT_LEVEL_ORDER = ["19U","16U","14U"];
+let atCountry = "US"; // "all" | "US" | "CAN" -- default US only; AT_COUNTRY_DEFAULTS below overrides per signed-in user
+let atFilter = "19U";  // "19U" | "16U" | "14U" — level, mobile-only control (no "all" — mobile always shows exactly one)
+const atSort = {"19U":defAtSort("mhr"), "16U":defAtSort("mhr"), "14U":defAtSort("mhr")};
+// MHR data shared by the MHR Current tab and the All Teams "MHR ranking" sort
+let atMode = "mhr"; // value column + default sort: "score" (Power) | "mhr" (MHR rating)
+let MHRC = null, MHRC_ERR = null, MHR_MAP = {}, MHR_BY_ID = null;
+const MHR_MAP_URL = "/data/mhr_team_map.json";
+function mhrRatingFor(teamName){
+  if(!MHRC || season !== DEFAULT_SEASON) return null;
+  if(!MHR_BY_ID){ MHR_BY_ID = new Map(); MHRC.rows.forEach(r=>MHR_BY_ID.set(r[7], r[4])); }
+  const id = MHR_MAP[teamName];
+  return id!=null && MHR_BY_ID.has(id) ? MHR_BY_ID.get(id) : null;
+}
+
+const teamsFor = s => (ROSTERS && ROSTERS[s]) || [];
+const filteredTeams = () => teamsFor(season).filter(t => levels.has(levelForTeam(t, season)));
+
+/* ---------- helpers ---------- */
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dash = '<span class="dash">–</span>';
+
+function hsYear(grad, seasonStr){
+  const s = parseInt(seasonStr,10);
+  if(!grad || !s) return "";
+  return {1:"Sr",2:"Jr",3:"So",4:"Fr"}[grad - s] || "";
+}
+
+// Highest level across the four HS-year columns. Master's own `Highest`
+// column is NOT used -- it still comes from the old DevCamp path and can
+// carry stale labels; Fresh/Soph/Jr/Sr now read PeakCamp directly.
+function bestOf(vals){
+  let best = "", bestT = 0;
+  vals.forEach(v=>{ const t = lvlTier(v); if(t > bestT){ bestT = t; best = String(v).trim(); } });
+  return best;
+}
+
+// Position labels arrive unnormalized from source data (HockeyFile Rosters "Pos"
+// column, and master.json's Position field): D/F/G coexist with full words
+// (Defense/Defence/Forward/Goalie/Goaltender), regional terms (Quebec "Attack" for
+// forward), and single-side codes (LD/RD/LW/RW/W/C). Normalize every token to
+// F/D/G so display, sort order, and the F/D/G summary counts all agree -- a combo
+// like "Fwd/Def" or "F/D" keeps its slash, each side normalized independently.
+const POS_MAP = {
+  D:"D", DEFENSE:"D", DEFENCE:"D", DEF:"D", LD:"D", RD:"D",
+  F:"F", FORWARD:"F", FWD:"F", ATTACK:"F", ATT:"F", LW:"F", RW:"F", W:"F", C:"F", CENTER:"F", CENTRE:"F",
+  G:"G", GOALIE:"G", GOALTENDER:"G", GOAL:"G", GK:"G"
+};
+function normPos(raw){
+  if(!raw) return "";
+  return raw.split("/").map(tok=>{
+    const key = tok.trim().toUpperCase();
+    return POS_MAP[key] || tok.trim();
+  }).join("/");
+}
+
+// merge one roster entry with its master record
+function build(p, seasonStr){
+  const m = (MASTER && MASTER[p.pk]) || {};
+  const grad = m.Grad || p.rg || null;
+  return {
+    pk:p.pk,
+    n:   p.n ? parseInt(p.n,10) : null,
+    name:m.Name || p.name,
+    yob: m.BirthYr || p.ry || null,
+    grad:grad,
+    pos: normPos(m.Position || p.rp || ""),
+    hs:  hsYear(grad, seasonStr),
+    school:m.School || "",
+    commit:m.College || "",
+    ctry:m.Country||"",
+    fresh:m.Fresh||"", soph:m.Soph||"", jr:m.Jr||"", sr:m.Sr||"",
+    high:bestOf([m.Fresh, m.Soph, m.Jr, m.Sr]),
+    ccm: m.CCM68 === "Yes",
+    note:m.Notable||""
+  };
+}
+
+/* ---------- summary ---------- */
+function summarize(players, country){
+  const can = country === "CAN";
+  const pos = {F:0,D:0,G:0};
+  const yrs = {};
+  const buck = {}; BUCKETS.forEach(b=>buck[b.key]=0);
+  let ndc=0, ccmOnly=0, score=0, noYob=0;
+  let ccmTotal=0, ccmU15=0;
+
+  // A player counts as "was U15" (US) / "was U18 Prov Camp" (CAN) if that
+  // low-tier level shows up in ANY of their four HS-year columns -- not just
+  // if it happens to be their highest level. A player who was U15 as a
+  // freshman and U1617 as a sophomore still "made U15" and shouldn't also
+  // score a separate CCM68 point for the same attainment.
+  const lowTest = v => lvlTier(v)===1 && String(v==null?"":v).trim().toUpperCase()!=="CCM68" && String(v==null?"":v).trim().toUpperCase()!=="ON_U16";
+
+  players.forEach(p=>{
+    const base = (p.pos||"").split("/")[0];
+    if(pos[base]!==undefined) pos[base]++;
+    if(p.yob) yrs[p.yob]=(yrs[p.yob]||0)+1; else noYob++;
+    if(p.ccm) ccmTotal++;
+
+    const b = p.high ? BUCKETS.find(x=>x.test(p.high)) : null;
+    if(b){ buck[b.key]++; ndc++; score += pts(p.high); }
+    else if(p.ccm){ ccmOnly++; }
+
+    if(p.ccm && [p.fresh, p.soph, p.jr, p.sr].some(lowTest)) ccmU15++;
+  });
+  // CCM68 contributes its own point per player, additive with any camp-level
+  // score that same player also earned above -- EXCEPT when the player made
+  // U15 / U18 Prov Camp at any point in their journey, where CCM68 and that
+  // level represent the same attainment and shouldn't double-count.
+  score += (ccmTotal - ccmU15);
+  return {pos, yrs, buck, ndc, ccmOnly, ccmTotal, ccmU15, score, can, noYob};
+}
+
+function sumTable(title, rows, totalRow){
+  let h = `<div class="card"><div class="card-h"><h2>${esc(title)}</h2></div>
+           <div class="card-b sum"><table><tbody>`;
+  rows.forEach(r=>{
+    h += `<tr><td>${r[2]||esc(r[0])}</td><td class="v">${r[1]===0?dash:r[1]}</td></tr>`;
+  });
+  if(totalRow) h += `<tr class="tot"><td>${esc(totalRow[0])}</td><td class="v">${totalRow[1]}</td></tr>`;
+  return h + `</tbody></table></div></div>`;
+}
+// single-line stat card with an explanatory tooltip
+function statCard(label, value, tip, accent){
+  return `<div class="card statline${accent?" accent":""}" title="${esc(tip)}">
+    <span class="sl-lb">${esc(label)}</span><span class="sl-vl">${value}</span></div>`;
+}
+
+// Per-team summary stats, computed once and reused by whichever cards need
+// it (avoids re-running summarize() once per card).
+function summaryData(t){
+  if(!t) return null;
+  const players = t.players.map(p=>build(p, season));
+  return summarize(players, t.country);
+}
+
+const NO_TEAM_CARD = `<div class="card"><div class="empty">Select a team.</div></div>`;
+
+function birthYearCardHtml(t, s){
+  if(!t) return NO_TEAM_CARD;
+  const yrRows = Object.keys(s.yrs).sort().map(y=>[y, s.yrs[y]]);
+  if(s.noYob) yrRows.push(["Unspecified", s.noYob]);
+  return sumTable("Birth year", yrRows.length?yrRows:[["Unspecified",0]]);
+}
+function positionCardHtml(t, s){
+  if(!t) return NO_TEAM_CARD;
+  const posBadge = p => `<span class="posp">${p}</span>`;
+  return sumTable("Position",
+        [["F",s.pos.F,posBadge("F")],["D",s.pos.D,posBadge("D")],["G",s.pos.G,posBadge("G")]],
+        ["Total", s.pos.F+s.pos.D+s.pos.G]);
+}
+function highestLevelCardHtml(t, s){
+  if(!t) return NO_TEAM_CARD;
+  const lvlRows = BUCKETS.filter(b=>s.can || b.us!==null)
+                          .map(b=>[s.can?b.can:b.us, s.buck[b.key]]);
+  return sumTable("Highest level", lvlRows, ["Total camp players", s.ndc]);
+}
+function ccm68CardHtml(t, s){
+  if(!t) return NO_TEAM_CARD;
+  return sumTable("CCM68",
+        [["Also U15", s.ccmU15], ["Not U15", s.ccmTotal - s.ccmU15]],
+        ["Total CCM68", s.ccmTotal]);
+}
+function powerScoreCardHtml(t, s){
+  if(!t) return NO_TEAM_CARD;
+  return statCard("Team power score", Math.round(s.score),
+        s.can ? "3 pts for WNT-C or U18-C, 2 for U18 Prov Team, 1 for U18 Prov Camp, 0.5 for U16 camp (ON), plus 1 for CCM68 — camp level is highest only, once per player; CCM68 doesn't add a point if the player made U18 Prov Camp at any point in their journey."
+              : "3 pts for WNT or U18, 2 for U16/17, 1 for U15, plus 1 for CCM68 — camp level is highest only, once per player; CCM68 doesn't add a point if the player made U15 at any point in their journey.",
+        true);
+}
+
+// the 5 summary cards, stacked in one column, for one team — used by
+// Detailed View's side column
+function summaryCardsHtml(t){
+  const s = summaryData(t);
+  return birthYearCardHtml(t,s) + positionCardHtml(t,s) + highestLevelCardHtml(t,s)
+       + ccm68CardHtml(t,s) + powerScoreCardHtml(t,s);
+}
+
+// combined comparison summary — used on mobile in place of the two
+// side-by-side summary-card stacks, one table with grouped category rows
+function combinedSummaryTable(tA, tB){
+  if(!tA && !tB) return `<div class="card"><div class="empty">Select two teams to compare.</div></div>`;
+  const sA = tA ? summarize(tA.players.map(p=>build(p, season)), tA.country) : null;
+  const sB = tB ? summarize(tB.players.map(p=>build(p, season)), tB.country) : null;
+  const nameA = tA ? tA.team : "Team 1";
+  const nameB = tB ? tB.team : "Team 2";
+
+  let rows = "";
+  const cat = label => { rows += `<tr class="cmp-cat"><td colspan="3">${esc(label)}</td></tr>`; };
+  const row = (label, a, b) => {
+    rows += `<tr><td>${esc(label)}</td><td class="v">${a}</td><td class="v">${b}</td></tr>`;
+  };
+  const cell = (s, v) => s ? (v || dash) : dash;
+
+  cat("Birth year");
+  const years = new Set([
+    ...(sA ? Object.keys(sA.yrs) : []),
+    ...(sB ? Object.keys(sB.yrs) : [])
+  ]);
+  Array.from(years).sort().forEach(y=>{
+    row(y, cell(sA, sA && sA.yrs[y]), cell(sB, sB && sB.yrs[y]));
+  });
+  if((sA && sA.noYob) || (sB && sB.noYob)){
+    row("Unspecified", cell(sA, sA && sA.noYob), cell(sB, sB && sB.noYob));
+  }
+
+  cat("Position");
+  ["F","D","G"].forEach(p=>{
+    row(p, cell(sA, sA && sA.pos[p]), cell(sB, sB && sB.pos[p]));
+  });
+
+  cat("Highest level");
+  BUCKETS.forEach((b,i)=>{
+    if(b.us===null && !((sA && sA.can) || (sB && sB.can))) return; // CAN-only row, hide when neither side is CAN
+    row(CMP_BUCKET_LABELS[i], cell(sA, sA && sA.buck[b.key]), cell(sB, sB && sB.buck[b.key]));
+  });
+
+  cat("CCM68");
+  row("Also U15", cell(sA, sA && sA.ccmU15), cell(sB, sB && sB.ccmU15));
+  row("Not U15", cell(sA, sA && sA.ccmTotal - sA.ccmU15), cell(sB, sB && sB.ccmTotal - sB.ccmU15));
+  row("Total", cell(sA, sA && sA.ccmTotal), cell(sB, sB && sB.ccmTotal));
+
+  cat("Power score");
+  row("Score", sA ? Math.round(sA.score) : dash, sB ? Math.round(sB.score) : dash);
+
+  return `<div class="card"><div class="card-b sum"><table>
+    <thead><tr><th></th><th>${esc(nameA)}</th><th>${esc(nameB)}</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></div>`;
+}
+
+/* ---------- club logos ---------- */
+// Auto-discovered from the topshelf-data repo's clublogos/ folder — no
+// manual list to maintain. LOGO_MAP is populated once at page load (see
+// boot section) by asking GitHub what's actually in that folder, keyed by
+// a normalized club name -> real filename (with its real extension/case).
+const LOGO_BASE = "/data/clublogos/";
+const LOGOS_API = "/data/_list/clublogos";
+let LOGO_MAP = {};
+function normClub(s){
+  return s.toLowerCase().replace(/\./g,"").replace(/\s+/g," ").trim();
+}
+// Strips a trailing age/tier token (14U, U15, U18AA, 19UBB, ...) so a team
+// name like "Chicago Mission 14U" matches its club's logo, which is filed
+// under the bare club name with no age tag.
+const AGE_TAG_RE = /\s+(?:\d{2}U(?:AA|A|BB|B)?|U\d{2}(?:AA|A|BB|B)?|\d{2}-2)$/i;
+function logoUrl(teamName){
+  const club = String(teamName||"").replace(AGE_TAG_RE, "").trim();
+  const hit = LOGO_MAP[normClub(club)];
+  return hit ? LOGO_BASE + encodeURIComponent(hit) : null;
+}
+function logoImgHtml(teamName){
+  const url = logoUrl(teamName);
+  return url ? `<img class="tlogo" src="${url}" alt="" onerror="this.closest('.th-name').classList.remove('has-logo');this.remove()">` : "";
+}
+// Team-name/logo/country-pill header block, shared by Detailed and
+// Comparison views. The logo is positioned absolutely (see .tlogo CSS) so
+// its size is fully decoupled from the header row's height — bump it up
+// in CSS any time without affecting the title bar.
+function teamHeaderHtml(t){
+  const logo = logoImgHtml(t.team);
+  return `<div class="th-name${logo?" has-logo":""}">${logo}<span class="tname">${esc(t.team)}</span>
+    <span class="pill ${t.country==="CAN"?"can":"us"}">${esc(t.country)}</span></div>`;
+}
+
+/* ---------- roster table ---------- */
+const COLS = [
+  {k:"n",     t:"#",        num:true},
+  {k:"name",  t:"Name"},
+  {k:"yob",   t:"Birth Yr", st:"B Yr",  num:true},
+  {k:"grad",  t:"Grad",     st:"Grad",  num:true},
+  {k:"pos",   t:"Pos"},
+  {k:"hs",    t:"HS Yr",   st:"Yr"},
+  {k:"school",t:"School"},
+  {k:"commit",t:"Commit"},
+  {k:"fresh", t:"Fresh", mid:true},
+  {k:"soph",  t:"Soph", mid:true},
+  {k:"jr",    t:"Jr", mid:true},
+  {k:"sr",    t:"Sr", mid:true},
+  {k:"high",  t:"Highest", st:"High", mid:true},
+  {k:"ccm",   t:"CCM68", mid:true},
+  {k:"note",  t:"Notable"}
+];
+// Detailed View: mobile leads with these columns before the scroll (desktop
+// shows every column in natural order, no freezing).
+const MOBILE_FIRST = ["n","name","yob","grad","high"];
+// Comparison View: each panel is narrow at every breakpoint, so it always
+// leads with these columns (adds Pos, which Detailed View's mobile order
+// doesn't) and always freezes # + Name.
+const COMPARE_FIRST = ["n","name","yob","grad","pos","high"];
+
+const isMobile = () => (window.matchMedia
+  ? window.matchMedia("(max-width:700px)").matches
+  : window.innerWidth <= 700);
+function colOrder(){
+  if(!isMobile()) return COLS;
+  const lead = MOBILE_FIRST.map(k=>COLS.find(c=>c.k===k));
+  return lead.concat(COLS.filter(c=>!MOBILE_FIRST.includes(c.k)));
+}
+function compareColOrder(){
+  const lead = COMPARE_FIRST.map(k=>COLS.find(c=>c.k===k));
+  return lead.concat(COLS.filter(c=>!COMPARE_FIRST.includes(c.k)));
+}
+const HS_ORDER = {Fr:1, So:2, Jr:3, Sr:4};
+const POS_ORDER = {F:1, D:2, G:3};
+
+function sortVal(p,k){
+  if(k==="hs")  return HS_ORDER[p.hs] || 99;
+  if(k==="pos") return POS_ORDER[(p.pos||"").split("/")[0]] || 99;
+  if(k==="high")return 9 - pts(p.high);
+  if(k==="ccm") return p.ccm ? 0 : 1;
+  const v = p[k];
+  if(v===null || v==="" || v===undefined) return null;
+  return v;
+}
+function cmp(a,b,k,dir){
+  const x=sortVal(a,k), y=sortVal(b,k);
+  if(x===null && y===null) return 0;
+  if(x===null) return 1;              // blanks always sink
+  if(y===null) return -1;
+  if(typeof x==="number" && typeof y==="number") return (x-y)*dir;
+  return String(x).localeCompare(String(y))*dir;
+}
+
+/* Camp-level badges — lifted verbatim from collegeview.html so the two pages
+   shade identically. Colored by COUNTRY, tier-ranked within each scale.
+     US  (pale -> bright blue): U15 -> U1617 -> U18 -> WNT
+     CAN (pale -> bright red):  *camp / prov camp -> Tm* / prov team -> U18N -> WNT
+     Intl (yellow): WNT-O.   Unmapped -> neutral gray, visibly unrecognized. */
+const CAMP_SHADES_US = [
+  {color:"#3a5f8a", bg:"#eaf1fa"},
+  {color:"#2f5aa0", bg:"#dde9f8"},
+  {color:"#1f4fb0", bg:"#cfe0f6"},
+  {color:"#fff",    bg:"#5b8fd4"},
+];
+const CAMP_SHADES_CAN = [
+  {color:"#9a3a3a", bg:"#fbecec"},
+  {color:"#b23636", bg:"#f9e0e0"},
+  {color:"#c22f2f", bg:"#f6d2d2"},
+  {color:"#fff",    bg:"#dd9089"},
+];
+const CAMP_COLOR_INTL    = {color:"#7a5b00", bg:"#ffe27a"};
+const CAMP_COLOR_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
+
+function campTier(v){
+  if(v==="WNT")   return CAMP_SHADES_US[3];
+  if(v==="U18")   return CAMP_SHADES_US[2];
+  if(v==="U1617") return CAMP_SHADES_US[1];
+  if(v==="U15" || v==="U16") return CAMP_SHADES_US[0];
+
+  if(v==="WNT-C")                       return CAMP_SHADES_CAN[3];
+  if(v==="U18-C" || v==="U18N" || v==="U18P") return CAMP_SHADES_CAN[2];
+  if(/^Tm/.test(v))    return CAMP_SHADES_CAN[1];
+  if(v==="ON_U16" || /camp$/i.test(v)) return CAMP_SHADES_CAN[0];
+
+  if(v==="WNT-O") return CAMP_COLOR_INTL;
+  return null;
+}
+// Eligibility state for a Fr/So/Jr/Sr camp cell -- same convention as
+// playerview.html's pvEligState(). Birth-year based (age 15-17 in the
+// summer BEFORE that school year; 16-17 for CAN); grad year only maps the
+// summer to a label: Fr = grad-4, So = grad-3, Jr = grad-2, Sr = grad-1.
+//   "x"    not eligible (too young / aged out)
+//   "o"    eligible, summer has happened, no camp reached
+//   "dash" no data, or eligible but that summer hasn't happened yet
+const HS_OFFSET = {fresh:4, soph:3, jr:2, sr:1};
+function eligState(p, key, can){
+  const grad = parseInt(p.grad,10), yob = parseInt(p.yob,10), off = HS_OFFSET[key];
+  if(!grad || !yob || off===undefined) return "dash";
+  const summer = grad - off, age = summer - yob;
+  const isCan = /^can(ada)?$/i.test(String(p.ctry||"").trim()) || (!p.ctry && !!can);
+  if(age < (isCan?16:15) || age > 17) return "x";
+  return summer <= new Date().getFullYear() ? "o" : "dash";
+}
+function campCell(val, can, p, key){
+  const v = (val==null) ? "" : String(val).trim();
+  if(v && v.toLowerCase()!=="x"){
+    const c = campTier(v) || CAMP_COLOR_UNKNOWN;
+    return `<span class="camp" style="color:${c.color};background:${c.bg}">${esc(v)}</span>`;
+  }
+  const st = (p && HS_OFFSET[key]!==undefined) ? eligState(p, key, can) : (v ? "x" : "");
+  if(st==="x") return `<span class="camp camp-x" title="Not eligible (too young / aged out)">×</span>`;
+  if(st==="o") return `<span class="camp camp-miss" title="Eligible, didn't make camp">○</span>`;
+  if(st==="dash") return `<span class="dash" title="No data / not yet determined">–</span>`;
+  return "";
+}
+
+// opts: {order, sortKey, sortDir, freeze, panel}
+// - order: which COLS array/ordering to render (defaults to colOrder())
+// - sortKey/sortDir: which sort state applies (defaults to the Detailed
+//   View globals, so existing callers keep working unchanged)
+// - freeze: force the sticky #/Name treatment regardless of viewport
+//   (used by Comparison View; Detailed View still relies on the
+//   media-query version for its mobile freeze)
+// - panel: tags the <table> with data-panel so the single delegated click
+//   handler knows which sort state to update
+function rosterHtml(players, can, opts){
+  opts = opts || {};
+  const order = opts.order || colOrder();
+  const sKey = opts.sortKey !== undefined ? opts.sortKey : sortKey;
+  const sDir = opts.sortDir !== undefined ? opts.sortDir : sortDir;
+  const rows = players.slice().sort((a,b)=>cmp(a,b,sKey,sDir) || (a.name>b.name?1:-1));
+  const scrollCls = opts.freeze ? "scroll frz" : "scroll";
+  const panelAttr = opts.panel ? ` data-panel="${esc(opts.panel)}"` : "";
+
+  let h = `<div class="${scrollCls}"><table${panelAttr}><thead><tr>`;
+  order.forEach(c=>{
+    const on = c.k===sKey;
+    const lb = c.st
+      ? `<span class="rl-full">${esc(c.t)}</span><span class="rl-short">${esc(c.st)}</span>`
+      : esc(c.t);
+    h += `<th data-k="${c.k}" class="${c.num?'num':''}${c.mid?' c-camp':''}">${lb}`
+       + (on ? `<span class="ar">${sDir>0?"▲":"▼"}</span>` : "") + `</th>`;
+  });
+  h += `</tr></thead><tbody>`;
+  rows.forEach(p=>{
+    const cells = {};
+    cells.n    = `<td class="num idx">${p.n ?? ""}</td>`;
+    cells.name = `<td class="name"><a href="playerview.html?pk=${encodeURIComponent(p.pk)}">${esc(p.name)}</a></td>`;
+    cells.yob  = `<td class="num">${p.yob ?? ""}</td>`;
+    cells.grad = `<td class="num">${p.grad ?? ""}</td>`;
+    cells.pos  = `<td>${p.pos ? `<span class="posp p${["F","D","G"].includes(p.pos.split("/")[0])?p.pos.split("/")[0]:"X"}">${esc(p.pos)}</span>` : ""}</td>`;
+    cells.hs   = `<td>${p.hs ? esc(p.hs) : ""}</td>`;
+    cells.school = `<td class="school">${p.school ? esc(p.school) : ""}</td>`;
+    cells.commit = `<td>${p.commit ? `<span class="commit">${esc(p.commit)}</span>` : ""}</td>`;
+    cells.fresh= `<td class="c-camp">${campCell(p.fresh,can,p,'fresh')}</td>`;
+    cells.soph = `<td class="c-camp">${campCell(p.soph,can,p,'soph')}</td>`;
+    cells.jr   = `<td class="c-camp">${campCell(p.jr,can,p,'jr')}</td>`;
+    cells.sr   = `<td class="c-camp">${campCell(p.sr,can,p,'sr')}</td>`;
+    cells.high = `<td class="c-camp">${campCell(p.high,can)}</td>`;
+    cells.ccm  = `<td class="c-camp">${p.ccm ? "Yes" : ""}</td>`;
+    cells.note = `<td>${p.note ? esc(p.note) : ""}</td>`;
+    h += `<tr>` + order.map(c=>cells[c.k]).join("") + `</tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+
+/* ---------- render: Detailed View ---------- */
+function renderDetail(){
+  const viewEl = document.getElementById("view");
+  const list = filteredTeams();
+
+  if(!list.length){
+    const msg = ROSTERS_ERR
+      ? `Rosters unavailable — ${esc(ROSTERS_ERR)}`
+      : `No rosters imported for ${esc(season)} at this level yet.`;
+    viewEl.innerHTML = `<div class="card"><div class="empty">${msg}</div></div>`;
+    detailTeamShown = false; syncAtVisibility();
+    return;
+  }
+  const t = list.find(x=>x.team===teamName);
+  if(!t){ viewEl.innerHTML = ""; detailTeamShown = false; syncAtVisibility(); return; }
+
+  const players = t.players.map(p=>build(p, season));
+
+  let h = `<div class="cols"><div class="main"><div class="card">
+    <div class="card-h">
+      ${teamHeaderHtml(t)}
+      <span class="sub">${players.length} players<span class="rl-full"> · ${esc(season)}</span></span>
+    </div>
+    ${MASTER_ERR ? `<div class="err">Player detail unavailable — ${esc(MASTER_ERR)}</div>` : ""}
+    ${rosterHtml(players, t.country==="CAN")}
+  </div></div><div class="side">${summaryCardsHtml(t)}</div>`;
+
+  viewEl.innerHTML = h + `</div><div id="hubTeam" class="card ht-card"></div><div id="hubIce"></div>`;
+  detailTeamShown = true; syncAtVisibility();
+  if(window.HubIce){
+    tpeOpenOnce = false;
+    document.getElementById("hubTeam").style.display = "none";
+    const _can = t.country==="CAN", _inf = new Map();
+    (t.players||[]).forEach(p=>{ if(p.pk){ const b = build(p, season); _inf.set(String(p.pk).toLowerCase(), {camp:campCell(b.high, _can), commit:b.commit, yob:b.yob}); } });
+    HubIce.show(document.getElementById("hubIce"), t, season, {info: pk=>_inf.get(pk) || null});
+  } else if(window.HubTeam){
+    const wantOpen = tpeOpenOnce; tpeOpenOnce = false;
+    HubTeam.show(document.getElementById("hubTeam"), t, season, wantOpen ? {open:true} : null);
+    if(wantOpen) setTimeout(()=>{ const c = document.getElementById("hubTeam"); if(c && c.scrollIntoView) c.scrollIntoView({behavior:"smooth", block:"start"}); }, 150);
+  }
+}
+
+/* ---------- render: Comparison View ---------- */
+function comparePanelHtml(t, sKey, sDir, panelId){
+  if(!t) return `<div class="card"><div class="empty">Select a team.</div></div>`;
+  const players = t.players.map(p=>build(p, season));
+  return `<div class="card">
+    <div class="card-h">
+      ${teamHeaderHtml(t)}
+      <span class="sub">${players.length} players</span>
+    </div>
+    ${rosterHtml(players, t.country==="CAN", {
+      order: compareColOrder(), sortKey: sKey, sortDir: sDir, freeze: true, panel: panelId
+    })}
+  </div>`;
+}
+
+// MHR rating difference between the two selected teams (current season only)
+function mhrDiffHtml(){
+  if(!teamNameA || !teamNameB) return "";
+  const a = mhrRatingFor(teamNameA), b = mhrRatingFor(teamNameB);
+  if(a==null || b==null) return "";
+  const d = Number(a) - Number(b), r = Math.round(Math.abs(d)*100)/100;
+  if(r===0) return `<div class="mhr-diff"><span>MHR even</span><b>0.00</b></div>`;
+  return `<div class="mhr-diff"><span>${d>0?"Team 1":"Team 2"} MHR higher by</span><b>${r.toFixed(2)}</b></div>`;
+}
+
+function renderCompare(){
+  const viewEl = document.getElementById("view");
+  const list = filteredTeams();
+
+  if(!list.length){
+    const msg = ROSTERS_ERR
+      ? `Rosters unavailable — ${esc(ROSTERS_ERR)}`
+      : `No rosters imported for ${esc(season)} at this level yet.`;
+    viewEl.innerHTML = `<div class="card"><div class="empty">${msg}</div></div>`;
+    return;
+  }
+  const tA = list.find(x=>x.team===teamNameA) || null;
+  const tB = list.find(x=>x.team===teamNameB) || null;
+
+  let h = "";
+  if(MASTER_ERR) h += `<div class="err">Player detail unavailable — ${esc(MASTER_ERR)}</div>`;
+
+  h += mhrDiffHtml();
+  h += `<div class="cmp-tables">
+    <div class="cmp-panel">${comparePanelHtml(tA, sortKeyA, sortDirA, "a")}</div>
+    <div class="cmp-panel">${comparePanelHtml(tB, sortKeyB, sortDirB, "b")}</div>
+  </div>`;
+
+  h += `<div class="cmp-summary">${combinedSummaryTable(tA, tB)}</div>`;
+
+  viewEl.innerHTML = h;
+  detailTeamShown = false; syncAtVisibility();
+}
+
+// MHR rating badge to the right of Team 1 / Team 2 (current season only -- that's all the MHR feed covers)
+function updateMhrPills(){
+  [["mhrPillA", teamNameA], ["mhrPillB", teamNameB]].forEach(([id, nm])=>{
+    const el = document.getElementById(id); if(!el) return;
+    const v = nm ? mhrRatingFor(nm) : null;
+    el.innerHTML = v==null ? "" : "<small>MHR</small>" + Number(v).toFixed(2);
+  });
+  // desktop: difference badge after Team 2's rating (Team 2 minus Team 1)
+  const dp = document.getElementById("mhrDiffPill");
+  if(dp){
+    const a = teamNameA ? mhrRatingFor(teamNameA) : null, b = teamNameB ? mhrRatingFor(teamNameB) : null;
+    if(a==null || b==null){ dp.innerHTML = ""; dp.className = "mhr-pill"; }
+    else{
+      const d = Number(b) - Number(a), r = Math.round(d*100)/100;
+      dp.className = "mhr-pill " + (r>0?"up":r<0?"down":"even");
+      dp.innerHTML = "<small>VS T1</small>" + (r>0?"+":r<0?"\u2212":"") + Math.abs(r).toFixed(2);
+    }
+  }
+}
+function render(){
+  updateMhrPills();
+  if(mode==="mhr"){ renderMhr(); return; }
+  if(mode==="mhrcur"){ renderMhrCur(); return; }
+  if(mode==="compare") renderCompare(); else renderDetail();
+  renderAllTeams();
+}
+
+/* ---------- render: All Teams section ---------- */
+// One card per level band, each an independently-sortable Team/Country/
+// Players/Power table for every team at that level in the selected season
+// (not affected by the Detailed/Comparison Level filter above). Power score
+// reuses the same summarize()/pts() logic as the single-team side cards.
+function atLevelLabel(key){ return (LEVELS.find(l=>l.key===key)||{}).label || key; }
+function atTeamsForLevel(key){
+  return teamsFor(season).filter(t=>
+    levelForTeam(t, season)===key && (atCountry==="all" || t.country===atCountry));
+}
+function teamPowerScore(t){
+  const players = t.players.map(p=>build(p, season));
+  return summarize(players, t.country).score;
+}
+
+function gmsCells(gms, hms, opps, t){
+  const cell = (n, tip) => n==null ? `<td class="num"><span class="gms-zero">–</span></td>`
+    : `<td class="num"><span class="${n>=5?'gms-ok':n>0?'gms-n':'gms-zero'}"${tip}>${n>0?n:'–'}</span></td>`;
+  const tipAttr = (opps&&opps.length) ? (GMS_TIPS[t.team+'|'+season]=tipHtml(opps), ` data-gt="${esc(t.team+'|'+season)}"`) : '';
+  const tpe = gms==null ? `<td class="num">${HUB_STATE==="error" ? `<a href="#" class="gms-retry">retry</a>` : `<span class="gms-wait">loading…</span>`}</td>` : cell(gms, tipAttr);
+  return tpe + cell(hms, '');
+}
+function atPanelHtml(key){
+  buildHubDisp();
+  const teams = atTeamsForLevel(key).map(t=>({t, score:teamPowerScore(t), mhr:mhrRatingFor(t.team), gms: GMSV && window.HubTeam ? HubTeam.api.gamesFor(t, season) : null, hms: GMSV && window.HubTeam ? HubTeam.api.hudlFor(t, season) : null, opps: GMSV && window.HubTeam ? HubTeam.api.oppsFor(t, season) : []}));
+  const st = atSort[key];
+  // Dynamic rank: position by the displayed value (MHR rating or Power) among the teams
+  // currently shown, so it changes with the US/CAN filter. Ties share a rank; unrated = dash.
+  const rv = x => { const v = atMode==="mhr" ? x.mhr : x.score; return v==null ? null : (atMode==="mhr" ? Math.round(v*100) : Math.round(v)); };
+  const rated = teams.filter(x=>rv(x)!=null).sort((a,b)=>rv(b)-rv(a));
+  rated.forEach((x,i)=>{ x.rank = (i>0 && rv(x)===rv(rated[i-1])) ? rated[i-1].rank : i+1; });
+  const cols = [
+    {k:"rank",    t:"Rank", num:true},
+    {k:"name",    t:"Team"},
+    ...(GMSV ? [] : [{k:"country", t:"Country"}]),
+    ...(GMSV ? [{k:"gms", t:"TPE", num:true}, {k:"hms", t:"Hudl", num:true}] : [{k:atMode, t:atMode==="mhr" ? "MHR" : "Power", num:true}])
+  ];
+  teams.sort((a,b)=>{
+    let x,y;
+    if(st.k==="rank"){
+      if(a.rank==null && b.rank==null) return b.score-a.score;
+      if(a.rank==null) return 1;
+      if(b.rank==null) return -1;
+      return (a.rank-b.rank)*st.d;
+    }
+    if(st.k==="gms"){ x=a.gms==null?-1:a.gms; y=b.gms==null?-1:b.gms; return (x-y)*st.d || (b.score-a.score); }
+    if(st.k==="hms"){ x=a.hms==null?-1:a.hms; y=b.hms==null?-1:b.hms; return (x-y)*st.d || (b.score-a.score); }
+    if(st.k==="score"){ x=a.score; y=b.score; return (x-y)*st.d; }
+    else if(st.k==="mhr"){
+      if(a.mhr==null && b.mhr==null) return b.score-a.score;
+      if(a.mhr==null) return 1;
+      if(b.mhr==null) return -1;
+      return (a.mhr-b.mhr)*st.d || (b.score-a.score);
+    }
+    else { x=a.t[st.k]||""; y=b.t[st.k]||""; return String(x).localeCompare(String(y))*st.d; }
+  });
+
+  let h = `<div class="card at-panel"><div class="card-h"><h2>${esc(atLevelLabel(key))}</h2>
+    <span class="sub">${teams.length} teams${GMSV?' · <span class="gms-ok">green</span> = 5+ games':''}</span></div>
+    <div class="scroll"><table data-at="${key}"><thead><tr>`;
+  cols.forEach(c=>{
+    const on = c.k===st.k;
+    h += `<th data-k="${c.k}" class="${c.num?'num':''}">${esc(c.t)}`
+       + (on ? `<span class="ar">${st.d>0?"▲":"▼"}</span>` : "") + `</th>`;
+  });
+  h += `</tr></thead><tbody>`;
+  if(!teams.length){
+    h += `<tr><td colspan="${cols.length}" class="empty">No teams at this level for ${esc(season)}.</td></tr>`;
+  }
+  teams.forEach(({t,score,mhr,rank,gms,hms,opps})=>{
+    h += `<tr${PICK && pickSel===t.team ? ' class="pick-sel"' : ''}>
+      <td class="num rk">${rank==null ? dash : rank}</td>
+      <td class="name"><a href="teamview.html?team=${encodeURIComponent(t.team)}&season=${encodeURIComponent(season)}${GMSV?'&tpe=1':''}"${GMSV?' target="_top"':''}${PICK?` data-pick="${esc(t.team)}"`:''}>${esc(t.team)}</a></td>
+      ${GMSV ? gmsCells(gms, hms, opps, t) : `<td><span class="pill ${t.country==="CAN"?"can":"us"}">${esc(t.country)}</span></td><td class="num">${atMode==="mhr" ? (mhr==null ? dash : mhr.toFixed(2)) : Math.round(score)}</td>`}
+    </tr>`;
+  });
+  return h + `</tbody></table></div></div>`;
+}
+
+function renderAllTeams(){
+  const wrap = document.getElementById("atCards");
+  if(!wrap) return;
+  const label = document.getElementById("atSeasonLabel");
+  if(label) label.textContent = `· ${season}`;
+  // Desktop always shows all 3 level cards; mobile shows exactly the one
+  // chosen in the level dropdown (that control has no "all" option).
+  syncAtSortSel();
+  const keys = isMobile() ? [atFilter] : AT_LEVEL_ORDER;
+  if(ROSTERS_ERR){
+    wrap.innerHTML = `<div class="card"><div class="empty">Rosters unavailable — ${esc(ROSTERS_ERR)}</div></div>`;
+    return;
+  }
+  wrap.innerHTML = keys.map(atPanelHtml).join("");
+}
+
+// Sort-click delegation for the All Teams tables (separate container from
+// #view's delegated handler above, so no data-panel collision).
+(function(){
+  const wrap = document.getElementById("atCards");
+  let pop = null;
+  const hide = ()=>{ if(pop) pop.style.display = "none"; };
+  const place = e=>{
+    const r = pop.getBoundingClientRect(), pad = 12;
+    let x = e.clientX + 16, y = e.clientY + 14;
+    if(x + r.width > innerWidth - pad) x = Math.max(pad, e.clientX - r.width - 16);
+    if(y + r.height > innerHeight - pad) y = Math.max(pad, innerHeight - r.height - pad);
+    pop.style.left = x + "px"; pop.style.top = y + "px";
+  };
+  wrap.addEventListener("mouseover", e=>{
+    const el = e.target.closest("[data-gt]");
+    if(!el) return;
+    if(!pop){ pop = document.createElement("div"); pop.className = "gms-pop"; document.body.appendChild(pop); }
+    pop.innerHTML = GMS_TIPS[el.dataset.gt] || ""; pop.style.display = "block"; place(e);
+  });
+  wrap.addEventListener("mousemove", e=>{ if(pop && pop.style.display==="block") place(e); });
+  wrap.addEventListener("mouseout", e=>{ if(e.target.closest("[data-gt]")) hide(); });
+  wrap.addEventListener("scroll", hide, true);
+})();
+
+document.getElementById("atCards").addEventListener("click", e=>{
+  if(e.target.closest(".gms-retry")){ e.preventDefault(); if(window.hubLoadStart) window.hubLoadStart(); renderAllTeams(); return; }
+  const pk = PICK && e.target.closest("a[data-pick]");
+  if(pk){
+    e.preventDefault();
+    const nm = pk.dataset.pick, tm = teamsFor(season).find(x=>x.team===nm);
+    let hub = null; try{ hub = tm && window.HubTeam ? HubTeam.api.hubNameFor(tm, season) : null; }catch(err){}
+    pickSel = nm; renderAllTeams();
+    try{ parent.postMessage({tpePick:{team:nm, season:season, hub:hub, tm:tm}}, "*"); }
+    catch(err){ try{ parent.postMessage({tpePick:{team:nm, season:season, hub:hub}}, "*"); }catch(e2){} }
+    return;
+  }
+  const th = e.target.closest("thead th[data-k]");
+  if(!th) return;
+  const table = th.closest("table");
+  const key = table && table.dataset.at;
+  const st = key && atSort[key];
+  if(!st) return;
+  const k = th.dataset.k;
+  if(k===st.k) st.d = -st.d;
+  else { st.k = k; st.d = (k==="score" || k==="mhr" || k==="players" || k==="gms") ? -1 : 1; }
+  renderAllTeams();
+});
+
+const atSortSel = document.getElementById("atSortSel");
+function syncAtSortSel(){
+  if(!atSortSel) return;
+  const mhrOk = season === DEFAULT_SEASON && !MHRC_ERR;   // still-loading counts as OK so MHR stays the default
+  atSortSel.querySelector('option[value="mhr"]').disabled = !mhrOk;
+  const ks = AT_LEVEL_ORDER.map(k=>atSort[k].k);
+  if(!mhrOk && atMode==="mhr"){
+    atMode = "score";
+    AT_LEVEL_ORDER.forEach(k=>{ atSort[k] = defAtSort("score"); });
+  }
+  atSortSel.value = atMode;
+}
+if(atSortSel) atSortSel.addEventListener("change", ()=>{
+  atMode = atSortSel.value;
+  AT_LEVEL_ORDER.forEach(k=>{ atSort[k] = defAtSort(atMode); });
+  renderAllTeams();
+});
+// Mobile country control: US / CAN checkboxes (at least one stays on).
+// atCountry is still "all" | "US" | "CAN" -- both ticked = "all".
+// Desktop (#atCountryCtl) and mobile (#atCountryChk) show the same two checkboxes;
+// whichever is hidden is kept in step with the visible one.
+const atChks = Array.from(document.querySelectorAll("#atCountryChk input, #atCountryCtl input"));
+let atTouched = false; // user has ticked a box themselves -> never override with a per-user default
+function atSyncChecks(){ atChks.forEach(c=>{ c.checked = (atCountry === "all" || atCountry === c.value); }); }
+atChks.forEach(c=>c.addEventListener("change", ()=>{
+  const grp = Array.from(c.closest("#atCountryChk, #atCountryCtl").querySelectorAll("input"));
+  const us = grp.find(x=>x.value === "US").checked, can = grp.find(x=>x.value === "CAN").checked;
+  if(!us && !can){ c.checked = true; return; } // never an empty selection
+  atTouched = true;
+  atCountry = (us && can) ? "all" : (us ? "US" : "CAN");
+  atSyncChecks();
+  renderAllTeams();
+}));
+if(atLevelSelect) atLevelSelect.addEventListener("change", ()=>{
+  atFilter = atLevelSelect.value;
+  renderAllTeams();
+});
+// Phones open All Teams on 16U (a phone shows one level at a time); desktop shows all three side by side.
+if(isMobile()){
+  atFilter = "16U";
+  if(atLevelSelect) atLevelSelect.value = "16U";
+}
+// Country default by who is signed in (Cloudflare Access email). Everyone else -- including
+// the temporary accounts -- gets US only. Add an email here to give someone another default.
+const AT_COUNTRY_DEFAULTS = {"dgloyns@gmail.com": "CAN"};
+function atDefaultFor(email){ return AT_COUNTRY_DEFAULTS[String(email||"").trim().toLowerCase()] || "US"; }
+function atApplyDefaultFor(email, rerender){
+  const want = atDefaultFor(email);
+  if(atTouched || atCountry === want) return;
+  atCountry = want; atSyncChecks();
+  if(rerender) renderAllTeams();
+}
+let tsEmail = null; // signed-in Cloudflare Access email (cached from the last visit until the lookup returns)
+try{ const cached = localStorage.getItem("ts_email"); if(cached){ tsEmail = cached; atCountry = atDefaultFor(cached); } }catch(e){} // no flash on repeat visits
+// Comparison View: Team 1 starts on this person's usual team. Everyone else starts blank.
+const CMP_DEFAULT_TEAM1 = {
+  "paulash@gmail.com":  "East Coast Wizards 16U",
+  "mjebben@gmail.com":  "Chicago Mission 16U",
+  "stanbowman@gmail.com": "Chicago Mission 16U",
+  "dgloyns@gmail.com":  "North York Storm U18"
+};
+function tryCompareDefault(){
+  if(!tsEmail || !ROSTERS || teamNameA) return; // needs identity + rosters; never overrides a team already picked
+  const nm = CMP_DEFAULT_TEAM1[String(tsEmail).trim().toLowerCase()];
+  if(!nm || !filteredTeams().some(t=>t.team === nm)) return;
+  teamNameA = nm; inputA.value = nm;
+  render();
+}
+atSyncChecks();
+fetch("/cdn-cgi/access/get-identity", {credentials:"same-origin"})
+  .then(r=>r.ok ? r.json() : null)
+  .then(j=>{
+    if(!j || !j.email) return;
+    try{ localStorage.setItem("ts_email", j.email); }catch(e){}
+    tsEmail = j.email;
+    atApplyDefaultFor(j.email, true);
+    tryCompareDefault();
+  })
+  .catch(()=>{}); // not behind Access (e.g. local file) -> keep the US default
+
+// Single delegated sort-click handler for every roster table on the page
+// (Detailed View's one table, plus Comparison View's two), so re-rendering
+// never needs to rebind listeners. A table's data-panel attribute (set only
+// in Comparison View) says which sort state to update; its absence means
+// the Detailed View table.
+document.getElementById("view").addEventListener("click", e=>{
+  const th = e.target.closest("thead th[data-k]");
+  if(!th) return;
+  const table = th.closest("table");
+  const panel = table ? table.dataset.panel : null;
+  const k = th.dataset.k;
+  if(panel==="a"){
+    if(k===sortKeyA) sortDirA = -sortDirA; else { sortKeyA = k; sortDirA = 1; }
+  } else if(panel==="b"){
+    if(k===sortKeyB) sortDirB = -sortDirB; else { sortKeyB = k; sortDirB = 1; }
+  } else {
+    if(k===sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+  }
+  render();
+});
+
+/* ---------- view toggle ---------- */
+const teamCtlDetail = document.getElementById("teamCtlDetail");
+const teamCtlA = document.getElementById("teamCtlA");
+const teamCtlB = document.getElementById("teamCtlB");
+
+function updateControlsVisibility(){
+  const isM = mode==="mhr" || mode==="mhrcur";
+  document.getElementById("mhrPanel").style.display = mode==="mhr" ? "" : "none";
+  document.getElementById("mhrCurPanel").style.display = mode==="mhrcur" ? "" : "none";
+  document.getElementById("mainControls").style.display = isM ? "none" : "";
+  document.getElementById("view").style.display = isM ? "none" : "";
+  syncAtVisibility();
+  teamCtlDetail.style.display = mode==="detail" ? "" : "none";
+  teamCtlA.style.display = mode==="compare" ? "" : "none";
+  teamCtlB.style.display = mode==="compare" ? "" : "none";
+}
+document.querySelectorAll(".vtab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    if(btn.dataset.mode===mode) return;
+    mode = btn.dataset.mode;
+    document.querySelectorAll(".vtab").forEach(b=>b.classList.toggle("active", b===btn));
+    updateControlsVisibility();
+    render();
+  });
+});
+updateControlsVisibility();
+
+/* ---------- team combobox (Detailed View) ---------- */
+const input = document.getElementById("teamInput");
+const listEl = document.getElementById("teamList");
+let hi = -1, shown = [];
+
+function matches(q){
+  const list = filteredTeams();
+  if(!q) return list.slice(0,80);
+  const n = q.toLowerCase();
+  const starts=[], has=[];
+  list.forEach(t=>{
+    const i = t.team.toLowerCase().indexOf(n);
+    if(i===0) starts.push(t); else if(i>0) has.push(t);
+  });
+  return starts.concat(has).slice(0,80);
+}
+function openList(){
+  shown = matches(input.value.trim()); hi = -1;
+  listEl.innerHTML = shown.length
+    ? shown.map((t,i)=>`<div class="combo-item" data-i="${i}" role="option">
+        <span>${esc(t.team)}</span>
+        <span class="ci-meta">${esc(t.country)}</span></div>`).join("")
+    : `<div class="combo-empty">No team matches that.</div>`;
+  listEl.classList.add("open");
+  input.setAttribute("aria-expanded","true");
+}
+function closeList(){
+  listEl.classList.remove("open");
+  input.setAttribute("aria-expanded","false");
+}
+function pick(i){
+  if(!shown[i]) return;
+  teamName = shown[i].team;
+  input.value = teamName;
+  closeList(); render();
+}
+function highlight(d){
+  if(!shown.length) return;
+  hi = (hi + d + shown.length) % shown.length;
+  listEl.querySelectorAll(".combo-item").forEach((el,i)=>el.classList.toggle("hi", i===hi));
+  const el = listEl.querySelector(".combo-item.hi");
+  if(el) el.scrollIntoView({block:"nearest"});
+}
+
+input.addEventListener("input", openList);
+input.addEventListener("focus", openList);
+input.addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); if(!listEl.classList.contains("open")) openList(); else highlight(1); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); highlight(-1); }
+  else if(e.key==="Enter"){ e.preventDefault(); pick(hi>=0?hi:0); }
+  else if(e.key==="Escape"){ closeList(); }
+});
+listEl.addEventListener("mousedown", e=>{
+  const it = e.target.closest(".combo-item");
+  if(it){ e.preventDefault(); pick(parseInt(it.dataset.i,10)); }
+});
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#teamCtlDetail")) closeList();
+});
+
+/* ---------- team comboboxes (Comparison View, Team 1 / Team 2) ---------- */
+function makeCompareCombo(inputId, listId, wrapId, setTeam){
+  const inp = document.getElementById(inputId);
+  const lst = document.getElementById(listId);
+  let h = -1, sh = [];
+
+  function m(q){
+    const list = filteredTeams();
+    if(!q) return list.slice(0,80);
+    const n = q.toLowerCase();
+    const starts=[], has=[];
+    list.forEach(t=>{
+      const i = t.team.toLowerCase().indexOf(n);
+      if(i===0) starts.push(t); else if(i>0) has.push(t);
+    });
+    return starts.concat(has).slice(0,80);
+  }
+  function open(){
+    sh = m(inp.value.trim()); h = -1;
+    lst.innerHTML = sh.length
+      ? sh.map((t,i)=>`<div class="combo-item" data-i="${i}" role="option">
+          <span>${esc(t.team)}</span>
+          <span class="ci-meta">${esc(t.country)}</span></div>`).join("")
+      : `<div class="combo-empty">No team matches that.</div>`;
+    lst.classList.add("open");
+    inp.setAttribute("aria-expanded","true");
+  }
+  function close(){
+    lst.classList.remove("open");
+    inp.setAttribute("aria-expanded","false");
+  }
+  function pickI(i){
+    if(!sh[i]) return;
+    setTeam(sh[i].team);
+    inp.value = sh[i].team;
+    close(); render();
+  }
+  function hl(d){
+    if(!sh.length) return;
+    h = (h + d + sh.length) % sh.length;
+    lst.querySelectorAll(".combo-item").forEach((el,i)=>el.classList.toggle("hi", i===h));
+    const el = lst.querySelector(".combo-item.hi");
+    if(el) el.scrollIntoView({block:"nearest"});
+  }
+
+  inp.addEventListener("input", open);
+  inp.addEventListener("focus", open);
+  inp.addEventListener("keydown", e=>{
+    if(e.key==="ArrowDown"){ e.preventDefault(); if(!lst.classList.contains("open")) open(); else hl(1); }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); hl(-1); }
+    else if(e.key==="Enter"){ e.preventDefault(); pickI(h>=0?h:0); }
+    else if(e.key==="Escape"){ close(); }
+  });
+  lst.addEventListener("mousedown", e=>{
+    const it = e.target.closest(".combo-item");
+    if(it){ e.preventDefault(); pickI(parseInt(it.dataset.i,10)); }
+  });
+  document.addEventListener("click", e=>{
+    if(!e.target.closest(`#${wrapId}`)) close();
+  });
+
+  return inp;
+}
+const inputA = makeCompareCombo("teamInputA","teamListA","teamCtlA", t=>{ teamNameA = t; });
+const inputB = makeCompareCombo("teamInputB","teamListB","teamCtlB", t=>{ teamNameB = t; });
+
+/* ---------- level multi-select ---------- */
+const levelBtn = document.getElementById("levelBtn");
+const levelList = document.getElementById("levelList");
+
+function levelLabel(){
+  const chosen = LEVELS.filter(l=>levels.has(l.key)).map(l=>l.label);
+  return chosen.length ? chosen.join(", ") : "Select level";
+}
+function renderLevelList(){
+  levelBtn.textContent = levelLabel();
+  levelList.innerHTML = LEVELS.map(l=>`
+    <label class="lvl-item">
+      <input type="checkbox" data-k="${l.key}" ${levels.has(l.key)?"checked":""}>
+      <span>${esc(l.label)}</span>
+    </label>`).join("");
+}
+renderLevelList();
+
+levelBtn.addEventListener("click", ()=>{
+  const open = levelList.classList.toggle("open");
+  levelBtn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+levelList.addEventListener("change", e=>{
+  const cb = e.target;
+  if(!cb.matches('input[type="checkbox"]')) return;
+  const k = cb.dataset.k;
+  if(cb.checked) levels.add(k);
+  else if(levels.size>1) levels.delete(k);
+  else cb.checked = true; // always keep at least one level selected
+  renderLevelList();
+  reconcileSelections();
+  render();
+});
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#levelCtl")){
+    levelList.classList.remove("open");
+    levelBtn.setAttribute("aria-expanded","false");
+  }
+});
+
+/* ---------- deep link (?team=&season=) ---------- */
+(function(){
+  const qp = new URLSearchParams(location.search);
+  const t = qp.get("team");
+  if(!t) return;
+  teamName = t;
+  input.value = t;
+  const s = qp.get("season");
+  if(s && SEASONS.includes(s)) season = s;
+  // don't let the level filter hide the linked team
+  levels = new Set(LEVELS.map(l=>l.key));
+  renderLevelList();
+})();
+
+/* ---------- season ---------- */
+const seasonSel = document.getElementById("seasonSel");
+SEASONS.forEach(s=>{
+  const o = document.createElement("option");
+  o.value = s; o.textContent = s;
+  o.selected = (s===season);
+  seasonSel.appendChild(o);
+});
+seasonSel.addEventListener("change", ()=>{
+  season = seasonSel.value;
+  reconcileSelections();
+  render();
+});
+if(PICK) window.addEventListener("message", e=>{   // parent (tpe.html Team Data tab) drives the season
+  const m = e.data && e.data.tpeSeason;
+  if(!m || m===season || SEASONS.indexOf(m)<0) return;
+  season = m; seasonSel.value = m; reconcileSelections(); render();
+});
+
+// Clears any team selection(s) that no longer match the current
+// season + level filter — called after season changes, level changes,
+// and once real Rosters data arrives.
+function reconcileSelections(){
+  const list = filteredTeams();
+  if(teamName && !list.some(t=>t.team===teamName)){ teamName=null; input.value=""; }
+  if(teamNameA && !list.some(t=>t.team===teamNameA)){ teamNameA=null; inputA.value=""; }
+  if(teamNameB && !list.some(t=>t.team===teamNameB)){ teamNameB=null; inputB.value=""; }
+}
+
+/* ---------- boot ---------- */
+let wasMobile = isMobile();
+window.addEventListener("resize", ()=>{
+  const now = isMobile();
+  if(now !== wasMobile){ wasMobile = now; render(); }
+});
+
+render();
+fetch(MASTER_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(rows=>{
+    MASTER = {};
+    rows.forEach(r=>{ if(r.PersonKey) MASTER[r.PersonKey] = r; });
+    render();
+  })
+  .catch(err=>{ MASTER_ERR = err.message; render(); });
+fetch(ROSTERS_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(data=>{
+    ROSTERS = data;
+    // if a team picked before rosters loaded doesn't exist in the
+    // current season/level once real data arrives, clear it rather than
+    // show a stale/incorrect selection
+    reconcileSelections();
+    tryCompareDefault();
+    render();
+  })
+  .catch(err=>{ ROSTERS_ERR = err.message; render(); });
+// Logo discovery is best-effort: if the GitHub API call fails (rate limit,
+// offline, folder renamed, etc.) LOGO_MAP just stays empty and every team
+// header quietly renders with no logo — nothing else on the page depends
+// on this succeeding.
+fetch(LOGOS_API)
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(files=>{
+    (files||[]).forEach(f=>{
+      const m = /^(.+)\.(png|jpg|jpeg|svg|webp)$/i.exec(f.name || "");
+      if(m) LOGO_MAP[normClub(m[1])] = f.name;
+    });
+    render();
+  })
+  .catch(()=>{ /* no logos this session — non-fatal */ });
+
+/* ---------- MHR History view ---------- */
+const MHR_URL = "/data/mhr_history.json";
+const MHR_ALIAS_URL = "/data/mhr_aliases.json";
+const MHR_LS = "mhrAliasesLocal";
+let MHR = null, MHR_ERR = null, MHR_FILE_ALIASES = [], MHR_LOCAL = [];
+let MHR_HIDE_TAGS = ["Tier1","Tier 1","Major1","Major","Premier"]; // parenthetical tags dropped from displayed names (editable via "hideTags" in mhr_aliases.json)
+function mhrStrip(n){
+  let out = String(n);
+  MHR_HIDE_TAGS.forEach(t=>{ out = out.split("("+t+")").join(""); });
+  return out.replace(/\s+/g," ").trim();
+}
+let mhrBuilt = false, mhrSort = {k:"avg", d:-1};
+const mhrSel = {country:new Set(), level:new Set(), season:new Set(), min:1, q:""};
+try{ MHR_LOCAL = JSON.parse(localStorage.getItem(MHR_LS)||"[]") || []; }catch(e){ MHR_LOCAL = []; }
+const mhrSave = () => { try{ localStorage.setItem(MHR_LS, JSON.stringify(MHR_LOCAL)); }catch(e){} };
+const mhrEl = id => document.getElementById(id);
+
+function mhrAliasMap(){
+  const m = new Map();
+  MHR_FILE_ALIASES.concat(MHR_LOCAL).forEach(a=>{ if(a && a.from && a.to && a.from!==a.to) m.set(a.from, a.to); });
+  return m;
+}
+function mhrCanon(name, m){
+  let n = name, i = 0;
+  while(m.has(n) && i++ < 8) n = m.get(n);
+  return n;
+}
+function mhrChecks(el, items, set, key){
+  el.innerHTML = items.map(it=>`<label><input type="checkbox" data-k="${key}" value="${esc(it.v)}"${set.has(it.v)?" checked":""}> ${esc(it.l)}</label>`).join("");
+}
+function mhrBuild(){
+  if(mhrBuilt || !MHR) return;
+  mhrBuilt = true;
+  const countries = [...new Set(MHR.levels.map(l=>l.country))];
+  const levels = [...new Set(MHR.levels.map(l=>l.level))];
+  if(countries.includes("USA")) mhrSel.country.add("USA"); else countries.slice(0,1).forEach(c=>mhrSel.country.add(c));
+  if(levels.includes("16U")) mhrSel.level.add("16U"); else levels.slice(0,1).forEach(l=>mhrSel.level.add(l));
+  MHR.seasons.slice(0,3).forEach(s=>mhrSel.season.add(s));
+  mhrChecks(mhrEl("mhrCountry"), countries.map(c=>({v:c,l:c==="USA"?"US":c})), mhrSel.country, "country");
+  mhrChecks(mhrEl("mhrLevel"), levels.map(l=>({v:l,l})), mhrSel.level, "level");
+  mhrChecks(mhrEl("mhrSeason"), MHR.seasons.map(s=>({v:s,l:s})), mhrSel.season, "season");
+  mhrEl("mhrMin").innerHTML = MHR.seasons.map((_,i)=>`<option value="${i+1}">${i+1}+</option>`).join("");
+  const names = [...new Set(MHR.rows.map(r=>r[3]))].sort();
+  mhrEl("mhrNames").innerHTML = names.map(n=>`<option value="${esc(n)}">`).join("");
+  document.querySelectorAll("#mhrPanel input[type=checkbox]").forEach(cb=>{});
+  mhrEl("mhrPanel").addEventListener("change", e=>{
+    const t = e.target;
+    if(t.dataset && t.dataset.k){
+      const s = mhrSel[t.dataset.k];
+      if(t.checked) s.add(t.value); else s.delete(t.value);
+      renderMhr();
+    } else if(t.id==="mhrMin"){ mhrSel.min = +t.value; renderMhr(); }
+  });
+  mhrEl("mhrSearch").addEventListener("input", e=>{ mhrSel.q = e.target.value.trim().toLowerCase(); renderMhr(); });
+  const setSeasons = list => {
+    mhrSel.season = new Set(list);
+    mhrEl("mhrSeason").querySelectorAll("input").forEach(cb=>cb.checked = mhrSel.season.has(cb.value));
+    renderMhr();
+  };
+  mhrEl("mhrSeasonAll").addEventListener("click", ()=>setSeasons(MHR.seasons));
+  mhrEl("mhrSeasonLast3").addEventListener("click", ()=>setSeasons(MHR.seasons.slice(0,3)));
+  mhrEl("mhrAdd").addEventListener("click", ()=>{
+    const from = mhrEl("mhrFrom").value.trim(), to = mhrEl("mhrTo").value.trim(), msg = mhrEl("mhrOvrMsg");
+    const known = new Set(MHR.rows.map(r=>r[3]));
+    if(!from || !to){ msg.textContent = "Enter both team names."; return; }
+    if(from===to){ msg.textContent = "Those are the same name."; return; }
+    if(!known.has(from) || !known.has(to)){ msg.textContent = "Pick names exactly as listed in the MHR data (use the suggestions)."; return; }
+    MHR_LOCAL = MHR_LOCAL.filter(a=>a.from!==from);
+    MHR_LOCAL.push({from, to, note:"manual"});
+    mhrSave();
+    mhrEl("mhrFrom").value = ""; mhrEl("mhrTo").value = ""; msg.textContent = "Added.";
+    renderMhr();
+  });
+  mhrEl("mhrAliasList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-del]");
+    if(!b) return;
+    MHR_LOCAL.splice(+b.dataset.del, 1); mhrSave(); renderMhr();
+  });
+  mhrEl("mhrCopy").addEventListener("click", ()=>{
+    const txt = MHR_LOCAL.map(a=>JSON.stringify({from:a.from,to:a.to,note:a.note||"manual"})).join(",\n");
+    const msg = mhrEl("mhrOvrMsg");
+    const done = ()=>{ msg.textContent = MHR_LOCAL.length ? "Copied "+MHR_LOCAL.length+" override row(s)." : "No overrides of your own yet."; };
+    if(navigator.clipboard && txt) navigator.clipboard.writeText(txt).then(done, done); else done();
+  });
+  mhrEl("mhrTable").addEventListener("click", e=>{
+    const th = e.target.closest("th[data-sk]");
+    if(!th) return;
+    const k = th.dataset.sk;
+    mhrSort = {k, d: mhrSort.k===k ? -mhrSort.d : (k==="team"?1:-1)};
+    renderMhr();
+  });
+}
+
+function mhrClub(n){
+  return String(n).replace(/\(#\d+\)|\(Tier\s*\d\)/gi,"").replace(/\s+(?:\d{2}U|U\d{2})\b.*$/i,"")
+    .replace(/\bnew jersey\b/i,"nj").replace(/\bminnesota\b/i,"mn").replace(/\bconnecticut\b/i,"ct")
+    .replace(/\bphiladelphia\b/i,"philadelphia").replace(/\s+/g," ").trim();
+}
+const MHR_LOGO_CACHE = {};
+function mhrLogoFile(name){
+  // try both the abbreviated (nj/mn/ct) and the unabbreviated club name so either spelling of the logo file matches
+  const raw = String(name).replace(/\(#\d+\)|\(Tier\s*\d\)/gi,"").replace(/\s+(?:\d{2}U|U\d{2})\b.*$/i,"").replace(/\s+/g," ").trim();
+  const cs = [normClub(mhrClub(name)), normClub(raw)];
+  let best = null;
+  for(const k in LOGO_MAP){
+    if(k.length < 6) continue;
+    for(const c of cs){
+      if(c===k || c.startsWith(k+" ") || c.endsWith(" "+k) || k.startsWith(c+" ") && c.length>=8){
+        if(!best || k.length > best.length) best = k;
+        break;
+      }
+    }
+  }
+  return best ? LOGO_MAP[best] : null;
+}
+function mhrLogo(t){
+  // 1) logo file mapped to this team (or any merged name variant) in mhr_history.json; 2) fall back to fuzzy club-name match in clublogos/
+  let url = null;
+  const L = (MHR && MHR.logos) || {};
+  const cands = [t.name].concat([...(t.from||[])]);
+  for(const n of cands){ if(L[n]){ url = LOGO_BASE + encodeURIComponent(L[n]); break; } }
+  if(!url){ const f = mhrLogoFile(t.name); if(f) url = LOGO_BASE + encodeURIComponent(f); }
+  return url ? `<img class="mhr-logo" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+}
+
+function mhrCompute(){
+  const am = mhrAliasMap();
+  const lvOk = new Set(MHR.levels.filter(l=>mhrSel.country.has(l.country) && mhrSel.level.has(l.level)).map(l=>l.key));
+  const teams = new Map();
+  MHR.rows.forEach(r=>{
+    const [lv, s, rank, name, rec, rating] = r;
+    if(!lvOk.has(lv)) return;
+    const cn = mhrStrip(mhrCanon(name, am));
+    const k = lv+"|"+cn;
+    let t = teams.get(k);
+    if(!t){ t = {lv, name:cn, per:{}, merged:false, from:new Set()}; teams.set(k, t); }
+    t.from.add(name);
+    if(!(s in t.per) || rating > t.per[s]) t.per[s] = rating;
+  });
+  const out = [];
+  teams.forEach(t=>{
+    const inc = MHR.seasons.filter(s=>mhrSel.season.has(s) && s in t.per);
+    if(!inc.length || inc.length < mhrSel.min) return;
+    if(mhrSel.q && t.name.toLowerCase().indexOf(mhrSel.q) < 0) return;
+    t.merged = t.from.size > 1;
+    t.n = inc.length;
+    t.avg = inc.reduce((a,s)=>a+t.per[s],0)/inc.length;
+    out.push(t);
+  });
+  const {k, d} = mhrSort;
+  out.sort((a,b)=>{
+    let c = k==="team" ? a.name.localeCompare(b.name) : k==="n" ? a.n-b.n : a.avg-b.avg;
+    if(c===0) c = b.avg-a.avg || a.name.localeCompare(b.name);
+    else c *= d;
+    return c;
+  });
+  return out;
+}
+
+function renderMhr(){
+  const tbl = mhrEl("mhrTable");
+  if(MHR_ERR){ tbl.innerHTML = `<div class="empty">Couldn't load MHR data (${esc(MHR_ERR)}).</div>`; return; }
+  if(!MHR){ tbl.innerHTML = `<div class="empty">Loading…</div>`; return; }
+  mhrBuild();
+  const rows = mhrCompute();
+  const seasons = MHR.seasons;
+  const single = mhrSel.country.size + mhrSel.level.size;
+  const arrow = k => mhrSort.k===k ? (mhrSort.d>0?" ▲":" ▼") : "";
+  mhrEl("mhrSub").textContent = rows.length + " teams · avg of selected seasons";
+  let h = `<table class="mhr-tbl"><thead><tr><th class="num">#</th><th class="s" data-sk="team">Team${arrow("team")}</th><th>Level</th><th class="s num" data-sk="avg">Avg rating${arrow("avg")}</th><th class="s num" data-sk="n">Seasons${arrow("n")}</th>`
+    + seasons.map(s=>`<th class="num">${esc(s)}</th>`).join("") + `</tr></thead><tbody>`;
+  if(!rows.length) h += `<tr><td colspan="${5+seasons.length}"><div class="empty">No teams match these selections.</div></td></tr>`;
+  rows.forEach((t,i)=>{
+    h += `<tr><td class="num">${i+1}</td><td class="name">${mhrLogo(t)}${esc(t.name)}${t.merged?`<span class="mhr-badge" title="${esc("Merged: "+[...t.from].join("  +  ")+"  →  "+t.name)}">merged</span>`:""}</td><td>${esc(t.lv)}</td><td class="num"><b>${t.avg.toFixed(2)}</b></td><td class="num">${t.n}</td>`
+      + seasons.map(s=>{
+          const on = mhrSel.season.has(s), v = t.per[s];
+          return v==null ? `<td class="num dim">–</td>` : `<td class="num${on?"":" dim"}">${v.toFixed(2)}</td>`;
+        }).join("") + `</tr>`;
+  });
+  tbl.innerHTML = h + `</tbody></table>`;
+  // overrides list
+  const li = [];
+  MHR_FILE_ALIASES.forEach(a=>li.push(`<li><span>${esc(a.from)} → ${esc(a.to)}</span><span>shared</span></li>`));
+  MHR_LOCAL.forEach((a,i)=>li.push(`<li><span>${esc(a.from)} → ${esc(a.to)}</span><button type="button" class="mhr-mini" data-del="${i}">remove</button></li>`));
+  mhrEl("mhrAliasList").innerHTML = li.join("") || `<li><span>No overrides yet.</span></li>`;
+}
+
+fetch(MHR_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(d=>{ MHR = d; if(mode==="mhr") renderMhr(); })
+  .catch(err=>{ MHR_ERR = err.message; if(mode==="mhr") renderMhr(); });
+fetch(MHR_ALIAS_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(d=>{ MHR_FILE_ALIASES = (d && d.aliases) || []; if(d && Array.isArray(d.hideTags)) MHR_HIDE_TAGS = d.hideTags; if(mode==="mhr" && MHR) renderMhr(); if(mode==="mhrcur" && MHRC) renderMhrCur(); })
+  .catch(()=>{ /* aliases optional */ });
+
+/* ---------- MHR Current view ---------- */
+const MHRC_URL = "/data/mhr_current.json";
+let mcBuilt = false, mcSort = {k:"rating", d:-1};
+const mcSel = {country:new Set(), level:new Set(), q:"", region:""};
+// USA Hockey districts by state (same grouping as the NDC data); PA is split: western PA (Pittsburgh) = Mid-American, rest = Atlantic
+const US_DISTRICT = {AK:"Pacific",CA:"Pacific",NV:"Pacific",OR:"Pacific",WA:"Pacific",HI:"Pacific",
+  AZ:"Rocky Mountain",CO:"Rocky Mountain",ID:"Rocky Mountain",NM:"Rocky Mountain",OK:"Rocky Mountain",TX:"Rocky Mountain",UT:"Rocky Mountain",
+  CT:"New England",ME:"New England",NH:"New England",RI:"New England",VT:"New England",MA:"Massachusetts",
+  IL:"Central",IA:"Central",KS:"Central",MO:"Central",NE:"Central",WI:"Central",
+  MI:"Michigan",MN:"Minnesota",MT:"Northern Plains",ND:"Northern Plains",SD:"Northern Plains",WY:"Northern Plains",
+  NY:"New York",NJ:"Atlantic",DE:"Atlantic",PA:"Atlantic",IN:"Mid-American",KY:"Mid-American",OH:"Mid-American",WV:"Mid-American",
+  AL:"Southeastern",AR:"Southeastern",DC:"Southeastern",FL:"Southeastern",GA:"Southeastern",LA:"Southeastern",MD:"Southeastern",MS:"Southeastern",
+  NC:"Southeastern",SC:"Southeastern",TN:"Southeastern",VA:"Southeastern"};
+const CA_PROV = {AB:"Alberta",BC:"British Columbia",MB:"Manitoba",NB:"New Brunswick",NL:"Newfoundland & Labrador",NS:"Nova Scotia",ON:"Ontario",PE:"Prince Edward Island",QC:"Quebec",SK:"Saskatchewan"};
+function mcRegionOf(row, country){
+  const m = String(row[2]).match(/\(([A-Z]{2})\)\s*$/);
+  const code = m ? m[1] : "";
+  if(country==="Canada") return code && CA_PROV[code] ? "p:"+code : "";
+  if(code==="PA" && /pittsburgh/i.test(row[2])) return "d:Mid-American";
+  return US_DISTRICT[code] ? "d:"+US_DISTRICT[code] : "";
+}
+function mcRefreshRegion(){
+  const sel = mhrEl("mcRegion"); if(!sel || !MHRC) return;
+  const us = mcSel.country.has("USA"), ca = mcSel.country.has("Canada");
+  const lvOk = new Set(MHRC.levels.filter(l=>mcSel.country.has(l.country) && mcSel.level.has(l.level)).map(l=>l.key));
+  const ctry = {}; MHRC.levels.forEach(l=>ctry[l.key]=l.country);
+  const have = new Set();
+  MHRC.rows.forEach(r=>{ if(lvOk.has(r[0])){ const k = mcRegionOf(r, ctry[r[0]]); if(k) have.add(k); } });
+  const dist = [...have].filter(k=>k[0]==="d").map(k=>k.slice(2)).sort();
+  const prov = [...have].filter(k=>k[0]==="p").map(k=>k.slice(2)).sort((a,b)=>CA_PROV[a].localeCompare(CA_PROV[b]));
+  let h = `<option value="">All</option>`;
+  const dOpts = dist.map(d=>`<option value="d:${esc(d)}">${esc(d)}</option>`).join("");
+  const pOpts = prov.map(p=>`<option value="p:${p}">${esc(CA_PROV[p])} (${p})</option>`).join("");
+  if(dist.length && prov.length) h += `<optgroup label="USA Hockey districts">${dOpts}</optgroup><optgroup label="Canadian provinces">${pOpts}</optgroup>`;
+  else h += dOpts + pOpts;
+  sel.innerHTML = h;
+  if(!have.has(mcSel.region)) mcSel.region = "";
+  sel.value = mcSel.region;
+  mhrEl("mcRegionLbl").textContent = us && ca ? "District / Province" : ca ? "Province" : "District";
+}
+function mcLogo(name){
+  const L = (MHRC && MHRC.logos) || {};
+  let f = L[name] || mhrLogoFile(name);
+  return f ? `<img class="mhr-logo" src="${esc(LOGO_BASE + encodeURIComponent(f))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+}
+function mcLinkLabel(u){
+  let h = ""; try{ h = new URL(u).hostname.replace(/^www\./,"").toLowerCase(); }catch(e){}
+  if(h.indexOf("instagram")>=0) return "Instagram";
+  if(h.indexOf("facebook")>=0) return "Facebook";
+  if(h==="x.com" || h.indexOf("twitter")>=0) return "X";
+  return "Site";
+}
+function mcBuild(){
+  if(mcBuilt || !MHRC) return;
+  mcBuilt = true;
+  const countries = [...new Set(MHRC.levels.map(l=>l.country))];
+  const levels = [...new Set(MHRC.levels.map(l=>l.level))];
+  mcSel.country.add("USA"); mcSel.level.add("16U");
+  mhrChecks(mhrEl("mcCountry"), countries.map(c=>({v:c,l:c==="USA"?"US":c})), mcSel.country, "country");
+  mhrChecks(mhrEl("mcLevel"), levels.map(l=>({v:l,l})), mcSel.level, "level");
+  mhrEl("mhrCurPanel").addEventListener("change", e=>{
+    const t = e.target;
+    if(t.matches("input[type=checkbox]")){
+      const s = mcSel[t.dataset.k];
+      if(!s) return;
+      t.checked ? s.add(t.value) : s.delete(t.value);
+      const lvOf = c => MHRC.levels.filter(l=>l.country===c).map(l=>l.level);
+      if(t.dataset.k==="country"){
+        if(!t.checked) lvOf(t.value).forEach(l=>mcSel.level.delete(l));
+      } else if(t.checked){
+        MHRC.levels.filter(l=>l.level===t.value).forEach(l=>mcSel.country.add(l.country));
+      }
+      mhrEl("mhrCurPanel").querySelectorAll("input[type=checkbox]").forEach(cb=>{
+        const set = mcSel[cb.dataset.k]; if(set) cb.checked = set.has(cb.value);
+      });
+      mcRefreshRegion();
+      renderMhrCur();
+    }
+  });
+  mhrEl("mcSearch").addEventListener("input", e=>{ mcSel.q = e.target.value.trim().toLowerCase(); renderMhrCur(); });
+  mhrEl("mcRegion").addEventListener("change", e=>{ mcSel.region = e.target.value; renderMhrCur(); });
+  mcRefreshRegion();
+  mhrEl("mcTable").addEventListener("click", e=>{
+    const th = e.target.closest("th[data-sk]"); if(!th) return;
+    const k = th.dataset.sk;
+    mcSort = {k, d: mcSort.k===k ? -mcSort.d : (k==="team"||k==="rank"?1:-1)};
+    renderMhrCur();
+  });
+}
+function renderMhrCur(){
+  const tbl = mhrEl("mcTable");
+  if(MHRC_ERR){ tbl.innerHTML = `<div class="empty">Couldn't load MHR current data (${esc(MHRC_ERR)}).</div>`; return; }
+  if(!MHRC){ tbl.innerHTML = `<div class="empty">Loading…</div>`; return; }
+  mcBuild();
+  const lvOk = new Set(MHRC.levels.filter(l=>mcSel.country.has(l.country) && mcSel.level.has(l.level)).map(l=>l.key));
+  const lvName = {}; MHRC.levels.forEach(l=>lvName[l.key]=l.level);
+  const ctryOf = {}; MHRC.levels.forEach(l=>ctryOf[l.key]=l.country);
+  const am = mhrAliasMap();
+  const disp = n => mhrStrip(mhrCanon(n, am)); // same name cleanup as MHR History (aliases + hidden tags like Tier1/Major1)
+  const rows = MHRC.rows.filter(r=>lvOk.has(r[0]) && (!mcSel.q || disp(r[2]).toLowerCase().indexOf(mcSel.q)>=0)
+    && (!mcSel.region || mcRegionOf(r, ctryOf[r[0]])===mcSel.region));
+  const idx = {level:0, rank:1, team:2, rating:4, agd:5, sched:6};
+  const {k, d} = mcSort, i = idx[k];
+  rows.sort((a,b)=>{
+    let c = typeof a[i]==="string" ? a[i].localeCompare(b[i]) : a[i]-b[i];
+    if(c===0) c = b[4]-a[4];
+    else c *= d;
+    return c;
+  });
+  const arrow = key => mcSort.k===key ? (mcSort.d>0?" ▲":" ▼") : "";
+  mhrEl("mcSub").textContent = rows.length + " teams · " + MHRC.season + " · updated " + MHRC.asof;
+  mhrEl("mcNote").textContent = "Source: MyHockeyRankings (season " + MHRC.season + ", last update " + MHRC.asof + "). Rank reflects the order shown. Teams need at least 5 recorded games to be ranked.";
+  let h = `<table class="mhr-tbl"><thead><tr><th class="s num" data-sk="rank">Rank${arrow("rank")}</th><th class="s" data-sk="team">Team${arrow("team")}</th><th class="s" data-sk="level">Level${arrow("level")}</th><th>Record</th><th class="s num" data-sk="rating">Rating${arrow("rating")}</th><th class="s num" data-sk="agd">AGD${arrow("agd")}</th><th class="s num" data-sk="sched">Sched${arrow("sched")}</th></tr></thead><tbody>`;
+  if(!rows.length) h += `<tr><td colspan="7"><div class="empty">No teams match these selections.</div></td></tr>`;
+  rows.forEach((r,ri)=>{
+    const [lv, rank, name, rec, rating, agd, sched, tid] = r;
+    const url = "https://myhockeyrankings.com/team_info.php?y=" + MHRC.year + "&t=" + tid;
+    const us = MHRC.levels.find(l=>l.key===lv).country==="USA";
+    const bd = `<span class="mhr-badge" style="margin-left:0;${us?"":"background:#fde8e8;color:#c0392b"}">${esc(lvName[lv]||lv)}</span>`;
+    h += `<tr><td class="num">${ri+1}</td><td class="name">${mcLogo(name)}<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(disp(name))}</a></td><td>${bd}</td><td>${esc(rec)}</td><td class="num"><b>${rating.toFixed(2)}</b></td><td class="num">${agd>0?"+":""}${agd.toFixed(2)}</td><td class="num">${sched.toFixed(2)}</td></tr>`;
+  });
+  tbl.innerHTML = h + `</tbody></table>`;
+  renderMcNat();
+}
+/* Road to Nationals card: USA 14U/16U/19U, 12 district champions + 4 at-large. Projection = each district's top MHR team wins the district; at-large = next 4 by MHR rank. */
+let NAT_LEVEL = "USA 16U";
+const NAT_ABBR = {"Atlantic":"ATL","Central":"CEN","Massachusetts":"MA","Michigan":"MI","Mid-American":"MID","Minnesota":"MN","New England":"NE","New York":"NY","Northern Plains":"NP","Pacific":"PAC","Rocky Mountain":"RM","Southeastern":"SE"};
+const NAT_DISTRICTS = ["Atlantic","Central","Massachusetts","Michigan","Mid-American","Minnesota","New England","New York","Northern Plains","Pacific","Rocky Mountain","Southeastern"];
+function renderMcNat(){
+  const tbl = mhrEl("mcNatTable"); if(!tbl || !MHRC) return;
+  const lvBox = mhrEl("mcNatLv");
+  if(!lvBox.dataset.built){
+    lvBox.dataset.built = "1";
+    lvBox.addEventListener("click", e=>{ const b = e.target.closest("button[data-nl]"); if(!b) return; NAT_LEVEL = b.dataset.nl; renderMcNat(); });
+  }
+  lvBox.innerHTML = ["USA 14U","USA 16U","USA 19U"].filter(k=>MHRC.levels.concat(MHRC.levels14||[]).some(l=>l.key===k))
+    .map(k=>`<button type="button" class="mhr-btn${k===NAT_LEVEL?"":" alt"}" data-nl="${k}">${k.replace("USA ","")}</button>`).join("");
+  const am = mhrAliasMap();
+  const disp = n => mhrStrip(mhrCanon(n, am));
+  const by = {}; NAT_DISTRICTS.forEach(d=>by[d]=[]);
+  MHRC.rows.filter(r=>r[0]===NAT_LEVEL).forEach(r=>{
+    const k = mcRegionOf(r, "USA");
+    if(k && k[0]==="d" && by[k.slice(2)]) by[k.slice(2)].push(r);
+  });
+  Object.values(by).forEach(l=>l.sort((a,b)=>a[1]-b[1]));
+  const champs = new Set(); NAT_DISTRICTS.forEach(d=>{ if(by[d][0]) champs.add(by[d][0]); });
+  const pool = []; NAT_DISTRICTS.forEach(d=>by[d].slice(1).forEach(r=>pool.push([r,d])));
+  pool.sort((a,b)=>a[0][1]-b[0][1]);
+  const al = pool.slice(0,4), bub = pool.slice(4,7);
+  const alSet = new Set(al.map(x=>x[0])), bubSet = new Set(bub.map(x=>x[0]));
+  const url = r => "https://myhockeyrankings.com/team_info.php?y=" + MHRC.year + "&t=" + r[7];
+  const chip = ([r,d],cls) => `<span class="nat-chip ${cls||""}">${mcLogo(r[2])}<a href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><b>${esc(disp(r[2]))}</b></a> <small>#${r[1]} · ${esc(NAT_ABBR[d]||d)}</small></span>`;
+  mhrEl("mcNatAL").innerHTML = `<div class="nat-al"><h3>Projected at-large bids (4)</h3>${al.map(x=>chip(x)).join("")}</div>`
+    + `<div class="nat-al"><h3>Next in line</h3>${bub.map(x=>chip(x,"bub")).join("")}</div>`;
+  const order = NAT_DISTRICTS.filter(d=>by[d].length).sort((a,b)=>by[a][0][1]-by[b][0][1]);
+  let h = `<table class="mhr-tbl nat-tbl"><thead><tr><th>District</th><th><div style="display:flex;justify-content:space-between;gap:12px"><span>Top teams (MHR rank)</span><span>Rating</span></div></th></tr></thead><tbody>`;
+  order.forEach(d=>{
+    const l = by[d];
+    const lines = l.filter((r,i)=>i<2||r[4]>=90).slice(0,4).map((r,i)=>{
+      const b = i===0 ? `<span class="nat-b c">${l[1] && r[4]-l[1][4]>4 ? "Projected winner" : "Current lead"}</span>` : alSet.has(r) ? `<span class="nat-b a">At-large</span>` : bubSet.has(r) ? `<span class="nat-b x">Bubble</span>` : "";
+      return `<div class="nat-t${i===0||alSet.has(r)?" champ":""}"><span class="rk">#${r[1]}</span>${mcLogo(r[2])}<a href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(disp(r[2]))}</a>${b}<span class="rt">${r[4].toFixed(2)}</span></div>`;
+    }).join("");
+    h += `<tr><td class="dn">${esc(d)}</td><td>${lines}</td></tr>`;
+  });
+  tbl.innerHTML = h + `</tbody></table>`;
+  mhrEl("mcNatSub").textContent = NAT_LEVEL + " · " + MHRC.season + " · updated " + MHRC.asof;
+  mhrEl("mcNatNote").textContent = "Projection, not official: nationals take 12 district champions plus 4 at-large teams. Here each district's top-ranked MHR team stands in for its champion (labeled \u201cProjected winner\u201d when it is more than 4 rating points ahead of the district's next team, otherwise \u201cCurrent lead\u201d), and the at-large picks are the next four teams by MHR rank. The real at-large decision is made by committee, not by formula, and there has been no automatic host bid since 2024-25. " + (NAT_LEVEL==="USA 16U" ? "Last season all four at-large bids came from the top 7 in MHR, two from Minnesota and two from Massachusetts." : "The 12 + 4 format is assumed here from the 16U format and not yet verified for this level.");
+}
+fetch(MHR_MAP_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(d=>{ MHR_MAP = d || {}; MHR_BY_ID = null; renderAllTeams(); updateMhrPills(); })
+  .catch(()=>{ /* optional */ });
+fetch(MHRC_URL, {cache:"no-store"})
+  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(d=>{ MHRC = d; MHR_BY_ID = null; if(mode==="mhrcur") renderMhrCur(); if(typeof renderAllTeams==="function") renderAllTeams(); updateMhrPills(); })
+  .catch(err=>{ MHRC_ERR = err.message; if(mode==="mhrcur") renderMhrCur(); });
+if(EMBED){
+  const h2 = document.querySelector("#atSection h2"); if(h2 && h2.firstChild && GMSV) h2.firstChild.textContent = "TPE data available ";
+  if(window.HubTeam){
+    window.hubLoadStart = ()=>{ HUB_STATE = "loading"; HubTeam.api.load().then(()=>{ HUB_STATE = "ok"; renderAllTeams(); }).catch(err=>{ console.error("Hub:", err); HUB_STATE = "error"; renderAllTeams(); }); };
+    window.hubLoadStart();
+  }
+  const tell = ()=>{ try{ parent.postMessage(PICK ? {tpePickH: document.documentElement.scrollHeight} : {tpeAvailH: document.documentElement.scrollHeight}, "*"); }catch(e){} };
+  if(window.ResizeObserver) new ResizeObserver(tell).observe(document.body); else setInterval(tell, 500);
+  tell();
+}
+</script>
+</body>
+</html>

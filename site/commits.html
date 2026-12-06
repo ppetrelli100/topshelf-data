@@ -1,0 +1,992 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<title>Commitments</title>
+
+<!-- =========================================================================
+     CONFIG  —  the only part you normally need to touch
+     =========================================================================
+  Data source: COMMITS_FEED_URL below (commits.json on GitHub, kept
+  up to date via the PushFile "Push Commits" menu item — this page no
+  longer talks to the spreadsheet directly).
+  COLUMN_MAP — each field -> your Commits headers (first match wins).
+========================================================================== -->
+<script>
+const COLUMN_MAP = {
+  name:        ["NAME", "Name", "Player"],
+  birthYear:   ["BirthYr2", "BirthYr"],          // col AB
+  school:      ["College", "Commitment"],        // col B
+  conference:  ["Conference", "Conf"],           // col C
+  position:    ["POS", "Position"],              // col I
+  season:      ["EST. ARRIVAL", "Start Season"], // col G
+  hometown:    ["HOMETOWN"],                     // col H
+  city:        ["City-Clean", "City"],           // col W
+  state:       ["State/Prov", "State"],          // col M
+  country:     ["Country"],                      // col L
+  currentTeam: ["CURRENT TEAM"],                 // col E
+  schoolClean: ["School(clean)"],               // col T
+  clubClean:   ["Club(clean)"],                 // col V
+  yr1:         ["Yr1"],                          // col AD
+  yr2:         ["Yr2"],                          // col AE
+  yr3:         ["Yr3"],                          // col AF
+  date:        ["Date Added", "Date Added_clean"], // col N
+  source:      ["Source", "Link", "URL"],
+  personkey:   ["personkey", "PersonKey"],
+  type:        ["Type"],
+  insta:       ["Insta"],
+  signed:      ["Signed"]                        // date the NLI was signed (M/D/YYYY); blank = not signed
+};
+
+// USA Hockey logo shown beside camp years (only on USA players who have camps).
+// Direct PNG thumbnail from Wikimedia Commons (Public Domain). Wikimedia allows
+// hotlinking from browsers (referer-based); onerror hides it if it ever fails.
+// USA Hockey / Hockey Canada logos: migrated (Oct 2026) from hotlinked
+// Wikimedia URLs to topshelf-data's own logos/ folder, same as every other
+// federation/conference/school logo on this page -- declared after
+// LOGO_BASE below (not up here) since they depend on it.
+// IOC-style 3-letter codes, matching the convention already used in
+// commits.json's own State/Prov field for Intl rows (e.g. "SUI" for
+// Switzerland, "GER" for Germany -- these are NOT standard ISO-3166
+// alpha-3 codes, same informal scheme the data already uses).
+//
+// This is geographic Europe, not EU membership -- Paulash's call: Norway
+// and Switzerland aren't EU members but are in Europe, so they get the
+// same EU-stars logo as everyone else here. Russia and Turkey are left
+// out as the usual contested/transcontinental cases; revisit if a real
+// row needs one of them.
+const EU_COUNTRY_CODES = new Set([
+  "AUT","BEL","BUL","CRO","CYP","CZE","DEN","EST","FIN","FRA","GER","GRE",
+  "HUN","IRL","ITA","LAT","LTU","LUX","MLT","NED","POL","POR","ROU","SVK",
+  "SLO","ESP","SWE",
+  // Non-EU but geographically European:
+  "NOR","SUI","ISL","GBR","UKR","BLR","SRB","BIH","MKD","MNE","ALB","MDA",
+  "KOS","LIE","MON","SMR","AND"
+]);
+// College logos live in the topshelf-data repo, not on the deployed site
+// itself -- must be the same absolute GitHub raw URL CollegeView uses
+// (LOGO_BASE there), never a bare relative "logos/..." path.
+const LOGO_BASE = "/data/logos/";
+const USA_HOCKEY_LOGO = LOGO_BASE + "USA_Hockey.svg";
+const HOCKEY_CANADA_LOGO = LOGO_BASE + "Hockey_Canada.svg";
+// EU/Japan/Korea/Hong Kong crests live in this same topshelf-data logos/
+// folder and use this same LOGO_BASE host -- not hotlinked from Wikimedia
+// like USA_HOCKEY_LOGO/HOCKEY_CANADA_LOGO above (those predate this
+// convention; left as-is rather than migrated, not worth the churn).
+const EU_LOGO = LOGO_BASE + "EU.png"; // 12-star ring on white, no blue field, per Paulash's preference over the full EU flag. Used for geographic Europe (EU_COUNTRY_CODES below), not EU membership specifically.
+const JAPAN_LOGO = LOGO_BASE + "Japan.png";
+const KOREA_LOGO = LOGO_BASE + "Korea.png";
+const HONGKONG_LOGO = LOGO_BASE + "HongKong.png";
+
+// Inline Instagram glyph, monochrome outline (matches --muted) -- same icon
+// used on PlayerView next to the commit logo. Avoids a separate image asset.
+const IG_ICON_SVG = '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#6b7280" stroke-width="2.6">'+
+  '<rect x="4" y="4" width="40" height="40" rx="11"/>'+
+  '<circle cx="24" cy="24" r="10.5"/>'+
+  '<circle cx="34.5" cy="13.5" r="1.8" fill="#6b7280" stroke="none"/>'+
+  '</svg>';
+
+// "Signed" mark: green pen signing a line. Shown only on rows
+// whose Signed field is set; sits right of the Instagram glyph (desktop and
+// mobile card). Signing status is only meaningful for the 2027 grad class
+// (EST. ARRIVAL 2027-28) -- see signStatus().
+const SIGNED_ICON_SVG = '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+'<rect x="4" y="4" width="28" height="40" rx="4"/><path d="M10 12h16M10 19h16"/><path d="M10 36c2-7 4-7 5-2s3 2 5-2"/>'+'<g transform="translate(30 31) rotate(40) scale(.85)"><path d="M-4.5-14a4.5 4.5 0 0 1 9 0V7h-9z" fill="#fff" stroke="#fff" stroke-width="8"/><path d="M-4.5 8h9L0 16z" fill="#fff" stroke="#fff" stroke-width="8"/>'+'<path d="M-4.5-14a4.5 4.5 0 0 1 9 0V7h-9z" fill="#fff"/><path d="M-4.5 8h9L0 16z" fill="#15803d"/></g></svg>';
+const SIGNING_CLASS_SEASON = "2027-28";   // Nov 11, 2026 signing day -> class of 2027
+function isSignedRow(row){ return pick(row,"signed") !== ""; }
+// "Signed" | "Not yet signed" for the 2027 class (or anyone already marked signed); "" otherwise.
+function signStatus(row){
+  if(isSignedRow(row)) return "Signed";
+  return pick(row,"season") === SIGNING_CLASS_SEASON ? "Not yet signed" : "";
+}
+function signedTitle(row){ const d=pick(row,"signed"); return /^(y|yes|true|1|signed)$/i.test(d) ? "Signed" : "Signed "+d; }
+
+// Muted per-conference colors. Key = exact Conference value (case-insensitive match in confStyle()).
+// Add rows here as new conferences appear; unknown conferences fall back to neutral gray.
+const CONF_COLORS = {
+  "ECAC":         {color:"#3b5a8a", bg:"#e8edf6"},  // slate blue
+  "WCHA":         {color:"#6b3fa0", bg:"#f0eaf8"},  // purple
+  "Hockey East":  {color:"#b84b00", bg:"#faeee6"},  // burnt orange
+  "NEWHA":        {color:"#3a7a5a", bg:"#e6f3ec"},  // sage green
+  "AHA":          {color:"#7a3a5a", bg:"#f4e8ef"},  // mauve
+};
+const CONF_DEFAULT = {color:"#555f6e", bg:"#eaedf0"};
+function confStyle(conf){
+  const k=Object.keys(CONF_COLORS).find(k=>k.toLowerCase()===conf.toLowerCase());
+  const c=k?CONF_COLORS[k]:CONF_DEFAULT;
+  return 'style="color:'+c.color+';background:'+c.bg+'"';
+}
+
+// Position colors — distinct but muted, matching the boldness of arrival pills.
+const POS_COLORS = {
+  "Forward": {color:"#1a5c3a", bg:"#e2f2ea"},   // green
+  "Defense": {color:"#b84b00", bg:"#faeee6"},   // orange  (matches Hockey East for variety)
+  "Goalie":  {color:"#7a5c00", bg:"#f5edda"},   // amber
+};
+const POS_DEFAULT = {color:"#555f6e", bg:"#eaedf0"};
+function posStyle(pos){
+  const c=POS_COLORS[pos]||POS_DEFAULT;
+  return 'style="color:'+c.color+'"';
+}
+// Solid-fill version of the same pos colors, for the single-letter mobile badge.
+// Softer, letter-keyed palette matching CollegeView's Rosters tab (.mv-pos/.pos-F/.pos-D/.pos-G),
+// used for the single-letter badge on the mobile compact card.
+const MC_POS_COLORS = {
+  F: {color:"#3b5a8a", bg:"#e8edf6"},
+  D: {color:"#b84b00", bg:"#faeee6"},
+  G: {color:"#3a7a5a", bg:"#e6f3ec"},
+};
+const MC_POS_DEFAULT = {color:"#555f6e", bg:"#eaedf0"};
+function mcPosStyle(letter){
+  const c=MC_POS_COLORS[letter]||MC_POS_DEFAULT;
+  return 'style="color:'+c.color+';background:'+c.bg+'"';
+}
+const SEASON_COLORS = {
+  // Prominence ramps toward the years users care about most:
+  // 2029-30 (faint red) > 2028-29 (blue) > 2027-28 (violet) > 2026-27 (olive) > 2025-26 (gray, already played)
+  "2025-26": {color:"#555f6e", bg:"#eaedf0"},  // gray
+  "2026-27": {color:"#5a6e1a", bg:"#edf2df"},  // olive green
+  "2027-28": {color:"#7a3a8a", bg:"#f2e8f7"},  // violet
+  "2028-29": {color:"#1e5c8a", bg:"#e4eef7"},  // blue
+  "2029-30": {color:"#b3261e", bg:"#fbe9e7"},  // faint red
+};
+const SEASON_DEFAULT = {color:"#555f6e", bg:"#eaedf0"};
+function seasonStyle(season){
+  const c=SEASON_COLORS[season]||SEASON_DEFAULT;
+  return 'style="color:'+c.color+';background:'+c.bg+'"';
+}
+</script>
+
+<style>
+  :root{
+    --bg:#eaedec; --card:#fff; --ink:#15181d; --muted:#6b7280;
+    --line:#e6e8ec; --line-soft:#eef0f3; --accent:#1d4ed8; --accent-soft:#eef2ff;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --radius:12px;
+    --cols: minmax(150px,1.6fr) 52px minmax(196px,1.5fr) 122px 100px minmax(180px,1.8fr) 110px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1320px; margin:0 auto; padding:20px 18px 64px}
+
+  .head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 2px 16px}
+  .head h1{font-size:22px; font-weight:700; letter-spacing:-.02em; margin:0}
+  .count{color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums}
+  .status{margin-left:auto; font-size:12.5px; color:var(--muted)}
+  .status b{color:var(--ink); font-weight:600}
+
+
+  .grid{display:grid; grid-template-columns:224px 1fr; gap:22px; align-items:start}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr; gap:14px} }
+
+  .sidebar-col{display:flex; flex-direction:column; gap:14px; position:sticky; top:14px}
+  @media (max-width:900px){ .sidebar-col{position:static} }
+  .camp-view-toggle{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .camp-view-toggle button{flex:1; padding:7px 6px; font:inherit; font-size:12.5px; font-weight:600;
+    background:var(--card); color:var(--muted); border:none; cursor:pointer; line-height:1.25}
+  .camp-view-toggle button + button{border-left:1px solid var(--line)}
+  .camp-view-toggle button.active{background:var(--accent); color:#fff}
+
+
+  .filters{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; box-shadow:var(--shadow)}
+  .filters[hidden]{display:none}
+  .filters .grp{margin-bottom:12px}
+  .filters .grp:last-child{margin-bottom:4px}
+  .filters label{display:block; font-size:11px; font-weight:600; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 5px 1px}
+  .filters input:not([type="checkbox"]),.filters select{width:100%; padding:8px 10px; font:inherit; font-size:14px;
+    color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; appearance:none}
+  .filters select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center; padding-right:28px}
+  .filters input:not([type="checkbox"]):focus,.filters select:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
+  .clear{width:100%; margin-top:8px; padding:8px; font:inherit; font-size:13px; font-weight:600;
+    color:var(--accent); background:var(--accent-soft); border:0; border-radius:8px; cursor:pointer}
+  .clear:hover{filter:brightness(.97)}
+
+  /* multi-select checkbox dropdown (replaces native <select> in filters) --
+     same widget convention/markup as collegeview.html's .league-conf-* chooser,
+     so checkboxes render with the browser's native checked style. */
+  .msel{position:relative}
+  .msel-btn{width:100%; padding:8px 10px; font:inherit; font-size:14px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:8px; text-align:left; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between; gap:6px}
+  .msel-btn:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
+  .msel-btn.active{border-color:var(--accent); color:var(--accent)}
+  .msel-label{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .msel-caret{font-size:10px; color:var(--muted); flex:none}
+  .msel-panel{position:absolute; z-index:30; top:calc(100% + 6px); left:0; right:0;
+    max-height:260px; overflow-y:auto; background:var(--card); border:1px solid var(--line);
+    border-radius:10px; box-shadow:var(--shadow); padding:8px}
+  .msel-panel[hidden]{display:none}
+  .msel-actions{display:flex; gap:8px; padding:0 4px 6px; margin-bottom:6px; border-bottom:1px solid var(--line-soft)}
+  .msel-actions button{font-size:11px; font-weight:700; color:var(--accent); background:none;
+    border:0; cursor:pointer; padding:2px 4px}
+  .msel-actions button:hover{text-decoration:underline}
+  .msel-opt{display:flex; align-items:center; gap:8px; padding:5px 4px; font-size:12.5px;
+    font-weight:600; color:var(--ink); cursor:pointer; border-radius:6px}
+  .msel-opt:hover{background:#f7f9fc}
+  .msel-opt input{cursor:pointer; width:auto; flex:none}
+  .msel-empty{padding:8px; font-size:13px; color:var(--muted)}
+
+  .filtertoggle{display:none}
+  @media (max-width:900px){
+    .filtertoggle{display:flex; align-items:center; gap:8px; width:100%; margin-bottom:12px;
+      padding:11px 14px; font:inherit; font-weight:600; background:var(--card);
+      border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); cursor:pointer}
+  }
+
+  .list{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow)}
+  .thead{display:grid; grid-template-columns:var(--cols); gap:14px; padding:10px 16px;
+    font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); background:#fafbfc; border-bottom:1px solid var(--line)}
+  .thead span{text-align:center}
+  .thead span:first-child,.thead span:nth-child(3),.thead span:nth-child(6){text-align:left}
+  .rowitem{display:grid; grid-template-columns:var(--cols); gap:14px; padding:11px 16px;
+    align-items:center; border-bottom:1px solid var(--line-soft)}
+  .rowitem:last-child{border-bottom:0}
+  .rowitem:hover{background:#fafbfc}
+
+  .cell{min-width:0}
+  .cell.byear,.cell.pos,.cell.season,.cell.date{text-align:center}
+  .cell.college{text-align:left; padding-left:32px}
+  .thead span:nth-child(3){padding-left:32px}
+  .cell.camps{display:flex; justify-content:center; align-items:center}
+  .nm{font-weight:700; font-size:15px; letter-spacing:-.01em}
+  .nm-link{color:inherit; text-decoration:none}
+  .nm-link:hover{color:var(--accent); text-decoration:underline}
+  .hm{display:block; font-size:12px; color:var(--muted); margin-top:1px}
+  .byr{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .school{font-weight:600; font-size:14px; line-height:1.15}
+  .college-line{display:flex; align-items:center; gap:13px; justify-content:flex-start; text-align:left}
+  .college-logo{width:34px; height:34px; object-fit:contain; flex:none}
+  .school-stack{display:inline-block}
+  .conf{display:inline-block; margin-top:3px; font-size:10px; font-weight:700; letter-spacing:.03em;
+    text-transform:uppercase; padding:1px 7px; border-radius:5px; text-decoration:none; cursor:pointer}
+  .conf:hover{filter:brightness(.94)}
+  .pill{display:inline-block; font-size:12.5px; font-weight:700;
+    padding:3px 9px; border-radius:999px; font-variant-numeric:tabular-nums}
+  .campwrap{display:inline-grid; grid-template-columns:46px 56px; column-gap:4px; align-items:center; justify-items:center} /* logos centered in col 1, badges centered in col 2 -> aligned down the table */
+  .usalogo{width:44px; height:auto; flex:none}
+  .calogo{width:38px; height:auto; flex:none}
+  .eulogo{width:40px; height:auto; flex:none}
+  .jplogo{width:40px; height:auto; flex:none}
+  .krlogo{width:40px; height:auto; flex:none}
+  .hklogo{width:40px; height:auto; flex:none}
+  .nocamp{color:#b9bec7; font-weight:700}
+  .campstack{display:flex; flex-direction:column; gap:2px; align-items:center}
+  .badge{display:inline-block; font-size:10.5px; font-weight:700; line-height:1.35; color:#334155;
+    background:#eef1f5; padding:0 6px; border-radius:4px}
+  .badge-empty{color:#b9bec7; background:#f4f6f8}
+  .cell.posseason{display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center}
+  .posbadge{display:inline-block; font-size:11.5px; font-weight:700; padding:0;
+    border-radius:5px; letter-spacing:.01em}
+  .date{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .src{font-size:12px; font-weight:600; color:var(--accent); text-decoration:none}
+  .src:hover{text-decoration:underline}
+  .date-insta{display:inline-block; width:15px; height:15px; margin-top:4px; opacity:.85}
+  .date-insta:hover{opacity:.6}
+  .date-insta svg{width:100%; height:100%}
+  .date-signed{display:inline-block; width:17px; height:17px; margin:3px 0 0 6px; cursor:default}
+  .date-signed svg{width:100%; height:100%; display:block}
+  .mc-signed{display:inline-flex; width:14px; height:14px; flex:none}
+  .mc-signed svg{width:100%; height:100%}
+
+  /* ---- Compact mobile card (replaces the old stacked-cell layout) ---- */
+  .mcard{display:none}
+  .mc-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+  .mc-id{display:flex; align-items:baseline; gap:6px; min-width:0}
+  .mc-nm{font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .mc-pos{flex:none; font-size:10.5px; font-weight:800; padding:1px 6px;
+    border-radius:5px; line-height:1.5}
+  .mc-byr{flex:none; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .mc-season{flex:none; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap}
+  .mc-home{font-size:12px; color:var(--muted); margin:2px 0 10px}
+  .mc-college{display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:8px}
+  .mc-college-link{display:block; color:inherit; text-decoration:none}
+  .mc-college-link:hover .mc-school{color:var(--accent); text-decoration:underline}
+  .pv-link{color:inherit; text-decoration:none}
+  .pv-link:hover{color:var(--accent); text-decoration:underline}
+  .cv-team-link{color:inherit; text-decoration:none}
+  .cv-team-link:hover{color:var(--accent); text-decoration:underline}
+  .mc-logo{height:38px; width:38px; object-fit:contain; flex:none}
+  .mc-college-text{display:flex; flex-direction:column; align-items:center; min-width:0}
+  .mc-school{font-size:14px; font-weight:700; letter-spacing:-.01em}
+  .mc-conf{display:inline-block; margin-top:3px; font-size:10px; font-weight:700; letter-spacing:.03em;
+    text-transform:uppercase; padding:1px 7px; border-radius:5px; text-decoration:none; cursor:pointer}
+  .mc-conf:hover{filter:brightness(.94)}
+  .mc-camp-row{display:flex; align-items:center; justify-content:center; gap:7px; margin-bottom:10px}
+  .mc-fedlogo{width:26px; height:26px; object-fit:contain; flex:none; display:block}
+  .mc-fedlogo.usa{width:30px; height:30px}
+  .mc-camp-slots{display:flex; align-items:center; gap:4px}
+  .mc-camp-slot{display:inline-block; line-height:1; font-size:10px; font-weight:400;
+    color:var(--accent); background:#f1f2ef; border-radius:4px; padding:3px 5px;
+    font-variant-numeric:tabular-nums}
+  .mc-camp-slot.mc-cs-blank{color:#b9bec7}
+  .mc-foot{display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    border-top:1px solid var(--line-soft); padding-top:8px}
+  .mc-team{font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mc-date{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; flex:none; text-decoration:none}
+  a.mc-date{color:var(--accent); font-weight:600}
+  .mc-date-group{display:inline-flex; align-items:center; gap:5px; flex:none}
+  .mc-insta{display:inline-flex; width:12px; height:12px; flex:none; opacity:.85}
+  .mc-insta:hover{opacity:.6}
+  .mc-insta svg{width:100%; height:100%}
+
+  @media (max-width:760px){
+    .thead{display:none}
+    .list{background:transparent; border:0; box-shadow:none}
+    .rowitem{display:block; grid-template-columns:none; padding:12px 14px;
+      background:var(--card); border:1px solid var(--line); border-radius:10px;
+      margin-bottom:8px; box-shadow:var(--shadow)}
+    .rowitem:last-child{margin-bottom:0}
+    .rowitem .cell{display:none !important}
+    .mcard{display:block}
+  }
+
+  /* school/club two-row display */
+  .cell.team{display:table; font-size:12.5px; color:var(--muted); font-weight:400}
+  .team-row{display:table-row; font-size:13px; line-height:1.7; white-space:nowrap}
+  .team-lbl{display:table-cell; font-size:10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); white-space:nowrap; width:1px; padding-right:5px}
+
+  .empty{text-align:center; color:var(--muted); padding:48px 12px}
+  .empty b{display:block; color:var(--ink); font-size:15px; margin-bottom:4px}
+
+  /* inline spinner shown in .status while fetching */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spinner{display:inline-block; width:12px; height:12px; border:2px solid var(--line);
+    border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite;
+    vertical-align:middle; margin-right:5px}
+/* NAV */
+  .nav{background:var(--card,#fff);border-bottom:0.5px solid var(--line,#e5e7eb);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+  .nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280);text-decoration:none}
+  .nav-links{display:flex;gap:4px;margin-left:8px}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--muted,#6b7280);text-decoration:none;padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+  .nav-links a:hover{background:var(--surface,#f9fafb)}
+  .nav-links a.here{color:#1d4ed8;background:#eff6ff}
+  .nav-sep{color:#e5e7eb;font-size:18px}
+  .nav-refresh{background:var(--surface,#f9fafb);border:1px solid var(--line,#e5e7eb);cursor:pointer;color:var(--accent,#1d4ed8);padding:5px 10px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;line-height:1}
+  .nav-refresh:hover{background:var(--surface,#f9fafb);color:var(--accent,#1d4ed8)}
+  .nav-refresh.spinning{animation:spin .7s linear infinite}
+  @media(max-width:700px){.nav-logo{display:none} .nav-sep{display:none} .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}}
+</style>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html" id="navLogo" title="Refresh live data">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html" class="here">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html">Clubs</a>
+    <a href="camps.html">Camps</a>
+    <a href="teamview.html">Teams</a>
+    <a href="playerview.html">Players</a>
+    <a href="tpe.html">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+
+<div class="wrap">
+  <div class="head">
+    <h1>Commitments</h1>
+    <span class="status" id="status"></span>
+    <button class="nav-refresh" id="navRefresh" title="Refresh live data" aria-label="Refresh live data">⟳</button>
+  </div>
+
+  <button class="filtertoggle" id="ftoggle" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Filters
+  </button>
+
+  <div class="grid">
+   <div class="sidebar-col">
+    <aside class="filters" id="filters">
+      <div class="grp"><label for="f-search">Search athlete</label>
+        <input id="f-search" type="search" placeholder="Name…" autocomplete="off"></div>
+      <div class="grp"><label>College</label>
+        <div class="msel" id="f-school"><button type="button" class="msel-btn"><span class="msel-label">All colleges</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Est. arrival</label>
+        <div class="msel" id="f-season"><button type="button" class="msel-btn"><span class="msel-label">All seasons</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Position</label>
+        <div class="msel" id="f-pos"><button type="button" class="msel-btn"><span class="msel-label">All positions</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Birth year</label>
+        <div class="msel" id="f-byr"><button type="button" class="msel-btn"><span class="msel-label">All years</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Conference</label>
+        <div class="msel" id="f-conf"><button type="button" class="msel-btn"><span class="msel-label">All conferences</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Home state / province</label>
+        <div class="msel" id="f-state"><button type="button" class="msel-btn"><span class="msel-label">All</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>School</label>
+        <div class="msel" id="f-school-clean"><button type="button" class="msel-btn"><span class="msel-label">All</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Club</label>
+        <div class="msel" id="f-club"><button type="button" class="msel-btn"><span class="msel-label">All</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp"><label>Signing (2027 class)</label>
+        <div class="msel" id="f-signed"><button type="button" class="msel-btn"><span class="msel-label">All</span><span class="msel-caret">&#9662;</span></button><div class="msel-panel" hidden></div></div></div>
+      <div class="grp camp-view-grp"><label>Camp data</label>
+        <div class="camp-view-toggle" id="campViewToggle">
+          <button type="button" data-mode="frozen" class="active">Camps as of commit date</button>
+          <button type="button" data-mode="live">All years' camp data</button>
+        </div>
+      </div>
+      <button class="clear" id="clear">Clear filters</button>
+    </aside>
+   </div>
+
+    <main class="list" id="list"></main>
+  </div>
+</div>
+
+<script>
+/* sample rows (your headers; fallback if the commits.json fetch fails) */
+const SAMPLE_DATA = [
+  {NAME:"Sara Field", College:"Assumption", Conference:"NEWHA", "EST. ARRIVAL":"2025-26", "POS":"D", Country:"USA", "State/Prov":"CA", "City-Clean":"Claremont", "CURRENT TEAM":"Anaheim Lady Ducks", BirthYr2:"2007", Yr1:"U15", Yr2:"", Yr3:"", "Date Added":""},
+  {NAME:"Alaina Whitesell", College:"Assumption", Conference:"NEWHA", "EST. ARRIVAL":"2025-26", "POS":"F", Country:"USA", "State/Prov":"PA", "City-Clean":"Canonsburg", "CURRENT TEAM":"Belle Tire", BirthYr2:"2007", Yr1:"", Yr2:"", Yr3:"U1617", "Date Added":""},
+  {NAME:"Maria Suarez", College:"Assumption", Conference:"NEWHA", "EST. ARRIVAL":"2025-26", "POS":"G", Country:"USA", "State/Prov":"CT", "City-Clean":"Oxford", "CURRENT TEAM":"Washington Pride", BirthYr2:"2007", Yr1:"U15", Yr2:"U1617", Yr3:"", "Date Added":""},
+  {NAME:"Natalie Joiner", College:"Assumption", Conference:"NEWHA", "EST. ARRIVAL":"2025-26", "POS":"F", Country:"USA", "State/Prov":"MI", "City-Clean":"White Lake", "CURRENT TEAM":"Little Caesars", BirthYr2:"2007", Yr1:"U15", Yr2:"U1617", Yr3:"", "Date Added":""}
+];
+
+const POS_FULL = {D:"Defense", F:"Forward", G:"Goalie"};
+const lc = s => String(s == null ? "" : s).trim().toLowerCase();
+
+function pick(row, field){
+  for (const c of (COLUMN_MAP[field] || [])){
+    for (const key in row){
+      if (lc(key) === lc(c) && String(row[key]).trim() !== "") return String(row[key]).trim();
+    }
+  }
+  return "";
+}
+function fullName(row){ return pick(row,"name"); }
+// Drop placeholder country values ("Intl") so they don't show as a location.
+function cleanCountry(c){ return /^intl\.?$/i.test(c.trim()) ? "" : c; }
+// Map long Canadian province abbreviations to standard 2-letter codes.
+// Canadian provinces are stored as 3-letter codes; display as 2-letter.
+// NOTE: Intl rows use 3-letter COUNTRY codes (CZE, SWE...) in the same
+// field -- none collide with these keys, so they pass through untouched.
+const PROV_MAP={ALB:"AB",ONT:"ON",QUE:"QC",SAS:"SK",MAN:"MB",BCO:"BC",NSC:"NS",NBR:"NB",NFL:"NL",PEI:"PE"};
+function cleanState(s){ const u=s.trim().toUpperCase(); return PROV_MAP[u] || s; }
+function hometown(row){
+  const built=[pick(row,"city"),cleanState(pick(row,"state")),cleanCountry(pick(row,"country"))].filter(Boolean).join(", ");
+  return built || pick(row,"hometown");
+}
+function homeRegion(row){ return cleanState(pick(row,"state")) || cleanCountry(pick(row,"country")); }
+function posOf(row){ const p=pick(row,"position"); return POS_FULL[p.toUpperCase()] || p; }
+function fmtCamp(v){ const m=v.toUpperCase().match(/^U(\d{2})(\d{2})$/); return m ? "U"+m[1]+"/"+m[2] : v; }
+
+// ---- Canadian camp badges ----
+// Sept 2026: CAN rows used to get their badges from a separate live
+// provrosters.json-driven system (buildCanBadges/CAN_BADGES_BY_PERSONKEY,
+// with its own canBadgeLabel formatter), completely bypassing master.json,
+// while US rows went through master.json's Yr1-3. That's now unified: CAN
+// rows go through the exact same personkey -> master.json -> peakFromDetail
+// path as US (see rowEl's `yrs`), since master.json's CAN peak labels
+// already use this exact TmXX/XXcamp/WNT-C/U18-C convention (campRank.js's
+// province-label fix, confirmed live). The old CAN-specific code (this
+// comment used to sit above it) was removed as dead weight, not just
+// unused-for-display -- nothing else in this file referenced it.
+function fmtDate(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"}); }
+function dateKey(v){ const d=new Date(v); return isNaN(d)?0:d.getTime(); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// Deterministic logo filename from a school's short name -- matches CollegeView.
+// e.g. "Saint Michael's" -> saint_michaels.png, "St. Cloud State" -> st_cloud_state.png
+// Shortened display names for schools whose full names crowd the College
+// column. Only affects what's shown -- links, logo lookup, and filters all
+// still use the full official name.
+const SCHOOL_SHORT_NAME = {
+  "Minnesota -Duluth": "MN-Duluth",
+  "Boston University": "Boston Univ"
+};
+function schoolDisplay(school){ return SCHOOL_SHORT_NAME[school] || school; }
+
+function logoFilename(school){
+  return String(school||"")
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[\s.\-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    + ".png";
+}
+
+let ROWS=[]; const $=id=>document.getElementById(id);
+
+// ClubView deep link. School entries use the row's own Type directly (Prep/
+// Hockey Academy/High School -- these match ClubView's tab names exactly).
+// Club entries always mean an actual club team regardless of the row's Type
+// (a prep player can also have a summer club listed), so those are typed
+// by country instead: USA -> Club-USA, CAN -> Club-Canada.
+const CLUBVIEW_SCHOOL_TYPES = ["Prep", "Hockey Academy", "High School"];
+function clubViewHref(type, name){
+  if(!type || !name) return "";
+  return "clubview.html?type=" + encodeURIComponent(type) + "&club=" + encodeURIComponent(name);
+}
+function clubViewSchoolHref(rowType, name){
+  if(!CLUBVIEW_SCHOOL_TYPES.includes(rowType)) return "";
+  return clubViewHref(rowType, name);
+}
+function clubViewClubHref(country, name){
+  const type = /^can/i.test(String(country||"")) ? "Club-Canada" : "Club-USA";
+  return clubViewHref(type, name);
+}
+function teamLink(name, href){
+  return href ? '<a class="cv-team-link" href="'+href+'">'+esc(name)+'</a>' : esc(name);
+}
+
+function rowEl(row){
+  const name=fullName(row), byr=pick(row,"birthYear"), school=pick(row,"school"), conf=pick(row,"conference");
+  const pos=posOf(row), season=pick(row,"season"), team=pick(row,"currentTeam");
+  const schoolClean=pick(row,"schoolClean"), clubClean=pick(row,"clubClean");
+  const date=pick(row,"date"), src=pick(row,"source"), home=hometown(row);
+  const insta=pick(row,"insta");
+  const instaIconDesktop = insta ? '<a class="date-insta" href="'+esc(insta)+'" target="_blank" rel="noopener" title="View commitment post on Instagram">'+IG_ICON_SVG+'</a>' : '';
+  const signedOn = isSignedRow(row), signedTip = signedOn ? esc(signedTitle(row)) : "";
+  const signedIconDesktop = signedOn ? '<span class="date-signed" title="'+signedTip+'">'+SIGNED_ICON_SVG+'</span>' : '';
+  const signedIconMobile = signedOn ? '<span class="mc-signed" title="'+signedTip+'">'+SIGNED_ICON_SVG+'</span>' : '';
+  const instaIconMobile = insta ? '<a class="mc-insta" href="'+esc(insta)+'" target="_blank" rel="noopener" title="View commitment post on Instagram">'+IG_ICON_SVG+'</a>' : '';
+  const pk=pick(row,"personkey");
+  const playerHref = pk ? "playerview.html?pk="+encodeURIComponent(pk) : "";
+  const rowType = pick(row,"type");
+  const country = pick(row,"country");
+  // Yr1/Yr2/Yr3 badges now come live from master.json by personkey (peak-
+  // only, see fetchMaster/peakFromDetail above) where master actually has
+  // something to say -- not commits.json's own stored Yr1/Yr2/Yr3 fields.
+  // Those stay written (Part 2's save-time logic, and the manual catch-up
+  // sync) but are no longer the PRIMARY source for this display.
+  //
+  // Per-field fallback, same "master has no authority -> don't overwrite"
+  // rule as the commits.json catch-up sync: master.json structurally can
+  // NEVER compute WNT-O (international + "Team" in commits.json's own
+  // Notable field -- domain knowledge master.json has no access to), so a
+  // blank master value does not mean "no camp data", it can just as easily
+  // mean "master has nothing to offer for this field". Falling through
+  // straight to blank in that case would silently drop every WNT-O
+  // player's badge (confirmed against real data: 71 of 1,078 rows, nearly
+  // all Intl/WNT-O, would lose their badge entirely without this
+  // fallback) -- so when master's peak for a field is blank, fall back to
+  // commits.json's own stored value for that field instead of blanking it.
+  // No master.json row at all for this personkey -> every field falls
+  // back the same way; logged once so a real join gap is visible in the
+  // console rather than silently masked as "no camp data".
+  const masterRow = pk ? MASTER_BY_PK[lc(pk)] : null;
+  if(pk && !masterRow && CAMP_VIEW_MODE === "live") console.warn("commits.html: no master.json row for personkey \""+pk+"\" -- Yr1/Yr2/Yr3 badges falling back to commits.json's own stored values for this row.");
+  const storedYrs = [pick(row,"yr1"), pick(row,"yr2"), pick(row,"yr3")];
+  // CAMP_VIEW_MODE "frozen" (the default): show exactly what commits.json
+  // itself stores for Yr1/Yr2/Yr3 -- the "as of commitment" snapshot the
+  // Oct 2026 historical backfill pass froze in, and what updates.html's own
+  // read-only Camps field writes going forward. No master.json join at all
+  // in this mode, on purpose -- master.json only ever reflects CURRENT/live
+  // progress, which is exactly what "frozen" is supposed to exclude.
+  // CAMP_VIEW_MODE "live": the pre-existing behavior -- master.json's
+  // current peak per year, falling back to commits.json's own stored value
+  // only where master has nothing to say (preserves WNT-O, see below).
+  const yrs = CAMP_VIEW_MODE === "frozen" ? storedYrs : storedYrs.map((stored, i)=>{
+    const lab = "Yr"+(i+1);
+    const masterPeak = masterRow ? peakFromDetail(masterRow[lab]) : "";
+    return masterPeak || stored;
+  });
+  const isUS=lc(pick(row,"country"))==='usa';
+  const isCAN=lc(pick(row,"country"))==='can';
+  // CAN rows now go through the exact same yrs/master.json/peakFromDetail
+  // path as US rows (Sept 2026 unification) -- isUS/isCAN are kept only to
+  // pick which federation logo to show, not to fork the camp-data source
+  // any more. Master.json's CAN peak labels already use the corrected
+  // TmXX/XXcamp/WNT-C/U18-C convention (see campRank.js), so no separate
+  // CAN-specific formatter is needed on top of peakFromDetail's output.
+  const hasCamp = yrs.some(Boolean);
+  // EU flag: Intl rows with a WNT-O badge AND a home country (State/Prov,
+  // Intl rows' own 3-letter code) that's an EU member -- not every Intl
+  // player, just the ones this applies to (e.g. a Swiss or Norwegian
+  // WNT-O player gets no federation logo at all, same as before this
+  // change, since neither is in the EU).
+  const isEU = yrs.includes("WNT-O") && EU_COUNTRY_CODES.has(String(pick(row,"state")||"").trim().toUpperCase());
+  const isJapan = yrs.includes("WNT-O") && String(pick(row,"state")||"").trim().toUpperCase() === "JPN";
+  const isKorea = yrs.includes("WNT-O") && String(pick(row,"state")||"").trim().toUpperCase() === "KOR";
+  const isHongKong = yrs.includes("WNT-O") && String(pick(row,"state")||"").trim().toUpperCase() === "HKG";
+  const camps = yrs.map(v=> v ? '<span class="badge">'+esc(fmtCamp(v))+'</span>' : '<span class="badge badge-empty">&ndash;</span>').join('');
+  const campLogo = isUS ? '<img class="usalogo" src="'+USA_HOCKEY_LOGO+'" alt="USA Hockey" onerror="this.remove()">'
+                 : isCAN ? '<img class="calogo" src="'+HOCKEY_CANADA_LOGO+'" alt="Hockey Canada" onerror="this.remove()">'
+                 : isEU ? '<img class="eulogo" src="'+EU_LOGO+'" alt="EU" onerror="this.remove()">'
+                 : isJapan ? '<img class="jplogo" src="'+JAPAN_LOGO+'" alt="Japan Ice Hockey" onerror="this.remove()">'
+                 : isKorea ? '<img class="krlogo" src="'+KOREA_LOGO+'" alt="Korea Ice Hockey" onerror="this.remove()">'
+                 : isHongKong ? '<img class="hklogo" src="'+HONGKONG_LOGO+'" alt="Hong Kong Ice Hockey" onerror="this.remove()">'
+                 : '';
+  const campCell = hasCamp
+    ? '<div class="campwrap">'+campLogo+'<div class="campstack">'+camps+'</div></div>'
+    : '<span class="nocamp">&mdash;</span>';
+
+  // ---- Compact mobile card ----
+  const posLetter=(pick(row,"position")||pos||"").trim().charAt(0).toUpperCase();
+  const teamLine = (schoolClean && clubClean && schoolClean.trim().toLowerCase() === clubClean.trim().toLowerCase())
+    ? schoolClean
+    : [schoolClean,clubClean].filter(Boolean).join(" \u00b7 ") || team;
+  const logoSrc = school ? LOGO_BASE+encodeURIComponent(logoFilename(school)) : "";
+  const mcFedLogo = isUS ? '<img class="mc-fedlogo usa" src="'+USA_HOCKEY_LOGO+'" alt="" onerror="this.remove()">'
+                   : isCAN ? '<img class="mc-fedlogo" src="'+HOCKEY_CANADA_LOGO+'" alt="" onerror="this.remove()">'
+                   : isEU ? '<img class="mc-fedlogo" src="'+EU_LOGO+'" alt="" onerror="this.remove()">'
+                   : isJapan ? '<img class="mc-fedlogo" src="'+JAPAN_LOGO+'" alt="" onerror="this.remove()">'
+                   : isKorea ? '<img class="mc-fedlogo" src="'+KOREA_LOGO+'" alt="" onerror="this.remove()">'
+                   : isHongKong ? '<img class="mc-fedlogo" src="'+HONGKONG_LOGO+'" alt="" onerror="this.remove()">'
+                   : '';
+  const mcCampSlots = yrs.map(v=> v
+        ? '<span class="mc-camp-slot">'+esc(fmtCamp(v))+'</span>'
+        : '<span class="mc-camp-slot mc-cs-blank">&ndash;</span>'
+      ).join('');
+  const mcCampBox = hasCamp ? '<div class="mc-camp-row">'+mcFedLogo+'<div class="mc-camp-slots">'+mcCampSlots+'</div></div>' : '';
+  const mcard =
+    '<div class="mcard">'+
+      '<div class="mc-top">'+
+        '<div class="mc-id">'+
+          '<span class="mc-nm">'+(playerHref ? '<a class="nm-link" href="'+playerHref+'">'+(esc(name)||"—")+'</a>' : (esc(name)||"—"))+'</span>'+
+          (posLetter?'<span class="mc-pos" '+mcPosStyle(posLetter)+'>'+posLetter+'</span>':'')+
+          (byr?'<span class="mc-byr">'+esc(byr)+'</span>':'')+
+        '</div>'+
+        (season?'<span class="mc-season" '+seasonStyle(season)+'>'+esc(season)+'</span>':'')+
+      '</div>'+
+      (home?'<div class="mc-home">'+esc(home)+'</div>':'')+
+      (school?'<a class="mc-college-link" href="collegeview.html?school='+encodeURIComponent(school)+'&tab=recruits"><div class="mc-college">'+
+        (logoSrc?'<img class="mc-logo" src="'+logoSrc+'" alt="" onerror="this.remove()">':'')+
+        '<div class="mc-college-text">'+
+          '<span class="mc-school">'+esc(schoolDisplay(school))+'</span>'+
+          (conf?'<a class="mc-conf" '+confStyle(conf)+' href="trends.html?open=background&conf='+encodeURIComponent(conf)+'">'+esc(conf)+'</a>':'')+
+        '</div>'+
+      '</div></a>':'')+
+      mcCampBox+
+      '<div class="mc-foot">'+
+        '<span class="mc-team">'+(esc(teamLine)||'')+'</span>'+
+        '<span class="mc-date-group">'+instaIconMobile+signedIconMobile+
+        (src?'<a class="mc-date" href="'+esc(src)+'" target="_blank" rel="noopener">'+(fmtDate(date)||'Source')+' &rsaquo;</a>':'<span class="mc-date">'+(esc(fmtDate(date))||'')+'</span>')+
+        '</span>'+
+      '</div>'+
+    '</div>';
+
+  const el=document.createElement("article"); el.className="rowitem";
+  el.innerHTML =
+    '<div class="cell player"><span class="nm">'+(playerHref ? '<a class="nm-link" href="'+playerHref+'">'+(esc(name)||"—")+'</a>' : (esc(name)||"—"))+'</span>'+
+      (home?'<span class="hm">'+esc(home)+'</span>':'')+'</div>'+
+    '<div class="cell byear" data-label="Birth Yr"><span class="byr">'+(esc(byr)||'')+'</span></div>'+
+    '<div class="cell college" data-label="College">'+
+      (school?'<span class="college-line"><a href="collegeview.html?school='+encodeURIComponent(school)+'&tab=recruits" title="View '+esc(school)+' on CollegeView"><img class="college-logo" src="'+logoSrc+'" alt="" onerror="this.parentElement.remove()"></a><span class="school-stack"><span class="school"><a class="pv-link" href="collegeview.html?school='+encodeURIComponent(school)+'&tab=recruits">'+esc(schoolDisplay(school))+'</a></span>'+
+        (conf?'<br><a class="conf" '+confStyle(conf)+' href="trends.html?open=background&conf='+encodeURIComponent(conf)+'">'+esc(conf)+'</a>':'')+'</span></span>':'—')+'</div>'+
+    '<div class="cell camps" data-label="Camps">'+campCell+'</div>'+
+    '<div class="cell posseason" data-label="Pos / Arrival">'+
+      (pos?'<span class="posbadge" '+posStyle(pos)+'>'+esc(pos)+'</span>':'')+
+      (season?'<span class="pill" '+seasonStyle(season)+'>'+esc(season)+'</span>':'')+
+    '</div>'+
+    '<div class="cell team" data-label="School / Club">'+
+      (schoolClean && clubClean && schoolClean.trim().toLowerCase() === clubClean.trim().toLowerCase()
+        ? '<div class="team-row"><span class="team-lbl">School:</span><span> '+teamLink(schoolClean, clubViewSchoolHref(rowType, schoolClean))+'</span></div>'
+        : (schoolClean ? '<div class="team-row"><span class="team-lbl">School:</span><span> '+teamLink(schoolClean, clubViewSchoolHref(rowType, schoolClean))+'</span></div>' : '') +
+          (clubClean   ? '<div class="team-row"><span class="team-lbl">Club:</span><span> '+teamLink(clubClean, clubViewClubHref(country, clubClean))+'</span></div>'   : ''))+
+      (!schoolClean && !clubClean && team ? '<div>'+esc(team)+'</div>' : '')+
+    '</div>'+
+    '<div class="cell date" data-label="Date Announced">'+
+      (src?'<a class="src" href="'+esc(src)+'" target="_blank" rel="noopener">'+(fmtDate(date)||'Source')+' &rsaquo;</a>':'<span class="date">'+(esc(fmtDate(date))||'')+'</span>')+
+      ((instaIconDesktop || signedIconDesktop) ? '<br>'+instaIconDesktop+signedIconDesktop : '')+
+    '</div>'+
+    mcard;
+  return el;
+}
+
+function uniqueSorted(v){ return [...new Set(v.filter(Boolean))].sort((a,b)=>a.localeCompare(b)); }
+
+// ---- Multi-select checkbox dropdowns (replace native <select> filters) ----
+const MSEL_ALL_LABEL = {
+  "f-school":"All colleges", "f-season":"All seasons", "f-pos":"All positions", "f-byr":"All years",
+  "f-conf":"All conferences", "f-state":"All", "f-school-clean":"All", "f-club":"All",
+  "f-signed":"All"
+};
+const MSEL_IDS = Object.keys(MSEL_ALL_LABEL);
+const mselRoot  = id => document.getElementById(id);
+const mselPanel = id => mselRoot(id).querySelector(".msel-panel");
+const mselLabelEl = id => mselRoot(id).querySelector(".msel-label");
+
+function fillMsel(id, vals, fixedOrder){
+  const panel = mselPanel(id);
+  // preserve whatever was already checked (e.g. after a data refresh)
+  const prevChecked = new Set([...panel.querySelectorAll("input:checked")].map(i=>i.value));
+  let opts;
+  if(fixedOrder){
+    const present = new Set(vals.filter(Boolean));
+    opts = fixedOrder.filter(v=>present.has(v))
+      .concat([...present].filter(v=>!fixedOrder.includes(v)).sort((a,b)=>a.localeCompare(b)));
+  } else {
+    opts = uniqueSorted(vals);
+  }
+  let html = '<div class="msel-actions">'+
+    '<button type="button" class="msel-selectall">Select all</button>'+
+    '<button type="button" class="msel-clearsel">Clear</button></div>';
+  html += opts.length
+    ? opts.map(v=>'<label class="msel-opt"><input type="checkbox" value="'+esc(v)+'"'+(prevChecked.has(v)?" checked":"")+'><span>'+esc(v)+'</span></label>').join("")
+    : '<div class="msel-empty">No options</div>';
+  panel.innerHTML = html;
+  panel.querySelector(".msel-selectall").addEventListener("click", ()=>{
+    panel.querySelectorAll('input[type="checkbox"]').forEach(i=>i.checked=true);
+    updateMselLabel(id); render();
+  });
+  panel.querySelector(".msel-clearsel").addEventListener("click", ()=>{
+    panel.querySelectorAll('input[type="checkbox"]').forEach(i=>i.checked=false);
+    updateMselLabel(id); render();
+  });
+  updateMselLabel(id);
+}
+function mselValues(id){ return new Set([...mselPanel(id).querySelectorAll("input:checked")].map(i=>i.value)); }
+function updateMselLabel(id){
+  const vals = [...mselValues(id)];
+  mselLabelEl(id).textContent = !vals.length ? MSEL_ALL_LABEL[id] : (vals.length===1 ? vals[0] : vals.length+" selected");
+  mselRoot(id).querySelector(".msel-btn").classList.toggle("active", vals.length>0);
+}
+function closeAllMsel(){ MSEL_IDS.forEach(id=>mselPanel(id).setAttribute("hidden","")); }
+MSEL_IDS.forEach(id=>{
+  const btn = mselRoot(id).querySelector(".msel-btn"), panel = mselPanel(id);
+  btn.addEventListener("click", e=>{
+    e.stopPropagation();
+    const willOpen = panel.hasAttribute("hidden");
+    closeAllMsel();
+    if(willOpen) panel.removeAttribute("hidden");
+  });
+  panel.addEventListener("change", e=>{
+    if(e.target.matches('input[type="checkbox"]')){ updateMselLabel(id); render(); }
+  });
+});
+document.addEventListener("click", e=>{
+  if(!MSEL_IDS.some(id=>mselRoot(id).contains(e.target))) closeAllMsel();
+});
+
+// Ivy schools that play ECAC Hockey get split into their own filter group
+// (same convention as collegeview.html's leagueGroupFor) -- the per-row
+// conference badge still just shows the raw "ECAC" as reported, this only
+// affects how the Conference filter groups/orders things.
+const LEAGUE_IVY = new Set(["Brown","Cornell","Dartmouth","Harvard","Princeton","Yale"]);
+const LEAGUE_GROUP_ORDER = ["ECAC-Ivy","ECAC-Other","Hockey East","WCHA","AHA","NEWHA"];
+function confGroupOf(row){
+  const conf = pick(row,"conference");
+  if(conf === "ECAC") return LEAGUE_IVY.has(pick(row,"school")) ? "ECAC-Ivy" : "ECAC-Other";
+  return conf;
+}
+
+function buildFilters(){
+  fillMsel("f-school", ROWS.map(r=>pick(r,"school")));
+  fillMsel("f-season", ROWS.map(r=>pick(r,"season")));
+  fillMsel("f-pos",    ROWS.map(r=>posOf(r)));
+  const byrs = ROWS.map(r=>pick(r,"birthYear")).filter(Boolean);
+  fillMsel("f-byr",    byrs, uniqueSorted(byrs).reverse());   // newest birth year first
+  fillMsel("f-conf",   ROWS.map(r=>confGroupOf(r)), LEAGUE_GROUP_ORDER);
+  fillMsel("f-state",  ROWS.map(r=>homeRegion(r)));
+  fillMsel("f-school-clean", ROWS.map(r=>pick(r,"schoolClean")));
+  fillMsel("f-club",   ROWS.map(r=>pick(r,"clubClean")).filter(Boolean));
+  fillMsel("f-signed", ROWS.map(r=>signStatus(r)).filter(Boolean), ["Signed","Not yet signed"]);
+}
+function passes(row){
+  const q=lc($("f-search").value);
+  if(q && !lc(fullName(row)).includes(q)) return false;
+  // empty selection = no filter applied (same "All" behavior as before);
+  // one or more checked = row must match ANY of the checked values
+  const inSel=(id,val)=>{ const set=mselValues(id); return !set.size || set.has(val); };
+  if(!inSel("f-school", pick(row,"school"))) return false;
+  if(!inSel("f-season", pick(row,"season"))) return false;
+  if(!inSel("f-pos", posOf(row))) return false;
+  if(!inSel("f-byr", pick(row,"birthYear"))) return false;
+  if(!inSel("f-conf", confGroupOf(row))) return false;
+  if(!inSel("f-state", homeRegion(row))) return false;
+  if(!inSel("f-school-clean", pick(row,"schoolClean"))) return false;
+  if(!inSel("f-club", pick(row,"clubClean"))) return false;
+  if(!inSel("f-signed", signStatus(row))) return false;
+  return true;
+}
+function render(){
+  // Same Date Added has no time of day, so break ties by file order: new commits are
+  // appended to commits.json, so the later row is the newer one and goes first.
+  const shown=ROWS.map((r,i)=>[r,i]).filter(x=>passes(x[0]))
+    .sort((a,b)=>(dateKey(pick(b[0],"date"))-dateKey(pick(a[0],"date"))) || (b[1]-a[1]))
+    .map(x=>x[0]);
+  const list=$("list");
+  list.innerHTML='<div class="thead"><span>Player</span><span>Birth Yr</span><span>College</span><span>Camps</span><span>Pos / Arrival</span><span>School / Club</span><span>Date Announced</span></div>';
+  if(!shown.length){
+    list.innerHTML+='<div class="empty"><b>No commitments match</b>Try clearing a filter.</div>';
+  } else {
+    const frag=document.createDocumentFragment(); shown.forEach(r=>frag.appendChild(rowEl(r))); list.appendChild(frag);
+  }
+  $("status").innerHTML = shown.length+" of "+ROWS.length;
+}
+
+// "Camps as of commit date" (frozen, default) vs "All years' camp data"
+// (live) -- see rowEl's CAMP_VIEW_MODE branch for what each mode shows.
+// No persistence across page loads on purpose: always opens on the
+// commitment-accurate default, matching the "freeze in time" intent --
+// live progress is an opt-in lens, not something that should linger.
+let CAMP_VIEW_MODE = "frozen";
+$("campViewToggle").addEventListener("click", (e)=>{
+  const btn = e.target.closest("button[data-mode]");
+  if(!btn || btn.classList.contains("active")) return;
+  CAMP_VIEW_MODE = btn.dataset.mode;
+  $("campViewToggle").querySelectorAll("button").forEach(b=>b.classList.toggle("active", b===btn));
+  render();
+});
+
+$("f-search").addEventListener("input",render);
+$("clear").addEventListener("click",()=>{
+  $("f-search").value = "";
+  MSEL_IDS.forEach(id=>{
+    mselPanel(id).querySelectorAll("input:checked").forEach(i=>i.checked=false);
+    updateMselLabel(id);
+  });
+  render();
+});
+$("ftoggle").addEventListener("click",()=>{ const f=$("filters"), open=f.hasAttribute("hidden");
+  if(open) f.removeAttribute("hidden"); else f.setAttribute("hidden",""); $("ftoggle").setAttribute("aria-expanded",String(open)); });
+
+// Keep filter-panel visibility in sync with the breakpoint itself, not just
+// clicks -- fixes a bug where closing filters below 900px (e.g. on iPad
+// portrait), then rotating past 900px, left `.filters` stuck with its
+// `hidden` attribute set. Above 900px the toggle button is itself hidden
+// (no UI to reopen it), .filters[hidden]{display:none} only applied inside
+// the narrow media query, and with .filters removed from the grid flow,
+// .list became the grid's sole child and collapsed into just the first
+// 224px track -- exactly the "wonky" broken layout on rotate.
+const filtersMQ = matchMedia("(max-width:900px)");
+function syncFiltersToBreakpoint(mq){
+  if(!mq.matches){
+    // Desktop width: filters must always be visible, regardless of
+    // whatever hidden/open state was left over from mobile.
+    $("filters").removeAttribute("hidden");
+    $("ftoggle").setAttribute("aria-expanded","true");
+  }
+}
+syncFiltersToBreakpoint(filtersMQ);
+filtersMQ.addEventListener("change", syncFiltersToBreakpoint);
+if(filtersMQ.matches) $("filters").setAttribute("hidden","");
+
+// robust delimited parser (CSV or TSV): handles quoted fields, embedded delim/quotes/newlines
+function parseDelimited(text, delim){
+  const out=[]; let row=[], field='', q=false, i=0;
+  while(i<text.length){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ field+='"'; i++; } else q=false; }
+      else field+=c;
+    } else {
+      if(c==='"') q=true;
+      else if(c===delim){ row.push(field); field=''; }
+      else if(c==='\n'){ row.push(field); out.push(row); row=[]; field=''; }
+      else if(c!=='\r') field+=c;
+    }
+    i++;
+  }
+  if(field!=='' || row.length){ row.push(field); out.push(row); }
+  if(!out.length) return [];
+  const headers=out.shift().map(h=>String(h).trim());
+  return out.filter(r=>r.some(c=>String(c).trim()!==''))
+            .map(r=>{ const o={}; headers.forEach((h,idx)=>{ if(h) o[h]=r[idx]!==undefined?r[idx]:''; }); return o; });
+}
+// accept a JSON feed, or a published CSV/TSV, transparently
+function parseRows(text, delim){
+  const t=text.trim();
+  if(t[0]==='[' || t[0]==='{'){ try{ const j=JSON.parse(t); return Array.isArray(j)?j:(j.data||[]); }catch(_){ } }
+  return parseDelimited(t, delim||',');
+}
+const SPINNER = '<span class="spinner"></span>';
+function showLoading(){ $("list").innerHTML='<div class="empty"><b>Loading commitments…</b>Pulling the latest from your sheet.</div>'; }
+function start(rows, note){ ROWS=rows.filter(r=>pick(r,"season").trim() && pick(r,"school").trim()); buildFilters(); render(); $("status").innerHTML=note; }
+
+// Single source of truth for all seasons: commits.json, auto-pushed to GitHub
+// by Apps Script whenever Commits_raw changes (see topshelf-data repo). No more
+// static file + live-fetch split -- this one file always reflects the sheet.
+const COMMITS_FEED_URL = "/data/commits.json";
+
+// ---- Live master.json join for Yr1/Yr2/Yr3 badges (US/other rows) ----
+// commits.json's own stored Yr1/Yr2/Yr3 fields are written at save time (see
+// updates.html's Commits tab) and by an occasional manual catch-up sync, but
+// can drift stale between those events. master.json's Yr0-3 fields are kept
+// current by the "Sync Master Camp Fields" process, so this page now reads
+// its badges live from there by personkey instead of trusting commits.json's
+// own copy -- self-updating on every page load with no separate commits.json
+// sync required for this display. CAN rows go through this exact same path
+// too (unified Sept 2026 -- they used to have a separate, provrosters.json-
+// driven live lookup; that's been removed as dead code now that master.json
+// itself already carries the corrected CAN labels).
+//
+// master.json's Yr1/Yr2/Yr3 are full within-year progression chains (e.g.
+// "QCcamp→TmQC"), but this page's badges are peak-only per year (one
+// badge = that year's highest level, matching commits.json's own historical
+// convention and a real card screenshot) -- peakFromDetail extracts the text
+// after the last arrow, same logic as updates.html's Data Sync tab uses for
+// its commits.json catch-up sync and its save-time Yr1-3 write, so the three
+// places agree by construction rather than three independent copies.
+const MASTER_URL = "/data/master.json";
+let MASTER_BY_PK = {};
+function peakFromDetail(detail){
+  if(!detail) return "";
+  const parts = String(detail).split("→");
+  return parts[parts.length - 1];
+}
+function fetchMaster(){
+  return fetch(MASTER_URL + "?_cb=" + Date.now(), { cache: "no-store" })
+    .then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(rows=>{
+      const byPk = {};
+      (Array.isArray(rows) ? rows : []).forEach(m=>{
+        const pk = String(m.PersonKey||"").toLowerCase().trim();
+        if(pk) byPk[pk] = m;
+      });
+      MASTER_BY_PK = byPk;
+    })
+    .catch(err=>{
+      // Not fatal -- badges just fall back to blank (see rowEl) rather than
+      // erroring the whole page or silently showing stale commits.json data.
+      console.error("master.json fetch failed -- Yr1/Yr2/Yr3 badges will show blank until this succeeds:", err);
+      MASTER_BY_PK = {};
+    });
+}
+
+function fetchCommits(){
+  return fetch(COMMITS_FEED_URL + (COMMITS_FEED_URL.indexOf("?")<0 ? "?" : "&") + "_cb=" + Date.now(), { cache: "no-store" }).then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(rows=>{
+      if(!Array.isArray(rows)) throw "bad response";
+      const shown = rows.filter(r=>pick(r,"season").trim() && pick(r,"school").trim()).length;
+      start(rows, '<b>'+shown+'</b> rows');
+    })
+    .catch(err=>{
+      console.error("Load failed:", err);
+      if(!ROWS.length) start(SAMPLE_DATA, '<b>Sample data</b> · could not reach data source ('+esc(String(err))+')');
+      else $("status").innerHTML='<b>'+ROWS.length+'</b> rows · could not refresh ('+esc(String(err))+')';
+    });
+}
+function forceRefresh(){
+  $("status").innerHTML = (ROWS.length? '<b>'+ROWS.length+'</b> rows · ' : '') + SPINNER+'refreshing…';
+  fetchCommits();
+}
+(function load(){
+  showLoading();
+  $("status").innerHTML = SPINNER+'Loading…';
+  fetchMaster().then(fetchCommits);
+})();
+
+(function(){
+  const logo=document.getElementById('navLogo'), btn=document.getElementById('navRefresh');
+  function trigger(e){ e.preventDefault(); forceRefresh(); }
+  if(logo) logo.addEventListener('click', trigger);
+  if(btn) btn.addEventListener('click', trigger);
+})();
+
+(function(){
+  const btn=document.getElementById("hamburger"), menu=document.getElementById("menu");
+  if(!btn||!menu) return;
+  btn.addEventListener("click", e=>{
+    e.stopPropagation();
+    if(menu.hasAttribute("hidden")){ menu.removeAttribute("hidden"); btn.setAttribute("aria-expanded","true"); }
+    else { menu.setAttribute("hidden",""); btn.setAttribute("aria-expanded","false"); }
+  });
+  document.addEventListener("click", e=>{
+    if(!menu.hasAttribute("hidden") && !menu.contains(e.target) && e.target!==btn){
+      menu.setAttribute("hidden",""); btn.setAttribute("aria-expanded","false");
+    }
+  });
+})();
+</script>

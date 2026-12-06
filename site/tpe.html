@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon-64.png">
+<link rel="stylesheet" href="hubteam.css">
+<link rel="stylesheet" href="hubd1.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPE Stat Browser</title>
+<style>
+  :root{
+    /* Shared tokens with the rest of the site (camps.html etc.) */
+    --bg:#eaedec;
+    --card:#ffffff;
+    --ink:#15181d;
+    --ink-soft:#6b7280;
+    --line:#e6e8ec;
+    --line-soft:#eef0f3;
+    --accent:#1d4ed8;
+    --accent-dark:#1e40af;
+    --accent-soft:#eef2ff;
+    --surface:#f9fafb;
+    --sage:#7c8b7f;
+    --sage-dark:#5c6a5f;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .head{
+    max-width:720px;
+    margin:0 auto;
+    padding:20px 16px 0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .head-text{min-width:0;}
+  .head h1{
+    margin:0;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .head p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .head-logo{
+    flex:0 0 auto;
+    height:42px;
+    width:auto;
+    margin-top:2px;
+  }
+  .head-logo svg{
+    display:block;
+    height:100%;
+    width:auto;
+  }
+  main{
+    max-width:720px;
+    margin:16px auto 60px;
+    padding:0 16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:16px;
+  }
+  .card h2{
+    margin:0 0 14px;
+    font-size:0.95rem;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--sage-dark);
+    font-weight:700;
+  }
+
+  /* segmented control for category */
+  .segmented{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .segmented label{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    cursor:pointer;
+    font-size:0.95rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:#fafbfa;
+    transition:background 0.15s, color 0.15s;
+    user-select:none;
+  }
+  .segmented label:not(:last-child){
+    border-right:1px solid var(--line);
+  }
+  .segmented input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+  }
+  .segmented input:checked + label{
+    background:var(--accent);
+    color:#fff;
+  }
+
+  /* player search */
+  .search-wrap{
+    position:relative;
+  }
+  #playerSearch{
+    width:100%;
+    padding:12px 14px;
+    font-size:1rem;
+    border:1px solid var(--line);
+    border-radius:8px;
+    outline:none;
+    color:var(--ink);
+    background:#fff;
+  }
+  #playerSearch:disabled{
+    background:#f2f3f2;
+    color:#9aa19c;
+    cursor:not-allowed;
+  }
+  #playerSearch:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .hint{
+    margin-top:8px;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+  }
+  #suggestions{
+    position:absolute;
+    top:calc(100% + 4px);
+    left:0;
+    right:0;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    max-height:260px;
+    overflow-y:auto;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    z-index:20;
+    display:none;
+  }
+  #suggestions.open{display:block;}
+  #suggestions div{
+    padding:10px 14px;
+    cursor:pointer;
+    font-size:0.95rem;
+    border-bottom:1px solid var(--line);
+  }
+  #suggestions div:last-child{border-bottom:none;}
+  #suggestions div:hover,
+  #suggestions div.active{
+    background:var(--accent-soft);
+  }
+  #suggestions .no-match{
+    color:var(--ink-soft);
+    cursor:default;
+  }
+  #suggestions .no-match:hover{background:none;}
+  #suggestions mark{
+    background:none;
+    color:var(--accent-dark);
+    font-weight:700;
+  }
+  #suggestions .suggestion-suffix{
+    color:var(--ink-soft);
+    font-weight:400;
+  }
+
+  /* results */
+  #resultCard{display:none;}
+  #resultCard h2{margin-bottom:4px;}
+  .player-line{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:2px;
+  }
+  .player-name{
+    font-size:1.2rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .player-meta{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .player-camp{
+    margin-left:auto;
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .player-meta .sep{ opacity:.5; margin:0 5px; }
+  .player-location{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .player-location .sep{ opacity:.5; margin:0 5px; }
+  .player-location:empty{ margin-top:0; }
+  @media(max-width:480px){
+    .player-location{font-size:0.72rem;}
+  }
+  /* Matches the pill used elsewhere on the site (e.g. camps.html camp pills). */
+  .pos-pill{
+    display:inline-block;
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:800;
+    font-size:0.72rem;
+    line-height:1;
+    border-radius:999px;
+    padding:5px 8px;
+    min-width:22px;
+    text-align:center;
+  }
+  .year-picker{
+    margin-top:12px;
+  }
+  .year-picker .segmented label{
+    font-weight:500;
+    font-size:0.85rem;
+    padding:8px;
+  }
+  .year-picker-label{
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    display:block;
+  }
+  @media(max-width:480px){
+    .player-name{font-size:1.05rem;}
+    .player-meta{font-size:0.72rem;}
+    .player-line{gap:6px;}
+  }
+  #emptyState{
+    color:var(--ink-soft);
+    font-size:0.9rem;
+  }
+
+  /* comparison card */
+  /* subtle view dropdown, sits beside the Details toggle */
+  .meta-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .view-select{
+    margin-left:auto;
+    padding:4px 6px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    font-family:inherit;
+    font-size:0.72rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+
+  .grad-filter{ position:relative; }
+  .grad-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 6px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    font-family:inherit;
+    font-size:0.72rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .grad-btn[aria-expanded="true"] .meta-chevron{ transform:rotate(180deg); }
+  .grad-btn .meta-chevron{ transition:transform .15s; font-size:0.85em; }
+  .grad-panel{
+    display:none;
+    position:absolute;
+    top:calc(100% + 4px);
+    right:0;
+    z-index:30;
+    min-width:132px;
+    padding:6px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 6px 18px rgba(16,24,40,.10);
+  }
+  .grad-panel.open{ display:block; }
+  .grad-opt{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 6px;
+    font-size:0.76rem;
+    color:var(--ink);
+    cursor:pointer;
+    border-radius:5px;
+    white-space:nowrap;
+  }
+  .grad-opt:hover{ background:var(--accent-soft); }
+  .grad-opt input{ accent-color:var(--accent); width:14px; height:14px; cursor:pointer; }
+  .grad-clear{
+    width:100%;
+    margin-top:4px;
+    padding:5px;
+    background:none;
+    border:none;
+    border-top:1px solid var(--line);
+    font-family:inherit;
+    font-size:0.7rem;
+    font-weight:600;
+    color:var(--accent);
+    cursor:pointer;
+  }
+
+  /* composite view: category rows share the metrics-view geometry */
+  .cat-head-row,
+  .cat-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:8px 2px;
+  }
+  .cat-row{ padding:22px 2px; }
+  .cat-head-row{
+    align-items:flex-end;
+    padding-bottom:2px;
+    margin-top:20px;
+  }
+  .cat-row-label{
+    flex:0 0 128px;
+    font-size:0.86rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .cat-row-track{
+    flex:0 1 390px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    margin-left:auto;
+  }
+  .cat-head-ends{
+    flex:0 1 390px;
+    display:flex;
+    align-items:center;
+    margin-left:auto;
+    min-width:0;
+  }
+  .cat-head-ends .spacer{ flex:1; }
+  .cat-head-label{
+    font-size:0.62rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    font-weight:700;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .cat-row-weight,
+  .cat-head-weight{
+    flex:0 0 76px;
+    text-align:center;
+  }
+  .cat-head-weight{
+    font-size:0.62rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    font-weight:700;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+  /* short track, flat grey rectangular thumb */
+  .wslider{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:70px;
+    height:4px;
+    margin:0 auto 9px;
+    background:var(--line);
+    border-radius:2px;
+    outline:none;
+    cursor:pointer;
+  }
+  .wslider::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:11px;
+    height:16px;
+    border-radius:2px;
+    background:#9aa19c;
+    border:1px solid #7d857f;
+    cursor:pointer;
+  }
+  .wslider::-moz-range-thumb{
+    width:11px;
+    height:16px;
+    border-radius:2px;
+    background:#9aa19c;
+    border:1px solid #7d857f;
+    cursor:pointer;
+  }
+  .wval{
+    font-size:0.78rem;
+    font-weight:800;
+    color:var(--accent);
+    line-height:1;
+  }
+  .composite-block{
+    margin-top:18px;
+    padding:14px 2px;
+    background:var(--accent-soft);
+    border:2px solid var(--ink);
+    border-radius:var(--radius);
+  }
+  .composite-title{
+    margin:0 2px 4px;
+    font-size:0.78rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink);
+  }
+  /* Reuses .cat-row's three-column geometry so the bar and the Tier label
+     line up exactly with the category rows and the % weighting column above. */
+  .composite-row{ padding:2px; }
+  .tier-scope{ margin:4px 8px 0; text-align:right; font-size:0.7rem; color:var(--ink-soft); }
+  .composite-tier{
+    flex:0 0 76px;
+    text-align:center;
+    font-size:0.8rem;
+    font-weight:800;
+    color:var(--accent);
+  }
+  .reset-row{
+    display:flex;
+    gap:16px;
+    padding:2px;
+  }
+  .reset-row .spacer{ flex:1 1 auto; }
+  .weights-reset{
+    flex:0 0 76px;
+    padding:4px 0;
+    background:#f1f3f1;
+    border:1px solid #c9cec9;
+    border-radius:6px;
+    font-family:inherit;
+    font-size:0.66rem;
+    font-weight:600;
+    color:#4b5563;
+    cursor:pointer;
+  }
+  .weights-reset:hover{ background:#e6e9e6; color:var(--accent); }
+  .note-toggle{
+    margin-top:12px;
+    padding:4px 8px 4px 0;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:none;
+    font-family:inherit;
+    font-size:0.74rem;
+    font-weight:600;
+    color:var(--accent);
+    cursor:pointer;
+  }
+  .note-toggle .meta-chevron{ transition:transform .15s; font-size:0.85em; }
+  .note-toggle[aria-expanded="true"] .meta-chevron{ transform:rotate(180deg); }
+  .summary-note{
+    margin-top:2px;
+    font-size:0.72rem;
+    line-height:1.45;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .summary-note.collapsed{ display:none; }
+  @media(max-width:480px){
+    .cat-row-label{flex-basis:104px; font-size:0.78rem;}
+    .cat-row, .cat-head-row{gap:8px;}
+    .cat-row-weight, .cat-head-weight, .weights-reset, .composite-tier{flex-basis:62px;}
+    .wslider{width:58px;}
+    .cat-head-label{font-size:0.55rem;}
+  }
+  .compare-basis-row{
+    margin-bottom:6px;
+  }
+  #compareBasis{
+    width:100%;
+    padding:10px 12px;
+    font-size:0.92rem;
+    font-weight:600;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .compare-meta{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin:6px 0 4px;
+  }
+  /* Collapsed on every width now; the player-specific line is pinned above it
+     so it stays visible whether or not the details are open. */
+  .compare-meta-pinned{
+    font-size:0.78rem;
+    color:var(--ink);
+    font-weight:700;
+    margin:8px 0 0;
+  }
+  .compare-meta-pinned:empty{ margin:0; }
+  .compare-meta-pinned .pinned-soft{ font-weight:400; font-style:italic; color:var(--ink-soft); }
+  .meta-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin:8px 0 0;
+    padding:5px 10px;
+    background:none;
+    border:none;
+    border-radius:6px;
+    color:var(--accent);
+    font-family:inherit;
+    font-size:0.74rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .meta-toggle:hover{ background:var(--accent-soft); }
+  .meta-chevron{ transition:transform .15s; font-size:0.85em; }
+  .meta-toggle[aria-expanded="true"] .meta-chevron{ transform:rotate(180deg); }
+  .compare-meta.collapsed{ display:none; }
+  .compare-meta{ margin-top:4px; }
+  .compare-meta-title{
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:2px;
+  }
+  .compare-meta-line{
+    margin:1px 0;
+  }
+  .compare-meta-caution{
+    font-style:italic;
+    margin-top:4px;
+  }
+  .compare-note{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    font-style:italic;
+    padding:12px 0;
+  }
+  .cat-header{
+    margin:20px 0 4px;
+    font-size:0.82rem;
+    font-weight:800;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--sage);
+    padding:6px 10px;
+    border-radius:6px;
+  }
+  .cat-header:first-of-type{margin-top:34px;}
+  .sub-header{
+    margin:16px 2px 10px;
+    padding-top:0;
+    font-size:0.74rem;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:#33393c;
+  }
+  .sub-header.divider{
+    border-top:1px solid var(--line);
+    padding-top:16px;
+  }
+  .metric-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:11px 2px;
+  }
+  .metric-label{
+    flex:0 0 150px;
+    font-size:0.86rem;
+    color:var(--ink);
+  }
+  .metric-track-wrap{
+    flex:0 1 390px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    margin-left:auto;
+  }
+  .track-end{
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    min-width:30px;
+    flex-shrink:0;
+  }
+  .track-end.weak{text-align:right;}
+  .track-end.strong{text-align:left;}
+  .track{
+    position:relative;
+    flex:1;
+    height:6px;
+    background:var(--line);
+    border-radius:3px;
+    margin:12px 0;
+  }
+  .badge{
+    position:absolute;
+    top:50%;
+    transform:translate(-50%,-50%);
+    padding:3px 7px;
+    border-radius:12px;
+    font-size:0.72rem;
+    font-weight:700;
+    color:#fff;
+    white-space:nowrap;
+    box-shadow:0 1px 3px rgba(0,0,0,0.15);
+  }
+  .tick{
+    position:absolute;
+    top:50%;
+    width:3px;
+    height:30px;
+    margin-left:-1.5px;
+    transform:translateY(-50%);
+    border-radius:2px;
+  }
+  .tick-no{ background:#c1503f; }
+  .tick-yes{ background:#3f8f5f; }
+  .tick-legend{
+    flex:1;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:14px;
+    font-size:0.66rem;
+    color:var(--ink-soft);
+    text-transform:none;
+    letter-spacing:0;
+    font-weight:500;
+    min-width:0;
+  }
+  .cat-note{
+    margin:6px 2px 2px;
+    font-size:0.72rem;
+    line-height:1.45;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .tick-key{ display:flex; align-items:center; gap:5px; }
+  .tick-swatch{
+    display:inline-block;
+    width:3px;
+    height:11px;
+    border-radius:2px;
+  }
+  .tick-swatch.tick-no{ background:#c1503f; }
+  .tick-swatch.tick-yes{ background:#3f8f5f; }
+  .tier-green{background:#3f8f5f;}
+  .tier-amber{background:#d1892f;}
+  .tier-red{background:#c1503f;}
+  .tier-na{background:#9aa19c;}
+  .na-row{
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .fn-mark{
+    color:var(--accent-dark);
+    font-weight:700;
+    font-size:0.72em;
+    margin-left:2px;
+  }
+  .scale-header{
+    display:flex;
+    align-items:flex-end;
+    gap:16px;
+    padding:0 2px 2px;
+    margin-top:26px;
+  }
+  /* header sits directly above the first bar, so that bar loses its extra gap */
+  .scale-header + .cat-header{ margin-top:6px; }
+  .scale-header-label{ flex:0 0 150px; }
+  .scale-header-ends{
+    flex:0 1 390px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-left:auto;
+    min-width:0;
+  }
+  .scale-end{
+    font-size:0.62rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    font-weight:700;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .scale-end-spacer{ flex:1; }
+  @media(max-width:560px){
+    .tick-legend{ gap:8px; font-size:0.58rem; }
+  }
+  /* Full/short label pairs — same dual-span pattern used on camps.html. */
+  .lbl-short{ display:none; }
+  @media(max-width:560px){
+    .lbl-full{ display:none; }
+    .lbl-short{ display:inline; }
+    /* Birth / grad / height drop to their own line so they can't collide
+       with the right-justified camp year. */
+    .player-meta{ flex:0 0 100%; order:2; }
+    .player-camp{ order:1; }
+  }
+  @media(max-width:480px){
+    .scale-header-label{ flex-basis:110px; }
+    .scale-header{ gap:10px; }
+    .scale-end{ font-size:0.55rem; }
+  }
+  .fn-text{
+    margin:8px 2px 2px;
+    padding-left:2px;
+    font-size:0.72rem;
+    line-height:1.45;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .fn-text .fn-mark{
+    font-style:normal;
+    font-size:0.8rem;
+    margin-right:3px;
+  }
+  @media(max-width:480px){
+    .metric-label{flex-basis:110px; font-size:0.8rem;}
+    .metric-row{gap:10px;}
+    .track-end{min-width:28px; font-size:0.68rem;}
+  }
+
+  /* full list table */
+  .fulllist-toggle{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:22px;
+    padding:10px 12px;
+    background:#fafbfa;
+    border:1px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    font-size:0.82rem;
+    font-weight:700;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    color:var(--sage-dark);
+    font-family:inherit;
+  }
+  .fulllist-toggle:hover{background:#f2f4f2;}
+  .fulllist-chevron{
+    transition:transform 0.15s;
+    font-size:0.9rem;
+  }
+  .fulllist-toggle[aria-expanded="true"] .fulllist-chevron{
+    transform:rotate(180deg);
+  }
+  .fulllist-table-wrap{
+    margin-top:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    max-height:480px;
+    overflow:auto;
+  }
+  .fulllist-table-wrap table{
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:0.74rem;
+    white-space:nowrap;
+  }
+  .fulllist-table-wrap th,
+  .fulllist-table-wrap td{
+    padding:6px 10px;
+    border-bottom:1px solid var(--line);
+    text-align:right;
+  }
+  .fulllist-table-wrap thead th{
+    position:sticky;
+    top:0;
+    background:#fafbfa;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    font-size:0.62rem;
+    letter-spacing:0.02em;
+    font-weight:700;
+    border-bottom:1px solid var(--line);
+    z-index:2;
+  }
+  .fulllist-table-wrap th:first-child,
+  .fulllist-table-wrap td:first-child{
+    position:sticky;
+    left:0;
+    background:#fff;
+    text-align:left;
+    border-right:1px solid var(--line);
+    z-index:1;
+  }
+  .fulllist-table-wrap thead th:first-child{
+    z-index:3;
+    background:#fafbfa;
+  }
+  .fulllist-table-wrap tbody tr:hover td{
+    background:var(--accent-soft);
+  }
+  .fulllist-table-wrap tbody tr:hover td:first-child{
+    background:#eaf1f8;
+  }
+  .fulllist-table-wrap tr.active-player td{
+    background:#fdf3e7;
+  }
+  .fulllist-table-wrap tr.active-player td:first-child{
+    background:#fbe9d2;
+  }
+  .fulllist-table-wrap th.sortable{
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .fulllist-table-wrap th.sortable:hover{
+    background:#eef1ee;
+    color:var(--accent-dark);
+  }
+  .sort-arrow{
+    display:inline-block;
+    min-width:9px;
+    margin-left:3px;
+    font-size:0.85em;
+    color:var(--accent);
+  }
+  .player-link{
+    background:none;
+    border:none;
+    padding:0;
+    font:inherit;
+    color:var(--accent-dark);
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  .player-link:hover{color:var(--accent);}
+
+  /* shared site nav */
+  .nav{background:#fff;border-bottom:0.5px solid var(--line);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+  .nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;text-decoration:none}
+  .nav-links{display:flex;gap:4px;margin-left:8px}
+  .nav-links a{font-size:13px;font-weight:500;color:#6b7280;text-decoration:none;padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+  .nav-links a:hover{background:#f9fafb}
+  .nav-links a.here{color:#1d4ed8;background:#eff6ff}
+  .nav-sep{color:#e5e7eb;font-size:18px}
+  @media(max-width:700px){.nav-logo,.nav-sep{display:none} .nav-links{margin-left:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}}
+  /* TPE section tabs */
+  .tpe-tabs{max-width:720px;margin:16px auto 0;padding:0 16px;display:flex;gap:6px}
+  .tpe-tab{font:inherit;font-weight:700;font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+  .tpe-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tpe-tab:hover:not(.active){background:#f9fafb}
+  .tpe-soon{max-width:720px;margin:16px auto 60px;padding:0 16px}
+  @media(max-width:700px){.tpe-tabs{gap:8px}.tpe-tab{flex:1;text-align:center;padding:9px 6px}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html" id="navLogo">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html">Clubs</a>
+    <a href="camps.html">Camps</a>
+    <a href="teamview.html">Teams</a>
+    <a href="playerview.html">Players</a>
+    <a href="tpe.html" class="here">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+
+<div class="tpe-tabs" id="tpeTabs">
+  <button type="button" class="tpe-tab active" data-panel="usah">USAH camps</button>
+  <button type="button" class="tpe-tab" data-panel="teamdata">Team Data</button>
+  <button type="button" class="tpe-tab" data-panel="d1">D1 commits</button>
+  <button type="button" class="tpe-tab" data-panel="avail">Data Available</button>
+</div>
+
+<div id="panel-usah">
+<div class="head">
+  <div class="head-text">
+    <h1>TPE Stat Browser</h1>
+    <p>USA Hockey National Development Camp player tracking data</p>
+  </div>
+  <div class="head-logo" aria-hidden="true">
+    <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 740.03 367.12"><defs><style>.cls-1{fill:none;}.cls-2{fill:#fff;}.cls-3{fill:#003976;}.cls-4{fill:#bf311a;}.cls-5{clip-path:url(#clip-path);}</style><clipPath id="clip-path" transform="translate(-25.99 -122.44)"><path class="cls-1" d="M457.66,238.5l-17.82,24H385.06c-9.17,0-8.57,3-10.67,5.71,0,0-1.8,6,5.1,8.07l42.45,9.87s28.71,9.28,20.34,26.31l-16.44,27.21s-5.66,8.6-9.87,11.37c0,0-7.81,10.79-50-6,0,0-36.65-10.76-64.29,8.37,0,0-1.8,5.37-3.9,11,0,0-19.14,11.67-53.76-4.9l9.11-24.2s26.71,14.76,51.1,1.25l3.33-9.73s2.19-14.74,37.82-11.13c0,0,24.11,2.14,59.5,15.53,6.3,1.26,10.44-1.2,14.61-8.37,0,0,6-7.47-6.87-12,0,0-14.07-3-32.31-7.47,0,0-20.91-4.77-18.24-12.88,0,0,9.2-26.09,14.07-41.24,1.24-2.13,5-11,22.6-11"/></clipPath></defs><title>logo</title><path class="cls-2" d="M699,254.35l1.18-.44,37.67-14.13L700,226c-20.14-7.33-42.31-14.32-65.85-20.87l-3.56-42.86-3.32-39.86-23.52,32.34-26.37,36.28C445,162,307,157,223.48,178.68c-11.4,3-13.8,14.28-16.59,27.39-.36,1.67-.83,3.9-1.31,5.91C63.77,242.29,29.47,291.5,26.24,327.7c-3.36,37.71,26.5,75,78.63,99.35L84,489.34H201.61l3-8.58c5.53,4.61,13.88,8.58,26.73,8.58h24.82c11,0,24.41-2.93,35.69-13.47,4.92,6.32,14.19,13.47,31.54,13.47h92.81l5.26-16.69,8.7,16.91,182.65-.22,11-32.84,16.6-21.94c77.37-19.29,121.89-52,125.4-92.38,2-23.11-9.11-55.76-66.84-87.83" transform="translate(-25.99 -122.44)"/><path class="cls-3" d="M632.07,240.35c137.47,74.72,85.17,130.33-17.93,184.19,167.36-33,191.26-123.37,17.93-184.19" transform="translate(-25.99 -122.44)"/><polyline class="cls-4" points="669.11 116.81 602 141.97 621.35 203.7 567.55 148.09 495.49 179.35 534.68 118.55 479.9 78.21 554.01 89.81 589.97 40.35 594.45 94.22"/><path class="cls-4" d="M227.45,192.33c-4.94,1.28-6.55,30.4-11.34,31.8-268.09,55.08-182.92,181.94-44,208,30,11.78-252.53-111.21,40.35-166.82,4.2-1.4,6-31.4,10.35-32.71,95.89-28.88,292-29,472.23,6.64-161.35-58.71-364-73.78-467.64-46.91" transform="translate(-25.99 -122.44)"/><path class="cls-4" d="M412.58,361.86c-4.88,9.17-17,25.76-17,25.76-4.91,6.55-17.05,2.19-17.05,2.19C328.17,368.53,288,398,288,398c-.66,6.68-6.15,7.66-6.15,7.66-26.48,3-45.33-9.52-45.33-9.52,3.17-8.24,8.9-23.43,8.9-23.43,22.92,13.45,44.63,6,44.63,6s3-12.19,11.39-15.25c3.49-1.44,31.79-18,78.43-.32a45.06,45.06,0,0,0,32.68-1.25" transform="translate(-25.99 -122.44)"/><path class="cls-3" d="M355,304.55s-1.81,5.68-8.6,11.37l-1-.1c-35.63-3.62-37.82,11.12-37.82,11.12l-.14.41c-3.68,0-43.85-.44-35.89-33.77l19.75-54.67h37.12s-15.62,44-17.63,49.27c-2.63,8.5,1.7,8.65,3.09,9.58a7.94,7.94,0,0,0,8.65-5.42l19.37-53.43H378.1" transform="translate(-25.99 -122.44)"/><path class="cls-3" d="M473.54,260.27l-8.37,12.28H452.35l7.59,7.71-7.16,12.33,13.57-7.28,9.39,7.28-.64-12.33,12.59-7.71H474.93m23.28-33.67,11.85,88.89H479.74l-2.5-21.69H447.06l-9.19,13.72,4.41-7.29c6.6-13.43-9.85-22-17.11-25.08l35-48.51Z" transform="translate(-25.99 -122.44)"/><path class="cls-3" d="M457.67,238.5l-17.82,24H385.06c-9.17,0-8.57,3-10.67,5.71,0,0-1.8,6,5.1,8.07l42.45,9.87s28.71,9.27,20.34,26.31l-16.44,27.21s-5.66,8.6-9.87,11.37c0,0-7.81,10.79-50-6,0,0-36.65-10.76-64.29,8.37,0,0-1.8,5.37-3.9,11,0,0-19.14,11.67-53.76-4.9l9.11-24.19s26.71,14.76,51.1,1.25l3.34-9.73s2.19-14.74,37.82-11.13c0,0,24.12,2.14,59.5,15.53,6.3,1.26,10.45-1.2,14.61-8.37,0,0,6-7.47-6.86-12,0,0-14.07-3-32.32-7.47,0,0-20.91-4.77-18.24-12.88,0,0,9.2-26.1,14.07-41.24,1.25-2.14,5-11,22.61-11" transform="translate(-25.99 -122.44)"/><g class="cls-5"><polyline class="cls-4" points="347.13 135.14 348.29 148.76 436.94 168.75 393.48 235.09 369.72 241.75 332.36 229.58 289.19 228.14 275.86 237.7 272.68 244.36 255.01 249.57 222.56 246.68 211.55 237.12 226.04 207.28 274.13 211.62 281.95 180.33 325.4 181.2"/></g><polyline class="cls-3" points="462.9 261.69 426.62 261.69 393.91 305.93 408.69 261.69 376.42 261.69 346.66 351.26 379.49 351.26 392.32 310.5 413.41 351.48 446.18 351.48 425.08 308.47"/><polyline class="cls-3" points="470.08 261.66 530.69 261.66 522.11 285.58 493.45 285.58 490.66 295.63 532.66 295.63 524.11 316.3 483.64 316.3 480.27 327.69 542.65 327.69 534.63 351.49 439.95 351.49"/><polyline class="cls-3" points="162.44 261.69 151.79 291.73 131.33 291.73 141.49 261.69 108.9 261.69 78.95 351.26 110.54 351.26 122.55 318.11 143.17 318.11 132.18 351.26 165.27 351.26 196.21 261.69"/><path class="cls-3" d="M256.35,473.7c26.88,0,34.29-20.74,36.67-26.43s6.61-21.29,8.7-29c3.41-12.65,3.29-34.1-24-34.1,0,0-17-.31-22.87-.31-21.9,0-31.1,17.19-33.73,25.07S211.63,435.8,209,444c-3.4,10.71-2.3,29.68,22.51,29.68m39-55.63-5.76,20.13s-2.55,10.26-13.62,10.26-8.25-12.15-8.25-12.15l6.82-19.6s3.39-9,12.63-9C272.91,407.73,270.51,418.07,270.51,418.07Z" transform="translate(-25.99 -122.44)"/><path class="cls-3" d="M343.15,448.46c-11.19,0-7.51-12.65-7.51-12.65l6.08-18.1s2.75-9.75,12-9.75l11.07.16,13.36,12.52,12.57-37s-32,.19-43.79.19c-21.9,0-31.84,17.18-34.47,25.07s-8.78,26.91-11.4,35.13c-3.4,10.7-2.3,29.68,22.51,29.68h72.14l2.67-25.55" transform="translate(-25.99 -122.44)"/><polyline class="cls-3" points="565.86 261.69 575.17 294.47 599.56 261.58 633.62 261.58 584.67 326.26 576.28 351.26 544.69 351.26 554.06 322.8 534.84 261.69"/><path class="cls-3" d="M627,461.93a7.89,7.89,0,0,1,1.88-2.62,8.59,8.59,0,0,1,2.73-1.68,9.21,9.21,0,0,1,6.48,0,8.59,8.59,0,0,1,2.73,1.68,8,8,0,0,1,1.88,2.62,8.22,8.22,0,0,1-4.62,11.19,9.27,9.27,0,0,1-6.48,0,8.24,8.24,0,0,1-2.73-1.67,8.1,8.1,0,0,1-1.88-2.63,8.75,8.75,0,0,1,0-6.89M629,468a6.57,6.57,0,0,0,1.34,2.08,6.1,6.1,0,0,0,2,1.37,6.29,6.29,0,0,0,2.47.49,6.22,6.22,0,0,0,2.44-.49,6.12,6.12,0,0,0,2-1.37,6.66,6.66,0,0,0,1.35-2.08,6.76,6.76,0,0,0,.5-2.63,6.66,6.66,0,0,0-.5-2.62,6.57,6.57,0,0,0-1.35-2.06,6.24,6.24,0,0,0-8.89,0,6.48,6.48,0,0,0-1.34,2.06,6.91,6.91,0,0,0-.49,2.62A7,7,0,0,0,629,468Zm6-7.32a4.91,4.91,0,0,1,2.71.63,2.37,2.37,0,0,1,.95,2.14,2.89,2.89,0,0,1-.19,1.1,1.93,1.93,0,0,1-.52.74,2.42,2.42,0,0,1-.78.45,4.15,4.15,0,0,1-1,.2l2.5,4.08h-1.94l-2.28-4h-1.16v4h-1.85v-9.34Zm0,3.9a3.31,3.31,0,0,0,1.32-.22c.34-.15.51-.51.51-1.07a1,1,0,0,0-.18-.6,1.18,1.18,0,0,0-.46-.35,2.25,2.25,0,0,0-.62-.16,4.64,4.64,0,0,0-.66,0h-1.56v2.45Z" transform="translate(-25.99 -122.44)"/></svg>
+  </div>
+</div>
+
+<main>
+
+  <div class="card">
+    <h2>1. Camp level</h2>
+    <div class="segmented" id="categoryGroup">
+      <input type="radio" name="category" id="cat-u15" value="U15">
+      <label for="cat-u15">U15</label>
+      <input type="radio" name="category" id="cat-u1617" value="U16-17">
+      <label for="cat-u1617">U16/17</label>
+      <input type="radio" name="category" id="cat-u18" value="U18">
+      <label for="cat-u18">U18</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Player</h2>
+    <div class="search-wrap">
+      <input type="text" id="playerSearch" placeholder="Select a camp level first" disabled autocomplete="off">
+      <div id="suggestions"></div>
+    </div>
+    <div class="hint" id="searchHint">Pick U15, U16/17, or U18 above, then start typing a name.</div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="player-line">
+      <span class="player-name" id="playerName"></span>
+      <span class="pos-pill" id="factPosition"></span>
+      <span class="player-meta" id="playerMeta"></span>
+      <span class="player-camp" id="playerCamp"></span>
+    </div>
+    <div class="player-location" id="playerLocation"></div>
+
+    <div class="year-picker" id="yearPicker" style="display:none;">
+      <span class="year-picker-label">Camp year</span>
+      <div class="segmented" id="yearGroup"></div>
+    </div>
+  </div>
+
+  <div class="card" id="compareCard" style="display:none;">
+    <h2>3. Compared to</h2>
+    <div class="compare-basis-row">
+      <select id="compareBasis" aria-label="Comparison basis">
+        <option value="same_camp">Others at same camp</option>
+        <option value="progressed">Players who advanced a level</option>
+        <option value="elite_commit">Elite D1 commits vs uncommitted</option>
+      </select>
+    </div>
+    <div class="compare-meta-pinned" id="comparePinned"></div>
+    <div class="meta-row">
+      <button type="button" class="meta-toggle" id="metaToggle" aria-expanded="false">
+        <span>Details</span>
+        <span class="meta-chevron">▾</span>
+      </button>
+      <select id="viewSelect" class="view-select" aria-label="View">
+        <option value="metrics">Metrics</option>
+        <option value="composite">Composite</option>
+      </select>
+      <div class="grad-filter">
+        <button type="button" class="grad-btn" id="gradBtn" aria-expanded="false">
+          <span id="gradBtnLabel">All grad years</span>
+          <span class="meta-chevron">▾</span>
+        </button>
+        <div class="grad-panel" id="gradPanel"></div>
+      </div>
+    </div>
+    <div class="compare-meta collapsed" id="compareMeta"></div>
+    <div id="summaryTable"></div>
+    <div id="compareTable"></div>
+
+    <div id="fullListSection" style="display:none;">
+      <button type="button" class="fulllist-toggle" id="fullListToggle" aria-expanded="true">
+        <span>Full list of players</span>
+        <span class="fulllist-chevron" id="fullListChevron">▾</span>
+      </button>
+      <div class="fulllist-table-wrap" id="fullListTableWrap"></div>
+    </div>
+  </div>
+
+</main>
+
+</div>
+
+<div id="panel-teamdata" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubData"></div></div></div>
+<div id="panel-d1" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubD1"></div></div></div>
+<div id="panel-avail" style="display:none"><div class="tpe-soon" style="max-width:1400px"><iframe id="availFrame" title="TPE data available" style="width:100%;height:900px;border:0;display:block" data-src="teamview.html?view=tpegms"></iframe></div></div>
+
+<script src="hubteam.js"></script>
+<script src="hubdata.js"></script>
+<script src="hubd1.js"></script>
+<script>
+var HUB_BASE_TPE = "/data/hub/", MASTER_URL_TPE = "/data/master.json";
+if(window.HubTeam) HubTeam.init({ base: HUB_BASE_TPE, getMaster: function(){ return window.HubData ? HubData.getMaster() : {}; } });
+window.addEventListener('message', function(e){ if(e.data && e.data.tpeAvailH){ document.getElementById('availFrame').style.height = Math.max(400, e.data.tpeAvailH + 8) + 'px'; } });
+document.querySelectorAll('.tpe-tab').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.tpe-tab').forEach(function(x){ x.classList.toggle('active', x === b); });
+    if(b.dataset.panel === 'avail'){ var fr = document.getElementById('availFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
+    if(b.dataset.panel === 'teamdata' && !window._hubDataInit && window.HubData){ window._hubDataInit = true; HubData.init(document.getElementById('hubData'), { masterUrl: MASTER_URL_TPE }); }
+    if(b.dataset.panel === 'd1' && !window._hubD1Init && window.HubD1){ window._hubD1Init = true; HubD1.init(document.getElementById('hubD1'), { base: HUB_BASE_TPE }); }
+    ['usah','teamdata','d1','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
+    try{ history.replaceState(null, '', b.dataset.panel === 'usah' ? location.pathname + location.search : '#' + b.dataset.panel); }catch(e){}   // remember the tab across a refresh
+  });
+});
+(function(){   // reopen the tab named in the URL (#teamdata, #d1, #avail)
+  var want = (location.hash || '').replace('#', ''), btn = want && document.querySelector('.tpe-tab[data-panel="' + want + '"]');
+  if(btn && want !== 'usah') btn.click();
+})();
+</script>
+
+<script src="tpe_static.js"></script>
+<script>
+(function(){
+  // ---- Build row objects from TPE_STATIC (header + rows arrays) ----
+  const HEADER = TPE_STATIC.header;
+  const COL = {};
+  HEADER.forEach((h,i)=>{ if(!(h in COL)) COL[h]=i; }); // first occurrence wins (dup header "Scoring chances" etc.)
+
+  const RAW_ROWS = TPE_STATIC.rows;
+
+  const POSITION_LABELS = {F:'Forward', D:'Defense', G:'Goalie'};
+  const POSITION_LABELS_PLURAL = {F:'Forwards', D:'Defense', G:'Goalies'};
+
+  function get(row, colName){
+    return row[COL[colName]];
+  }
+
+  // ---- Metric configuration (skater metrics only — goalies get their own view later) ----
+  // higher:true  => bigger numbers are better
+  // higher:false => smaller numbers are better (e.g. shots/xG allowed, giveaways)
+  // Shared "Overall / two-way" block — same for every skater position.
+  // ---- Footnotes ----
+  // Marked per-metric (not per-section) so a caveat attaches only to the
+  // metrics it actually applies to.
+  const FOOTNOTES = {
+    onice: 'Reflects linemates/matchups, not player alone',
+  };
+
+  const M = {
+    possTime:   { key:'__PersonalPossessionSeconds', label:'Possession time', higher:true, computed:true, format:'clock' },
+    numPoss:    { raw:'Number of possessions', label:'Number of possessions', unit:'/20', higher:true, per20:true, decimals:0 },
+    givePct:    { key:'Giveaways  %', label:'Giveaways %', unit:'%', higher:false, isPct:true },
+    carryOut:   { raw:'Carry out exits', label:'Carry out exits', unit:'/20', higher:true, per20:true },
+    ctrlOutPct: { key:'Controlled exits  %', label:'Controlled exit %', unit:'%', higher:true, isPct:true },
+    shotAtt:    { key:'ShotAttempts_per20', label:'Shot attempts', unit:'/20', higher:true },
+    dzShots:    { key:'SOG_DangerZone_per20', label:'SOG danger zone', unit:'/20', higher:true },
+    scChances:  { key:'ScoringChances_per20', label:'Scoring chances', unit:'/20', higher:true },
+    xg:         { key:'xG_per20', label:'xG', unit:'/20', higher:true },
+    carryIn:    { raw:'Carry in entries', label:'Carry in entries', unit:'/20', higher:true, per20:true },
+    ctrlIn:     { key:'CtrlEntries_per20', label:'Controlled entries', unit:'/20', higher:true },
+    // 'Possession time  OZ' is stored as a spreadsheet day-fraction, so seconds
+    // = value * 1440 (verified against Number of possessions x Time per possession).
+    ozPoss:     { raw:'Possession time  OZ', label:'OZ possession (s)', unit:'/20', higher:true, per20:true, scale:1440 },
+    oiShotsAg:  { key:'__OnIceShotsAgainst_per20', label:'On-ice shots against', unit:'/20', higher:false, computed:true, note:'onice' },
+    oiXgAg:     { key:'OnIce_xGAgainst_per20', label:'On-ice xG against', unit:'/20', higher:false, note:'onice' },
+    oiXgShare:  { key:'OnIce_xGRatio', label:'On-ice xG share', unit:'%', higher:true, isPct:true, note:'onice' },
+    passAcc:    { key:'Passing accuracy  %', label:'Overall passing accuracy', unit:'%', higher:true, isPct:true },
+    passAccDZ:  { key:'Passing accuracy DZ  %', label:'DZ passing accuracy', unit:'%', higher:true, isPct:true },
+  };
+
+  const METRIC_CONFIG_BY_POSITION = {
+    F: [
+      { category:'Shot generation', subcats:[
+        { sub:null, metrics:[ M.dzShots, M.scChances, M.xg ] },
+      ]},
+      { category:'Puck possession & security', subcats:[
+        { sub:null, metrics:[ M.possTime, M.numPoss, M.givePct ] },
+      ]},
+      { category:'Zone entries', subcats:[
+        { sub:null, metrics:[ M.carryIn, M.ctrlIn ] },
+      ]},
+      { category:'Defensive metrics', subcats:[
+        { sub:null, metrics:[ M.oiShotsAg, M.oiXgShare ] },
+      ]},
+      { category:'Passing', subcats:[
+        { sub:null, metrics:[ M.passAcc ] },
+      ]},
+    ],
+    D: [
+      { category:'Puck possession, security & exits', subcats:[
+        { sub:null, metrics:[ M.possTime, M.numPoss, M.givePct, M.carryOut, M.ctrlOutPct ] },
+      ]},
+      { category:'Offense suppression', subcats:[
+        { sub:null, metrics:[ M.oiShotsAg, M.oiXgAg ] },
+      ]},
+      { category:'Passing', subcats:[
+        { sub:null, metrics:[ M.passAcc, M.passAccDZ ] },
+      ]},
+      { category:'Offensive metrics', subcats:[
+        { sub:null, metrics:[ M.ctrlIn, M.ozPoss, M.scChances ] },
+      ]},
+    ],
+  };
+
+  // ---- Composite scoring ----
+  // Default category weights. Forwards lean ~2/3 offence-flavoured, defense the
+  // reverse, per the scouting priority. Passing is deliberately small: it's
+  // repeatable and matches the eye test, but shows ~no relationship to
+  // advancement or elite commitment, so it shouldn't drive a ranking.
+  const DEFAULT_WEIGHTS = {
+    F: { 'Shot generation':30, 'Puck possession & security':20, 'Zone entries':15,
+         'Defensive metrics':30, 'Passing':5 },
+    D: { 'Puck possession, security & exits':40, 'Offense suppression':25,
+         'Offensive metrics':30, 'Passing':5 },
+  };
+  // Live weights, kept per position so switching players doesn't reset them.
+  const weights = { F: Object.assign({}, DEFAULT_WEIGHTS.F),
+                    D: Object.assign({}, DEFAULT_WEIGHTS.D) };
+
+  function categoriesFor(pos){
+    return (METRIC_CONFIG_BY_POSITION[pos] || METRIC_CONFIG_BY_POSITION.F).map(c=>c.category);
+  }
+  function metricsInCategory(pos, category){
+    const cfg = METRIC_CONFIG_BY_POSITION[pos] || METRIC_CONFIG_BY_POSITION.F;
+    const cat = cfg.filter(c=>c.category===category)[0];
+    if(!cat) return [];
+    const out = [];
+    cat.subcats.forEach(sg=> sg.metrics.forEach(m=> out.push(m)));
+    return out;
+  }
+
+  // Z-scores are computed WITHIN the pool (one camp + position), which is what
+  // makes scores comparable at all — raw values drift too much between camps.
+  // Sign is flipped for lower-is-better metrics so +z always means "better".
+  function buildZTable(pool, pos){
+    const flat = FLAT_METRICS_BY_POSITION[pos] || FLAT_METRICS_BY_POSITION.F;
+    const table = new Map();   // row -> {metricLabel: z}
+    pool.forEach(r=> table.set(r, {}));
+    flat.forEach(metric=>{
+      const vals = [];
+      pool.forEach(r=>{
+        const v = getMetricValue(r, metric);
+        if(!isNaN(v)) vals.push(v);
+      });
+      if(vals.length < 3) return;
+      const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+      const sd = Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/vals.length);
+      if(sd === 0) return;
+      pool.forEach(r=>{
+        const v = getMetricValue(r, metric);
+        if(isNaN(v)) return;
+        const z = (v - mean)/sd;
+        table.get(r)[metric.label] = metric.higher ? z : -z;
+      });
+    });
+    return table;
+  }
+
+  // Category score = plain mean of its metrics' z-scores. Missing metrics are
+  // skipped rather than counted as zero, so a blank doesn't drag a player down.
+  function categoryZ(rowZ, pos, category){
+    const ms = metricsInCategory(pos, category);
+    let sum = 0, n = 0;
+    ms.forEach(m=>{
+      const z = rowZ[m.label];
+      if(z !== undefined){ sum += z; n++; }
+    });
+    return n ? sum/n : null;
+  }
+
+  // Composite = weighted mean of category scores, renormalised over whichever
+  // categories actually produced a score for this player.
+  function compositeZ(rowZ, pos, w){
+    const cats = categoriesFor(pos);
+    let sum = 0, wsum = 0;
+    cats.forEach(c=>{
+      const z = categoryZ(rowZ, pos, c);
+      if(z === null) return;
+      const weight = w[c] || 0;
+      sum += weight * z; wsum += weight;
+    });
+    return wsum ? sum/wsum : null;
+  }
+
+  // Presented as an index centred on 50 for the camp, ~15 points per SD.
+  function zToIndex(z){ return Math.max(0, Math.min(100, 50 + 15*z)); }
+
+  // Tiers by rank within the comparison group: top 10% / next 25% / next 45% / bottom 20%.
+  // Same cuts as TIER_CUTS in hubcard.js -- change both together.
+  const TIER_CUTS = [0.90, 0.65, 0.20];   // percentile floors for tiers 1,2,3
+  const TIER_NAMES = ['Tier 1','Tier 2','Tier 3','Tier 4'];
+  function tierFromPercentile(pctl){
+    for(let i=0;i<TIER_CUTS.length;i++){ if(pctl >= TIER_CUTS[i]) return TIER_NAMES[i]; }
+    return TIER_NAMES[3];
+  }
+  // Percentile of a score within the pool's sorted score list (0..1).
+  function percentileOf(sorted, v){
+    if(!sorted.length) return 0.5;
+    let below = 0;
+    for(let i=0;i<sorted.length;i++){ if(sorted[i] < v) below++; else break; }
+    return sorted.length > 1 ? below/(sorted.length-1) : 0.5;
+  }
+  function percentileValue(sorted, p){
+    if(!sorted.length) return NaN;
+    const k = (sorted.length-1)*p;
+    const lo = Math.floor(k), hi = Math.ceil(k);
+    return lo===hi ? sorted[lo] : sorted[lo] + (sorted[hi]-sorted[lo])*(k-lo);
+  }
+
+  // Moving one slider rescales the others proportionally so the set stays at 100.
+  function rebalanceWeights(pos, changedCat, newVal){
+    const w = weights[pos];
+    const cats = categoriesFor(pos);
+    newVal = Math.max(0, Math.min(100, Math.round(newVal)));
+    const others = cats.filter(c=>c!==changedCat);
+    const otherTotal = others.reduce((a,c)=>a+(w[c]||0),0);
+    const remaining = 100 - newVal;
+    w[changedCat] = newVal;
+    if(otherTotal === 0){
+      others.forEach(c=> w[c] = remaining/others.length);
+    } else {
+      others.forEach(c=> w[c] = (w[c]||0) * remaining/otherTotal);
+    }
+    // Round to whole numbers, pushing any drift onto the largest other slice.
+    let acc = 0;
+    others.forEach(c=>{ w[c] = Math.round(w[c]); acc += w[c]; });
+    const drift = remaining - acc;
+    if(drift !== 0 && others.length){
+      const biggest = others.slice().sort((a,b)=>w[b]-w[a])[0];
+      w[biggest] = Math.max(0, w[biggest] + drift);
+    }
+  }
+
+  function flattenMetricConfig(config){
+    const flat = [];
+    config.forEach(catGroup=>{
+      catGroup.subcats.forEach(subGroup=>{
+        subGroup.metrics.forEach(metric=> flat.push(metric));
+      });
+    });
+    return flat;
+  }
+
+  const FLAT_METRICS_BY_POSITION = {
+    F: flattenMetricConfig(METRIC_CONFIG_BY_POSITION.F),
+    D: flattenMetricConfig(METRIC_CONFIG_BY_POSITION.D),
+  };
+
+  function getMetricValue(row, metric){
+    if(metric.computed && metric.key === '__OnIceShotsAgainst_per20'){
+      const raw = parseFloat(get(row,'On ice shots against'));
+      const toi = parseFloat(get(row,'TOI_min'));
+      if(isNaN(raw) || isNaN(toi) || toi <= 0) return NaN;
+      return (raw / toi) * 20;
+    }
+    if(metric.computed && metric.key === '__PersonalPossessionSeconds'){
+      const numPoss = parseFloat(get(row,'Number of possessions'));
+      const timePerPoss = parseFloat(get(row,'Time per possession'));
+      if(isNaN(numPoss) || isNaN(timePerPoss)) return NaN;
+      return numPoss * timePerPoss;
+    }
+    // Generic per-20 normalization straight from a raw TPE count column,
+    // so metrics without a pre-calculated _per20 column still work.
+    if(metric.per20){
+      const raw = parseFloat(get(row, metric.raw));
+      const toi = parseFloat(get(row,'TOI_min'));
+      if(isNaN(raw) || isNaN(toi) || toi <= 0) return NaN;
+      return (raw * (metric.scale || 1) / toi) * 20;
+    }
+    const v = get(row, metric.key);
+    if(v === undefined || v === null || String(v).trim() === '') return NaN;
+    return parseFloat(v);
+  }
+
+  function fmtMetricValue(value, metric){
+    if(isNaN(value)) return '—';
+    if(metric.isPct) return Math.round(value) + '%';
+    return value.toFixed(metric.decimals === undefined ? 1 : metric.decimals);
+  }
+
+  // Personal puck-possession time: "Number of possessions" (count of individual
+  // puck touches) x "Time per possession" (avg seconds per touch) gives this
+  // player's own total possession time in seconds across the whole camp.
+  // (The "On ice possession %" column is a *team* on-ice share stat, not
+  // personal puck time, and the old conversion using it was wrong.)
+  function secondsToClock(totalSeconds){
+    if(totalSeconds === null || isNaN(totalSeconds)) return '—';
+    const rounded = Math.round(totalSeconds);
+    const mm = Math.floor(rounded/60);
+    const ss = rounded%60;
+    return mm + ':' + String(ss).padStart(2,'0');
+  }
+
+  // Formats one player's own raw value for a metric (used by the full-list
+  // table, as opposed to computeMetricStats which compares against a pool).
+  function formatSingleValue(row, metric){
+    const value = getMetricValue(row, metric);
+    if(isNaN(value)) return '—';
+    if(metric.format === 'clock') return secondsToClock(value);
+    return fmtMetricValue(value, metric);
+  }
+
+  // ---- State ----
+  let currentCategory = null;      // 'U15' | 'U16-17'
+  let categoryRows = [];           // rows matching current category
+  let uniqueNames = [];            // sorted unique FullName list for current category
+  let selectedPersonKey = null;
+  let selectedPersonRows = [];     // this player's rows within current category (1 or 2)
+  let activeSuggestionIndex = -1;
+
+  const categoryGroup = document.getElementById('categoryGroup');
+  const playerSearch = document.getElementById('playerSearch');
+  const suggestionsBox = document.getElementById('suggestions');
+  const searchHint = document.getElementById('searchHint');
+  const resultCard = document.getElementById('resultCard');
+  const playerNameEl = document.getElementById('playerName');
+  const yearPicker = document.getElementById('yearPicker');
+  const yearGroup = document.getElementById('yearGroup');
+  const factPosition = document.getElementById('factPosition');
+  const playerMeta = document.getElementById('playerMeta');
+  const playerCamp = document.getElementById('playerCamp');
+  const playerLocation = document.getElementById('playerLocation');
+  const comparePinned = document.getElementById('comparePinned');
+  const compareCard = document.getElementById('compareCard');
+  const compareBasis = document.getElementById('compareBasis');
+  const compareMeta = document.getElementById('compareMeta');
+  const compareTable = document.getElementById('compareTable');
+  const summaryTable = document.getElementById('summaryTable');
+  const viewSelect = document.getElementById('viewSelect');
+  const gradBtn = document.getElementById('gradBtn');
+  const gradBtnLabel = document.getElementById('gradBtnLabel');
+  const gradPanel = document.getElementById('gradPanel');
+
+  const gradFilter = new Set();   // empty = include every grad year
+
+  gradBtn.addEventListener('click', ()=>{
+    const open = gradPanel.classList.toggle('open');
+    gradBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('.grad-filter')){
+      gradPanel.classList.remove('open');
+      gradBtn.setAttribute('aria-expanded','false');
+    }
+  });
+  gradPanel.addEventListener('change', (e)=>{
+    const cb = e.target.closest('input[type="checkbox"]');
+    if(!cb) return;
+    if(cb.checked) gradFilter.add(cb.value); else gradFilter.delete(cb.value);
+    gradOptsKey = null;
+    if(activeRow){ refreshGradOptions(activeRow); renderComparison(activeRow); }
+    gradPanel.classList.add('open');
+    gradBtn.setAttribute('aria-expanded','true');
+  });
+  gradPanel.addEventListener('click', (e)=>{
+    if(!e.target.closest('.grad-clear')) return;
+    gradFilter.clear();
+    gradOptsKey = null;
+    if(activeRow){ refreshGradOptions(activeRow); renderComparison(activeRow); }
+  });
+
+  function updateGradLabel(){
+    const n = gradFilter.size;
+    if(n === 0){ gradBtnLabel.textContent = 'All grad years'; return; }
+    const picked = Array.from(gradFilter).sort();
+    gradBtnLabel.textContent = n <= 2 ? picked.join(', ') : n + ' grad years';
+  }
+
+  // Options come from the UNFILTERED peer group, so ticking a box never
+  // removes other options. Selections that no longer exist in the new pool are
+  // dropped, otherwise switching players could filter everyone out.
+  let gradOptsKey = null;   // camp+position the panel was last built for
+  function refreshGradOptions(row){
+    // Only rebuild when the peer group actually changes — otherwise every
+    // slider drag in the composite view would tear down the open panel.
+    const key = get(row,'ImportLabel') + '|' + get(row,'Position');
+    if(key === gradOptsKey) return;
+    gradOptsKey = key;
+    const base = getBasePool(row);
+    const years = Array.from(new Set(base.map(r=> get(r,'GradYr')).filter(Boolean))).sort();
+    Array.from(gradFilter).forEach(y=>{ if(years.indexOf(y) === -1) gradFilter.delete(y); });
+    let html = '';
+    years.forEach(y=>{
+      const n = base.filter(r=> get(r,'GradYr') === y).length;
+      html += '<label class="grad-opt"><input type="checkbox" value="' + y + '"' +
+              (gradFilter.has(y) ? ' checked' : '') + '>' + y +
+              ' <span style="color:var(--ink-soft)">(' + n + ')</span></label>';
+    });
+    if(gradFilter.size) html += '<button type="button" class="grad-clear">Clear</button>';
+    gradPanel.innerHTML = html || '<div class="grad-opt" style="cursor:default">No grad years</div>';
+    updateGradLabel();
+  }
+
+  let viewMode = 'metrics';   // 'metrics' (per-metric bars) | 'composite'
+  let summaryNoteOpen = false;   // composite view's explanatory note
+
+  viewSelect.addEventListener('change', ()=>{
+    viewMode = viewSelect.value;
+    if(activeRow) renderComparison(activeRow);
+  });
+
+  // Weight sliders live inside the summary table, so delegate.
+  summaryTable.addEventListener('input', (e)=>{
+    const sl = e.target.closest('.wslider');
+    if(!sl || !activeRow) return;
+    rebalanceWeights(get(activeRow,'Position'), sl.dataset.cat, parseFloat(sl.value));
+    renderComparison(activeRow);
+  });
+  summaryTable.addEventListener('click', (e)=>{
+    if(!activeRow) return;
+    if(e.target.closest('.note-toggle')){
+      summaryNoteOpen = !summaryNoteOpen;
+      renderComparison(activeRow);
+      return;
+    }
+    if(!e.target.closest('.weights-reset')) return;
+    const pos = get(activeRow,'Position');
+    weights[pos] = Object.assign({}, DEFAULT_WEIGHTS[pos]);
+    renderComparison(activeRow);
+  });
+  const fullListSection = document.getElementById('fullListSection');
+  const fullListToggle = document.getElementById('fullListToggle');
+  const fullListChevron = document.getElementById('fullListChevron');
+  const fullListTableWrap = document.getElementById('fullListTableWrap');
+
+  let activeRow = null;       // the currently displayed row (selected player + selected year)
+  let fullListExpanded = true;
+
+  compareBasis.addEventListener('change', ()=>{
+    if(activeRow) renderComparison(activeRow);
+  });
+
+  const metaToggle = document.getElementById('metaToggle');
+  metaToggle.addEventListener('click', ()=>{
+    const open = compareMeta.classList.toggle('collapsed') === false;
+    metaToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  fullListToggle.addEventListener('click', ()=>{
+    fullListExpanded = !fullListExpanded;
+    fullListTableWrap.style.display = fullListExpanded ? 'block' : 'none';
+    fullListToggle.setAttribute('aria-expanded', String(fullListExpanded));
+  });
+
+  // Event delegation: clicking a player name in the full list makes them
+  // the new focus player.
+  fullListTableWrap.addEventListener('click', (e)=>{
+    const link = e.target.closest('.player-link');
+    if(!link) return;
+    selectPlayer(link.dataset.key, link.dataset.name);
+    resultCard.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  categoryGroup.addEventListener('change', (e)=>{
+    if(e.target.name !== 'category') return;
+    currentCategory = e.target.value;
+    onCategoryChange();
+  });
+
+  function onCategoryChange(){
+    categoryRows = RAW_ROWS.filter(r => get(r,'ImportLabel').includes(currentCategory));
+
+    const levelLabel = currentCategory === 'U15' ? 'U15' : currentCategory === 'U16-17' ? 'U16/17' : 'U18';
+
+    // Group rows by player. Players who show up more than once in this
+    // category (repeat attendees at U16/17 or U18) get one suggestion entry
+    // PER YEAR, labeled e.g. "Jane Daley (2026 U18 camp)", so they can be
+    // picked directly instead of always landing on the most recent camp.
+    // Players with a single appearance just get their plain name.
+    const rowsByKey = {};
+    categoryRows.forEach(r=>{
+      const key = get(r,'ResolvedPersonKey') || get(r,'FullName');
+      (rowsByKey[key] = rowsByKey[key] || []).push(r);
+    });
+    let uniquePersonCount = 0;
+    uniqueNames = [];
+    Object.keys(rowsByKey).forEach(key=>{
+      const rows = rowsByKey[key];
+      const name = get(rows[0],'FullName');
+      uniquePersonCount++;
+      if(rows.length > 1){
+        const sorted = rows.slice().sort((a,b)=> Number(get(b,'SeasonEnding')) - Number(get(a,'SeasonEnding')));
+        sorted.forEach(r=>{
+          const season = get(r,'SeasonEnding');
+          uniqueNames.push({key, name, season, suffix: ' (' + season + ' ' + levelLabel + ' camp)'});
+        });
+      } else {
+        uniqueNames.push({key, name});
+      }
+    });
+    uniqueNames.sort((a,b)=> a.name.localeCompare(b.name) || (Number(b.season||0) - Number(a.season||0)));
+
+    playerSearch.disabled = false;
+    playerSearch.placeholder = currentCategory === 'U15'
+      ? 'Search U15 players…'
+      : currentCategory === 'U16-17'
+        ? 'Search U16/17 players…'
+        : 'Search U18 players…';
+    playerSearch.value = '';
+    searchHint.textContent = uniquePersonCount + ' players available. Start typing a name.';
+    closeSuggestions();
+    resetResult();
+
+    const progressedOption = compareBasis.querySelector('option[value="progressed"]');
+    progressedOption.textContent = currentCategory === 'U15'
+      ? 'Advanced to U16/17 vs didn\u2019t'
+      : 'Invited to U18 vs not';
+
+    // The elite-commit contrast isn't offered for U15: only 15 U15 rows fall in
+    // the elite group, so the reference would be almost entirely imported from
+    // older camps, and most U15 players are too many years from committing to
+    // land in either group at all.
+    // It also isn't offered for U18: virtually everyone at that camp commits
+    // to a program eventually, so there's no meaningful "uncommitted" contrast
+    // group left to compare against.
+    const eliteOption = compareBasis.querySelector('option[value="elite_commit"]');
+    const hideElite = (currentCategory === 'U15' || currentCategory === 'U18');
+    eliteOption.hidden = hideElite;
+    eliteOption.disabled = hideElite;
+    if(hideElite && compareBasis.value === 'elite_commit'){
+      compareBasis.value = 'same_camp';
+    }
+
+    // The advancement contrast isn't offered for U18: there's no tracked "next
+    // level" (WNT selection isn't in this dataset), so advancementOutcome()
+    // has nothing to compare against for U18 rows.
+    const hideProgressed = (currentCategory === 'U18');
+    progressedOption.hidden = hideProgressed;
+    progressedOption.disabled = hideProgressed;
+    if(hideProgressed && compareBasis.value === 'progressed'){
+      compareBasis.value = 'same_camp';
+    }
+  }
+
+  function resetResult(){
+    selectedPersonKey = null;
+    selectedPersonRows = [];
+    activeRow = null;
+    resultCard.style.display = 'none';
+    compareCard.style.display = 'none';
+  }
+
+  // ---- Autocomplete ----
+  playerSearch.addEventListener('input', ()=>{
+    resetResult();
+    renderSuggestions(playerSearch.value.trim());
+  });
+
+  playerSearch.addEventListener('focus', ()=>{
+    if(playerSearch.value.trim().length > 0){
+      renderSuggestions(playerSearch.value.trim());
+    }
+  });
+
+  playerSearch.addEventListener('keydown', (e)=>{
+    const items = Array.from(suggestionsBox.querySelectorAll('div[data-key]'));
+    if(!items.length) return;
+    if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      activeSuggestionIndex = Math.min(activeSuggestionIndex+1, items.length-1);
+      highlightSuggestion(items);
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      activeSuggestionIndex = Math.max(activeSuggestionIndex-1, 0);
+      highlightSuggestion(items);
+    } else if(e.key === 'Enter'){
+      e.preventDefault();
+      if(activeSuggestionIndex >= 0 && items[activeSuggestionIndex]){
+        const it = items[activeSuggestionIndex];
+        selectPlayer(it.dataset.key, it.dataset.name, it.dataset.season || null);
+      }
+    } else if(e.key === 'Escape'){
+      closeSuggestions();
+    }
+  });
+
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('.search-wrap')){
+      closeSuggestions();
+    }
+  });
+
+  function renderSuggestions(query){
+    activeSuggestionIndex = -1;
+    if(!currentCategory || query.length === 0){
+      closeSuggestions();
+      return;
+    }
+    const q = query.toLowerCase();
+    const matches = uniqueNames.filter(p => p.name.toLowerCase().includes(q)).slice(0, 30);
+
+    suggestionsBox.innerHTML = '';
+    if(matches.length === 0){
+      const div = document.createElement('div');
+      div.className = 'no-match';
+      div.textContent = 'No players match "' + query + '"';
+      suggestionsBox.appendChild(div);
+    } else {
+      matches.forEach(p=>{
+        const div = document.createElement('div');
+        div.dataset.key = p.key;
+        div.dataset.name = p.name;
+        if(p.season) div.dataset.season = p.season;
+        div.innerHTML = highlightMatch(p.name, query) +
+          (p.suffix ? '<span class="suggestion-suffix">' + p.suffix + '</span>' : '');
+        div.addEventListener('click', ()=> selectPlayer(p.key, p.name, p.season || null));
+        suggestionsBox.appendChild(div);
+      });
+    }
+    suggestionsBox.classList.add('open');
+  }
+
+  function highlightMatch(name, query){
+    const idx = name.toLowerCase().indexOf(query.toLowerCase());
+    if(idx === -1) return name;
+    return name.slice(0,idx) + '<mark>' + name.slice(idx, idx+query.length) + '</mark>' + name.slice(idx+query.length);
+  }
+
+  function highlightSuggestion(items){
+    items.forEach((it,i)=> it.classList.toggle('active', i===activeSuggestionIndex));
+    if(items[activeSuggestionIndex]) items[activeSuggestionIndex].scrollIntoView({block:'nearest'});
+  }
+
+  function closeSuggestions(){
+    suggestionsBox.classList.remove('open');
+    suggestionsBox.innerHTML = '';
+    activeSuggestionIndex = -1;
+  }
+
+  // ---- Player selection ----
+  function selectPlayer(personKey, name, season){
+    selectedPersonKey = personKey;
+    playerSearch.value = name;
+    closeSuggestions();
+
+    selectedPersonRows = categoryRows.filter(r =>
+      (get(r,'ResolvedPersonKey') || get(r,'FullName')) === personKey
+    );
+    // Chronological order: earliest camp year first.
+    selectedPersonRows.sort((a,b)=> Number(get(a,'SeasonEnding')) - Number(get(b,'SeasonEnding')));
+
+    playerNameEl.textContent = name;
+    resultCard.style.display = 'block';
+
+    if(selectedPersonRows.length > 1){
+      // If the suggestion picked was year-qualified (e.g. "(2025 U18 camp)"),
+      // land on that specific year instead of always defaulting to the most
+      // recent one.
+      buildYearPicker(selectedPersonRows, season);
+    } else {
+      yearPicker.style.display = 'none';
+      renderFacts(selectedPersonRows[0]);
+    }
+  }
+
+  function buildYearPicker(rows, initialSeason){
+    yearPicker.style.display = 'block';
+    yearGroup.innerHTML = '';
+    let defaultIndex = rows.length - 1;
+    if(initialSeason){
+      const idx = rows.findIndex(r => get(r,'SeasonEnding') === initialSeason);
+      if(idx !== -1) defaultIndex = idx;
+    }
+    rows.forEach((row, i)=>{
+      const seasonEnding = get(row,'SeasonEnding');
+      const inputId = 'year-opt-' + i;
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'yearOption';
+      input.id = inputId;
+      input.value = String(i);
+      if(i === defaultIndex) input.checked = true;
+      input.addEventListener('change', ()=> renderFacts(rows[i]));
+
+      const label = document.createElement('label');
+      label.setAttribute('for', inputId);
+      label.textContent = seasonEnding;
+
+      yearGroup.appendChild(input);
+      yearGroup.appendChild(label);
+    });
+    renderFacts(rows[defaultIndex]);
+  }
+
+  function renderFacts(row){
+    const pos = get(row,'Position');
+    factPosition.textContent = pos || '\u2014';
+    const bits = [];
+    const birth = get(row,'BirthYr');
+    const grad  = get(row,'GradYr');
+    const camp  = get(row,'SeasonEnding');
+    if(birth) bits.push(birth);
+    if(grad)  bits.push('Grad: ' + grad);
+    const infoK = get(row,'ResolvedPersonKey') + '|' + get(row,'ImportLabel');
+    const inf = (typeof TPE_PLAYER_INFO !== 'undefined') ? TPE_PLAYER_INFO[infoK] : null;
+    if(inf && inf.ht) bits.push(inf.ht);
+    playerMeta.innerHTML = bits.join('<span class="sep">\u00b7</span>');
+    playerCamp.textContent = camp ? camp + ' camp' : '';
+
+    // City/state/school/club come from a separate join to ndc_static (TPE
+    // itself doesn't track these) — keyed by personkey + this exact camp
+    // instance, so it reflects wherever the player was at THAT camp.
+    const infoKey = get(row,'ResolvedPersonKey') + '|' + get(row,'ImportLabel');
+    const info = (typeof TPE_PLAYER_INFO !== 'undefined') ? TPE_PLAYER_INFO[infoKey] : null;
+    const locBits = [];
+    if(info){
+      if(info.city && info.state) locBits.push(info.city + ', ' + info.state);
+      else if(info.city) locBits.push(info.city);
+      else if(info.state) locBits.push(info.state);
+      if(info.school) locBits.push(info.school);
+      // Only show club separately if it's not just a restatement of school.
+      if(info.club && info.club !== info.school) locBits.push(info.club);
+    }
+    playerLocation.innerHTML = locBits.join('<span class="sep">\u00b7</span>');
+
+    activeRow = row;
+    compareCard.style.display = 'block';
+    renderComparison(row);
+  }
+
+  // ---- Comparison ----
+  function average(arr){
+    return arr.reduce((a,b)=>a+b,0) / arr.length;
+  }
+
+  // ---- Advancement (progression) basis ----
+  // U15  -> did they appear at U16-17 the FOLLOWING year?
+  // U16-17 -> were they invited to U18 the SAME year? (invitation list is
+  // available for 2026 even though 2026 U18 tracking stats aren't in yet.)
+  function levelOf(importLabel){
+    if(importLabel.indexOf('U15') !== -1) return 'U15';
+    if(importLabel.indexOf('U16-17') !== -1) return 'U16-17';
+    return 'U18';
+  }
+
+  const U1617_KEYS_BY_YEAR = (function(){
+    const m = {};
+    RAW_ROWS.forEach(r=>{
+      if(get(r,'ImportLabel').indexOf('U16-17') === -1) return;
+      const y = get(r,'SeasonEnding');
+      (m[y] = m[y] || new Set()).add(get(r,'ResolvedPersonKey'));
+    });
+    return m;
+  })();
+
+  const U18_INVITE_SETS = (function(){
+    const m = {};
+    if(typeof TPE_U18_INVITES !== 'undefined'){
+      Object.keys(TPE_U18_INVITES).forEach(y=>{ m[y] = new Set(TPE_U18_INVITES[y]); });
+    }
+    return m;
+  })();
+
+  // 1 = advanced, 0 = did not, null = outcome not knowable yet
+  function advancementOutcome(row){
+    const lvl = levelOf(get(row,'ImportLabel'));
+    const year = parseInt(get(row,'SeasonEnding'), 10);
+    const key = get(row,'ResolvedPersonKey');
+    if(lvl === 'U15'){
+      const tgt = U1617_KEYS_BY_YEAR[String(year+1)];
+      if(!tgt) return null;
+      return tgt.has(key) ? 1 : 0;
+    }
+    if(lvl === 'U16-17'){
+      const tgt = U18_INVITE_SETS[String(year)];
+      if(!tgt) return null;
+      return tgt.has(key) ? 1 : 0;
+    }
+    return null;
+  }
+
+  function advancementLabels(level){
+    return level === 'U15'
+      ? { no:'Didn\u2019t advance to U16/17', yes:'Advanced to U16/17', shortNo:'Didn\u2019t advance', shortYes:'Advanced' }
+      : { no:'Not invited to U18', yes:'Invited to U18', shortNo:'Not invited', shortYes:'Invited' };
+  }
+
+  function percentile(sortedVals, p){
+    const k = (sortedVals.length - 1) * p;
+    const f = Math.floor(k), c = Math.ceil(k);
+    if(f === c) return sortedVals[f];
+    return sortedVals[f] + (sortedVals[c] - sortedVals[f]) * (k - f);
+  }
+
+  // Reference cohorts are pooled as OFFSETS from each cohort's own mean, then
+  // re-anchored to the selected player's camp. Raw pooling would bias players
+  // in later cohorts, since camp-wide metric levels drift year to year.
+  function computeAdvancementStats(metric, row){
+    const lvl = levelOf(get(row,'ImportLabel'));
+    const pos = get(row,'Position');
+    const playerLabel = get(row,'ImportLabel');
+
+    const labels = {};
+    RAW_ROWS.forEach(r=>{
+      const lab = get(r,'ImportLabel');
+      if(levelOf(lab) === lvl) labels[lab] = true;
+    });
+
+    const deltaYes = [], deltaNo = [], cohortYears = [];
+    Object.keys(labels).sort().forEach(lab=>{
+      const grp = RAW_ROWS.filter(r=> get(r,'ImportLabel') === lab && get(r,'Position') === pos);
+      const pts = [];
+      grp.forEach(r=>{
+        const v = getMetricValue(r, metric);
+        const o = advancementOutcome(r);
+        if(!isNaN(v) && o !== null) pts.push({v:v, o:o});
+      });
+      if(pts.length < 20) return;
+      const yes = pts.filter(p=>p.o===1).map(p=>p.v);
+      const no  = pts.filter(p=>p.o===0).map(p=>p.v);
+      if(yes.length < 5 || no.length < 5) return;
+      const all = pts.map(p=>p.v);
+      const mean = all.reduce((a,b)=>a+b,0)/all.length;
+      deltaYes.push(yes.reduce((a,b)=>a+b,0)/yes.length - mean);
+      deltaNo.push(no.reduce((a,b)=>a+b,0)/no.length - mean);
+      cohortYears.push(lab.substring(5,9));
+    });
+    if(!deltaYes.length) return null;
+
+    const own = RAW_ROWS
+      .filter(r=> get(r,'ImportLabel') === playerLabel && get(r,'Position') === pos)
+      .map(r=> getMetricValue(r, metric))
+      .filter(v=> !isNaN(v));
+    if(own.length < 5) return null;
+
+    const ownMean = own.reduce((a,b)=>a+b,0)/own.length;
+    const sorted = own.slice().sort((a,b)=>a-b);
+    const lo = percentile(sorted, 0.05), hi = percentile(sorted, 0.95);
+    const span = hi - lo;
+
+    const tickNo  = ownMean + deltaNo.reduce((a,b)=>a+b,0)/deltaNo.length;
+    const tickYes = ownMean + deltaYes.reduce((a,b)=>a+b,0)/deltaYes.length;
+    const selfValue = getMetricValue(row, metric);
+    if(isNaN(selfValue)) return null;
+
+    // Left edge is always the weaker end, whichever direction the metric runs.
+    function frac(v){
+      if(span <= 0) return 0.5;
+      const f = metric.higher ? (v - lo)/span : (hi - v)/span;
+      return Math.max(0, Math.min(1, f));
+    }
+    // "Better than the advancer average" in the metric's own direction.
+    const beatsYes = metric.higher ? (selfValue >= tickYes) : (selfValue <= tickYes);
+    const belowNo  = metric.higher ? (selfValue <= tickNo)  : (selfValue >= tickNo);
+
+    return {
+      cohortYears: cohortYears,
+      selfValue: selfValue,
+      selfFrac: frac(selfValue),
+      noFrac: frac(tickNo), yesFrac: frac(tickYes),
+      selfDisplay: metric.format === 'clock' ? secondsToClock(selfValue) : fmtMetricValue(selfValue, metric),
+      noDisplay:   metric.format === 'clock' ? secondsToClock(tickNo)    : fmtMetricValue(tickNo, metric),
+      yesDisplay:  metric.format === 'clock' ? secondsToClock(tickYes)   : fmtMetricValue(tickYes, metric),
+      tier: beatsYes ? 'green' : (belowNo ? 'red' : 'amber'),
+    };
+  }
+
+  // ---- Elite-commit basis ----
+  // Tier 1 = the four elite programs. Grad-year cutoffs differ by group on
+  // purpose: elite commitments for 2027 are already settled, while the
+  // uncommitted end for 2027 is still moving, so it stops at 2026.
+  function commitGroup(row){
+    const tier = get(row,'CommitTier');
+    const grad = parseFloat(get(row,'GradYr'));
+    if(isNaN(grad)) return null;
+    if(tier === '1' && grad <= 2027) return 'elite';
+    if(tier === '5' && grad <= 2026) return 'uncommitted';
+    return null;
+  }
+
+  const COMMIT_LABELS = { no:'Uncommitted', yes:'Elite D1 commits' };
+
+  // Elite-commit groups are far too thin inside any single camp (2-14 players),
+  // so instead of averaging per-camp group means we centre every player on
+  // their own camp+position mean and pool those deviations across all camps and
+  // levels. Same camp-effect removal, but every player counts.
+  const CAMP_POS_MEANS_CACHE = {};
+  function campPosMean(metric, importLabel, pos){
+    const ck = (metric.key || metric.raw) + '||' + importLabel + '||' + pos;
+    if(ck in CAMP_POS_MEANS_CACHE) return CAMP_POS_MEANS_CACHE[ck];
+    const vals = RAW_ROWS
+      .filter(r=> get(r,'ImportLabel') === importLabel && get(r,'Position') === pos)
+      .map(r=> getMetricValue(r, metric))
+      .filter(v=> !isNaN(v));
+    const m = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : NaN;
+    CAMP_POS_MEANS_CACHE[ck] = m;
+    return m;
+  }
+
+  function computeCommitStats(metric, row){
+    const pos = get(row,'Position');
+    const playerLabel = get(row,'ImportLabel');
+
+    const devs = { elite:[], uncommitted:[] };
+    RAW_ROWS.forEach(r=>{
+      if(get(r,'Position') !== pos) return;
+      const g = commitGroup(r);
+      if(!g) return;
+      const v = getMetricValue(r, metric);
+      if(isNaN(v)) return;
+      const m = campPosMean(metric, get(r,'ImportLabel'), pos);
+      if(isNaN(m)) return;
+      devs[g].push(v - m);
+    });
+    if(devs.elite.length < 10 || devs.uncommitted.length < 10) return null;
+
+    const own = RAW_ROWS
+      .filter(r=> get(r,'ImportLabel') === playerLabel && get(r,'Position') === pos)
+      .map(r=> getMetricValue(r, metric))
+      .filter(v=> !isNaN(v));
+    if(own.length < 5) return null;
+
+    const ownMean = own.reduce((a,b)=>a+b,0)/own.length;
+    const sorted = own.slice().sort((a,b)=>a-b);
+    const lo = percentile(sorted, 0.05), hi = percentile(sorted, 0.95);
+    const span = hi - lo;
+
+    const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+    const tickNo  = ownMean + mean(devs.uncommitted);
+    const tickYes = ownMean + mean(devs.elite);
+    const selfValue = getMetricValue(row, metric);
+    if(isNaN(selfValue)) return null;
+
+    function frac(v){
+      if(span <= 0) return 0.5;
+      const f = metric.higher ? (v - lo)/span : (hi - v)/span;
+      return Math.max(0, Math.min(1, f));
+    }
+    const beatsYes = metric.higher ? (selfValue >= tickYes) : (selfValue <= tickYes);
+    const belowNo  = metric.higher ? (selfValue <= tickNo)  : (selfValue >= tickNo);
+
+    return {
+      nYes: devs.elite.length, nNo: devs.uncommitted.length,
+      selfValue: selfValue, selfFrac: frac(selfValue),
+      noFrac: frac(tickNo), yesFrac: frac(tickYes),
+      selfDisplay: metric.format === 'clock' ? secondsToClock(selfValue) : fmtMetricValue(selfValue, metric),
+      noDisplay:   metric.format === 'clock' ? secondsToClock(tickNo)    : fmtMetricValue(tickNo, metric),
+      yesDisplay:  metric.format === 'clock' ? secondsToClock(tickYes)   : fmtMetricValue(tickYes, metric),
+      tier: beatsYes ? 'green' : (belowNo ? 'red' : 'amber'),
+    };
+  }
+
+  function buildCommitMetaHtml(row, pool, pos){
+    const posPlural = POSITION_LABELS_PLURAL[pos] || (pos + 's');
+    let nY = 0, nN = 0;
+    RAW_ROWS.forEach(r=>{
+      if(get(r,'Position') !== pos) return;
+      const g = commitGroup(r);
+      if(g === 'elite') nY++; else if(g === 'uncommitted') nN++;
+    });
+    let html = '<div class="compare-meta-title">Compared to:</div>';
+    html += '<div class="compare-meta-line">' + nY + ' ' + posPlural +
+            ' committed to a top-tier program (through 2027 grads) vs ' + nN +
+            ' still uncommitted (2026 grads or earlier).</div>';
+    html += '<div class="compare-meta-line">Pooled across all camps and age levels, each player measured against their own camp.</div>';
+    html += '<div class="compare-meta-line">Bar is scaled to this player\u2019s own camp (5th\u201395th percentile of ' +
+            pool.length + ' ' + posPlural + ').</div>';
+    const college = get(row,'CommitCollege');
+    const pinned = college
+      ? 'This player: committed to ' + college + '.'
+      : 'This player: no commitment on file.';
+    return { details: html, pinned: pinned };
+  }
+
+  function buildAdvancementMetaHtml(row, pool, pos, lvl, labels){
+    const posPlural = POSITION_LABELS_PLURAL[pos] || (pos + 's');
+    const nextLevel = lvl === 'U15' ? 'U16/17' : 'U18';
+    const timing = lvl === 'U15' ? 'the following year' : 'the same year';
+
+    // Which cohorts actually contributed reference averages.
+    const years = [];
+    const labelsSeen = {};
+    RAW_ROWS.forEach(r=>{
+      const lab = get(r,'ImportLabel');
+      if(levelOf(lab) !== lvl || labelsSeen[lab]) return;
+      labelsSeen[lab] = true;
+      const grp = RAW_ROWS.filter(x=> get(x,'ImportLabel') === lab && get(x,'Position') === pos);
+      let yes = 0, known = 0;
+      grp.forEach(x=>{ const o = advancementOutcome(x); if(o !== null){ known++; if(o) yes++; } });
+      if(known >= 20 && yes >= 5 && (known - yes) >= 5) years.push(lab.substring(5,9));
+    });
+    years.sort();
+
+    let html = '<div class="compare-meta-title">Compared to:</div>';
+    html += '<div class="compare-meta-line">' + posPlural + ' who did and didn\u2019t reach ' +
+            nextLevel + ' ' + timing + ', from the ' + years.join(', ') + ' ' + lvl + ' camps.</div>';
+    html += '<div class="compare-meta-line">Bar is scaled to this player\u2019s own camp (5th\u201395th percentile of ' +
+            pool.length + ' ' + posPlural + ').</div>';
+
+    const own = advancementOutcome(row);
+    const pinned = own === null
+      ? '<span class="pinned-soft">This camp\u2019s outcome isn\u2019t known yet \u2014 referenced to previous years\u2019 advancement data.</span>'
+      : 'This player: ' + (own ? labels.yes : labels.no) + '.';
+    return { details: html, pinned: pinned };
+  }
+
+  // Unfiltered peer group: same exact camp instance (ImportLabel encodes both
+  // the year and the birth-year cohort) and same position, since offense/
+  // defense skater metrics aren't comparable across F/D or against goalies.
+  function getBasePool(row){
+    const position = get(row,'Position');
+    const importLabel = get(row,'ImportLabel');
+    return categoryRows.filter(r =>
+      get(r,'ImportLabel') === importLabel && get(r,'Position') === position
+    );
+  }
+
+  // Grad-year filter narrows the peer group. Empty selection = everyone. The
+  // selected player is always kept, even if their own grad year is unticked,
+  // so their bars still render.
+  function getComparisonPool(row){
+    const base = getBasePool(row);
+    if(!gradFilter.size) return base;
+    return base.filter(r => r === row || gradFilter.has(get(r,'GradYr')));
+  }
+
+  // Builds the "Compared to:" note, broken out per camp instance (ImportLabel)
+  // present in the pool, e.g. one line per year/cohort when comparing across
+  // "All U16/17".
+  function buildCompareMetaHtml(pool, pos){
+    const counts = {};
+    pool.forEach(r=>{
+      const label = get(r,'ImportLabel');
+      counts[label] = (counts[label] || 0) + 1;
+    });
+    const labels = Object.keys(counts).sort((a,b)=>{
+      const seasonA = parseInt((a.match(/(\d{4})/)||[])[1] || 0, 10);
+      const seasonB = parseInt((b.match(/(\d{4})/)||[])[1] || 0, 10);
+      return seasonA - seasonB;
+    });
+
+    const posPlural = POSITION_LABELS_PLURAL[pos] || (pos + 's');
+    let html = '<div class="compare-meta-title">Compared to:</div>';
+    labels.forEach(label=>{
+      html += '<div class="compare-meta-line">' + counts[label] + ' ' + posPlural +
+        ' at ' + label + '.</div>';
+    });
+    if(pool.length < 10){
+      html += '<div class="compare-meta-caution">Small sample — interpret with caution.</div>';
+    }
+    return { details: html, pinned: '' };
+  }
+
+  function computeMetricStats(metric, pool, selectedRow){
+    const entries = pool.map(r => ({
+      value: getMetricValue(r, metric),
+      isSelf: r === selectedRow,
+      row: r
+    })).filter(e => !isNaN(e.value));
+
+    if(entries.length === 0) return null;
+
+    // Sort ascending by "goodness" (worst first, best last), regardless of
+    // whether higher or lower raw values are actually better. Ranking always
+    // uses the underlying rate/percent value (the true skill-normalized
+    // quantity), even for metrics that get displayed as a converted time.
+    const comparator = metric.higher
+      ? (a,b) => a.value - b.value
+      : (a,b) => b.value - a.value;
+    entries.sort(comparator);
+
+    const n = entries.length;
+    const k = Math.min(5, n);
+    const worstSlice = entries.slice(0, k);
+    const bestSlice = entries.slice(-k);
+
+    const weakAvg = average(worstSlice.map(e=>e.value));
+    const strongAvg = average(bestSlice.map(e=>e.value));
+
+    const selfIndex = entries.findIndex(e => e.isSelf);
+    let selfValue = null, valueFraction = null;
+    if(selfIndex >= 0){
+      selfValue = entries[selfIndex].value;
+      // Where selfValue sits between weakAvg (0) and strongAvg (1), linearly.
+      // This is what actually gets drawn on the track, so it must be driven
+      // by the same two numbers shown at the track's ends — a rank-based
+      // percentile can disagree with those numbers and looks broken.
+      if(strongAvg === weakAvg){
+        valueFraction = 0.5;
+      } else {
+        valueFraction = (selfValue - weakAvg) / (strongAvg - weakAvg);
+        valueFraction = Math.max(0, Math.min(1, valueFraction));
+      }
+    }
+
+    let weakDisplay, strongDisplay, selfDisplay = null;
+    if(metric.format === 'clock'){
+      weakDisplay = secondsToClock(weakAvg);
+      strongDisplay = secondsToClock(strongAvg);
+      if(selfIndex >= 0){
+        selfDisplay = secondsToClock(selfValue);
+      }
+    } else {
+      weakDisplay = fmtMetricValue(weakAvg, metric);
+      strongDisplay = fmtMetricValue(strongAvg, metric);
+      if(selfIndex >= 0){
+        selfDisplay = fmtMetricValue(selfValue, metric);
+      }
+    }
+
+    return {n, weakDisplay, strongDisplay, selfValue, selfDisplay, valueFraction};
+  }
+
+  function tierFor(valueFraction){
+    if(valueFraction === null) return 'na';
+    if(valueFraction >= 0.67) return 'green';
+    if(valueFraction <= 0.33) return 'red';
+    return 'amber';
+  }
+
+  // Renders the composite view: one weighted bar per category, then the
+  // consolidated score. Always camp-relative (z-scores need a single pool), so
+  // the comparison-basis dropdown only affects the Metrics view.
+  function renderSummary(row, pool, pos){
+    const zTable = buildZTable(pool, pos);
+    const w = weights[pos];
+    const cats = categoriesFor(pos);
+    const selfZ = zTable.get(row) || {};
+
+    // Bars run 5th -> 95th percentile of the pool. The end VALUES aren't shown
+    // (an averaged z-score means nothing to a reader) — the labels carry it.
+    function sortedScores(scoreFn){
+      const vals = [];
+      pool.forEach(r=>{
+        const v = scoreFn(zTable.get(r) || {});
+        if(v !== null && !isNaN(v)) vals.push(v);
+      });
+      return vals.sort((a,b)=>a-b);
+    }
+    function barHtml(selfVal, sorted, display){
+      if(selfVal === null || sorted.length < 2) return '<div class="na-row">Not enough data.</div>';
+      const lo = percentileValue(sorted, 0.05), hi = percentileValue(sorted, 0.95);
+      const span = hi - lo;
+      let frac = span > 0 ? (selfVal - lo)/span : 0.5;
+      frac = Math.max(0, Math.min(1, frac));
+      const inset = 8 + frac * 84;
+      return '<div class="track">' +
+             '<div class="badge tier-' + tierFor(frac) + '" style="left:' + inset.toFixed(1) + '%;">' +
+             display + '</div></div>';
+    }
+
+    let html = '';
+    html += '<div class="cat-head-row">' +
+              '<div class="cat-row-label"></div>' +
+              '<div class="cat-head-ends">' +
+                '<span class="cat-head-label">' +
+                  '<span class="lbl-full">5th percentile</span>' +
+                  '<span class="lbl-short">5th %</span></span>' +
+                '<span class="spacer"></span>' +
+                '<span class="cat-head-label">' +
+                  '<span class="lbl-full">95th percentile</span>' +
+                  '<span class="lbl-short">95th %</span></span>' +
+              '</div>' +
+              '<div class="cat-head-weight">' +
+                '<span class="lbl-full">% weighting</span>' +
+                '<span class="lbl-short">Weight</span></div>' +
+            '</div>';
+
+    cats.forEach(cat=>{
+      const scoreFn = rz => categoryZ(rz, pos, cat);
+      const sorted = sortedScores(scoreFn);
+      const mine = scoreFn(selfZ);
+      const wt = Math.round(w[cat] || 0);
+      html += '<div class="cat-row">';
+      html += '<div class="cat-row-label">' + cat + '</div>';
+      html += '<div class="cat-row-track">' +
+                barHtml(mine, sorted, mine === null ? '\u2014' : zToIndex(mine).toFixed(0)) +
+              '</div>';
+      html += '<div class="cat-row-weight">' +
+                '<input type="range" class="wslider" min="0" max="100" step="1" value="' + wt +
+                '" data-cat="' + cat.replace(/"/g,'&quot;') + '" aria-label="' + cat + ' weight">' +
+                '<div class="wval">' + wt + '%</div>' +
+              '</div>';
+      html += '</div>';
+    });
+
+    html += '<div class="reset-row"><span class="spacer"></span>' +
+            '<button type="button" class="weights-reset">Reset</button></div>';
+
+    const compFn = rz => compositeZ(rz, pos, w);
+    const compSorted = sortedScores(compFn);
+    const myComp = compFn(selfZ);
+    const myTier = myComp === null ? '\u2014'
+                 : tierFromPercentile(percentileOf(compSorted, myComp));
+    html += '<div class="composite-block">';
+    html += '<div class="composite-title">Composite score</div>';
+    html += '<div class="cat-row composite-row">' +
+              '<div class="cat-row-label"></div>' +
+              '<div class="cat-row-track">' +
+                barHtml(myComp, compSorted, myComp === null ? '\u2014' : zToIndex(myComp).toFixed(0)) +
+              '</div>' +
+              '<div class="composite-tier">' + myTier + '</div>' +
+            '</div>';
+    html += '<div class="tier-scope">Tier is relative to ' + (pos === 'D' ? 'defenders' : 'forwards') +
+            (gradFilter.size ? ' in the selected grad years' : '') + ' at this camp.</div>';
+    html += '</div>';
+
+    html += '<button type="button" class="note-toggle" aria-expanded="' + summaryNoteOpen + '">' +
+            '<span>Details</span><span class="meta-chevron">\u25be</span></button>';
+    html += '<div class="summary-note' + (summaryNoteOpen ? '' : ' collapsed') + '">' +
+            'Score is an index centred on 50 for this camp (~15 points per standard deviation), ' +
+            'built from z-scores within this camp and position. By rank within that group, Tier 1 is the top 10%, Tier 2 the next 25%, Tier 3 the next 45% and Tier 4 the bottom 20%. ' +
+            'A tier describes this camp only and is not comparable across camps. Tiers are the honest ' +
+            'resolution here \u2014 sample sizes support separating groups, not exact ranks.</div>';
+
+    summaryTable.innerHTML = html;
+  }
+
+  function renderComparison(row){
+    const pos = get(row,'Position');
+
+    if(pos === 'G'){
+      compareMeta.textContent = '';
+      summaryTable.innerHTML = '';
+      compareTable.innerHTML = '<div class="compare-note">This metric set is skater-specific — goalie comparisons are coming in a future update.</div>';
+      fullListSection.style.display = 'none';
+      return;
+    }
+
+    const basis = compareBasis.value;
+    const KNOWN_BASES = ['same_camp','progressed','elite_commit'];
+    if(KNOWN_BASES.indexOf(basis) === -1){
+      compareTable.innerHTML = '<div class="compare-note">This comparison basis isn\'t available yet.</div>';
+      fullListSection.style.display = 'none';
+      return;
+    }
+
+    const isAdv = (basis === 'progressed');
+    const isCommit = (basis === 'elite_commit');
+    const isTickMode = isAdv || isCommit;
+    const lvl = levelOf(get(row,'ImportLabel'));
+    const tickLabels = isCommit ? COMMIT_LABELS : advancementLabels(lvl);
+
+    // Rebuild the grad-year options for this player's camp before pooling,
+    // so stale selections from a previous camp get pruned.
+    refreshGradOptions(row);
+
+    // The advancement bar is scaled to the player's own camp (5th-95th pct),
+    // with the two group averages drawn as ticks inside it. Those averages sit
+    // far too close together to work as the bar's endpoints.
+    const pool = getComparisonPool(row);
+    const metaParts = isAdv ? buildAdvancementMetaHtml(row, pool, pos, lvl, tickLabels)
+                    : isCommit ? buildCommitMetaHtml(row, pool, pos)
+                    : buildCompareMetaHtml(pool, pos);
+    compareMeta.innerHTML = metaParts.details;
+    comparePinned.innerHTML = metaParts.pinned || '';
+
+    if(viewMode === 'composite'){
+      compareTable.innerHTML = '';
+      renderSummary(row, pool, pos);
+      fullListSection.style.display = 'block';
+      buildFullListTable(pool, row, pos);
+      return;
+    }
+    summaryTable.innerHTML = '';
+
+    const metricConfig = METRIC_CONFIG_BY_POSITION[pos] || METRIC_CONFIG_BY_POSITION.F;
+
+    let html = '';
+    if(isTickMode){
+      html += '<div class="scale-header">' +
+              '<div class="scale-header-label"></div>' +
+              '<div class="scale-header-ends">' +
+                '<span class="scale-end weak">Weaker</span>' +
+                '<span class="tick-legend">' +
+                  '<span class="tick-key"><span class="tick-swatch tick-no"></span>' + tickLabels.no + ' avg</span>' +
+                  '<span class="tick-key"><span class="tick-swatch tick-yes"></span>' + tickLabels.yes + ' avg</span>' +
+                '</span>' +
+                '<span class="scale-end strong">Stronger</span>' +
+              '</div></div>';
+    } else {
+      // Column headers explaining what the two numbers flanking each track are —
+      // helps read cases where a player sits outside the bottom-5/top-5 range.
+      html += '<div class="scale-header">' +
+              '<div class="scale-header-label"></div>' +
+              '<div class="scale-header-ends">' +
+                '<span class="scale-end weak">Bottom 5 avg</span>' +
+                '<span class="scale-end-spacer"></span>' +
+                '<span class="scale-end strong">Top 5 avg</span>' +
+              '</div></div>';
+    }
+    // Footnote symbols are assigned in first-appearance order across the whole
+    // card, so the same caveat keeps one symbol wherever it's referenced.
+    const noteSymbols = {};
+    const SYMBOLS = ['*','†','‡'];
+    metricConfig.forEach(catGroup=>{
+      catGroup.subcats.forEach(sg=> sg.metrics.forEach(m=>{
+        if(m.note && !(m.note in noteSymbols)){
+          noteSymbols[m.note] = SYMBOLS[Object.keys(noteSymbols).length] || '*';
+        }
+      }));
+    });
+
+    metricConfig.forEach(catGroup=>{
+      html += '<div class="cat-header">' + catGroup.category + '</div>';
+      const notesUsedHere = [];
+      catGroup.subcats.forEach((subGroup, subIdx)=>{
+        if(subGroup.sub){
+          const dividerClass = subIdx > 0 ? ' divider' : '';
+          html += '<div class="sub-header' + dividerClass + '">' + subGroup.sub + '</div>';
+        }
+        subGroup.metrics.forEach(metric=>{
+          const mark = metric.note ? '<sup class="fn-mark">' + noteSymbols[metric.note] + '</sup>' : '';
+          if(metric.note && notesUsedHere.indexOf(metric.note) === -1) notesUsedHere.push(metric.note);
+
+          if(isTickMode){
+            const a = isCommit ? computeCommitStats(metric, row)
+                               : computeAdvancementStats(metric, row);
+            html += '<div class="metric-row">';
+            html += '<div class="metric-label">' + metric.label + mark + '</div>';
+            if(!a){
+              html += '<div class="na-row">Not enough data for this player/metric.</div>';
+            } else {
+              const inset = f => (8 + f * 84).toFixed(1);
+              html += '<div class="metric-track-wrap">';
+              html += '<span class="track-end weak"></span>';
+              html += '<div class="track">';
+              html += '<div class="tick tick-no" style="left:' + inset(a.noFrac) + '%;" title="' +
+                      tickLabels.no + ' avg: ' + a.noDisplay + '"></div>';
+              html += '<div class="tick tick-yes" style="left:' + inset(a.yesFrac) + '%;" title="' +
+                      tickLabels.yes + ' avg: ' + a.yesDisplay + '"></div>';
+              html += '<div class="badge tier-' + a.tier + '" style="left:' + inset(a.selfFrac) + '%;">' +
+                      a.selfDisplay + '</div>';
+              html += '</div>';
+              html += '<span class="track-end strong"></span>';
+              html += '</div>';
+            }
+            html += '</div>';
+            return;
+          }
+
+          const stats = computeMetricStats(metric, pool, row);
+          html += '<div class="metric-row">';
+          html += '<div class="metric-label">' + metric.label + mark + '</div>';
+          if(!stats || stats.selfValue === null){
+            html += '<div class="na-row">Not enough data for this player/metric.</div>';
+          } else {
+            const tier = tierFor(stats.valueFraction);
+            // Inset the badge's travel range slightly so it never sits flush
+            // against the track ends (which would crowd the weak/strong labels).
+            const insetPct = 8 + stats.valueFraction * 84;
+            html += '<div class="metric-track-wrap">';
+            html += '<span class="track-end weak">' + stats.weakDisplay + '</span>';
+            html += '<div class="track">';
+            html += '<div class="badge tier-' + tier + '" style="left:' + insetPct.toFixed(1) + '%;">' +
+              stats.selfDisplay + '</div>';
+            html += '</div>';
+            html += '<span class="track-end strong">' + stats.strongDisplay + '</span>';
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+      });
+      if(isAdv && catGroup.category === 'Passing'){
+        html += '<div class="cat-note">Note: passing accuracy does not separate for advancement.</div>';
+      }
+      notesUsedHere.forEach(n=>{
+        html += '<div class="fn-text"><span class="fn-mark">' + noteSymbols[n] + '</span> ' +
+          FOOTNOTES[n] + '</div>';
+      });
+    });
+
+    compareTable.innerHTML = html;
+
+    fullListSection.style.display = 'block';
+    buildFullListTable(pool, row, pos);
+  }
+
+  // Full-list sort state. colIdx -1 = Name column; otherwise index into
+  // flatMetrics. null means "use the default column", resolved per position
+  // since the metric's index differs between the F and D sets.
+  const DEFAULT_SORT_LABEL = 'Possession time';
+  let flSortCol = null, flSortDir = 1;
+  let flLastPool = null, flLastSelected = null, flLastPos = null;
+
+  fullListTableWrap.addEventListener('click', (e)=>{
+    const th = e.target.closest('th.sortable');
+    if(!th) return;
+    const idx = parseInt(th.dataset.col, 10);
+    // flSortCol is null until the user picks a column, so compare against the
+    // default that's actually being displayed — otherwise the first click on
+    // the default column would fail to flip direction.
+    const flatMetrics = FLAT_METRICS_BY_POSITION[flLastPos] || FLAT_METRICS_BY_POSITION.F;
+    let shown = flSortCol;
+    if(shown === null){
+      const i = flatMetrics.findIndex(m=> m.label === DEFAULT_SORT_LABEL);
+      shown = (i === -1) ? -1 : i;
+    }
+    if(shown === idx){
+      flSortDir = -flSortDir;
+    } else {
+      flSortCol = idx;
+      // Names read best A-Z first; metrics read best best-first.
+      flSortDir = 1;
+    }
+    flSortCol = (flSortCol === null) ? shown : flSortCol;
+    if(flLastPool) buildFullListTable(flLastPool, flLastSelected, flLastPos);
+  });
+
+  function buildCompositeListTable(pool, selectedRow, pos){
+    const zTable = buildZTable(pool, pos);
+    const w = weights[pos];
+    const scored = pool.map(r=>{
+      const z = compositeZ(zTable.get(r) || {}, pos, w);
+      return {row:r, z:z};
+    });
+    // Highest score first; players with no score sink to the bottom.
+    scored.sort((a,b)=>{
+      if(a.z === null && b.z === null) return get(a.row,'FullName').localeCompare(get(b.row,'FullName'));
+      if(a.z === null) return 1;
+      if(b.z === null) return -1;
+      return b.z - a.z;
+    });
+
+    const sortedZ = scored.filter(e=>e.z !== null).map(e=>e.z).sort((a,b)=>a-b);
+    let html = '<table><thead><tr><th>Name</th><th>Score</th><th>Tier</th></tr></thead><tbody>';
+    scored.forEach((e)=>{
+      const r = e.row;
+      const key = get(r,'ResolvedPersonKey') || get(r,'FullName');
+      const name = get(r,'FullName');
+      const isActive = r === selectedRow;
+      html += '<tr class="' + (isActive ? 'active-player' : '') + '">';
+      html += '<td><button type="button" class="player-link" data-key="' +
+        key.replace(/"/g,'&quot;') + '" data-name="' + name.replace(/"/g,'&quot;') + '">' +
+        name + '</button></td>';
+      html += '<td>' + (e.z === null ? '—' : zToIndex(e.z).toFixed(0)) + '</td>';
+      html += '<td>' + (e.z === null ? '—' : tierFromPercentile(percentileOf(sortedZ, e.z))) + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    fullListTableWrap.innerHTML = html;
+    fullListTableWrap.style.display = fullListExpanded ? 'block' : 'none';
+    fullListToggle.setAttribute('aria-expanded', String(fullListExpanded));
+  }
+
+  function buildFullListTable(pool, selectedRow, pos){
+    flLastPool = pool; flLastSelected = selectedRow; flLastPos = pos;
+
+    // Composite view gets a stripped table: name + composite score only, ranked.
+    if(viewMode === 'composite'){
+      buildCompositeListTable(pool, selectedRow, pos);
+      return;
+    }
+
+    const flatMetrics = FLAT_METRICS_BY_POSITION[pos] || FLAT_METRICS_BY_POSITION.F;
+
+    // Resolve the default column for this position the first time we render.
+    // Falls back to the name column if the default metric isn't in this set.
+    let sortCol = flSortCol;
+    if(sortCol === null){
+      const i = flatMetrics.findIndex(m=> m.label === DEFAULT_SORT_LABEL);
+      sortCol = (i === -1) ? -1 : i;
+    }
+
+    const sortedPool = pool.slice().sort((a,b)=>{
+      if(sortCol === -1){
+        return get(a,'FullName').localeCompare(get(b,'FullName')) * flSortDir;
+      }
+      const metric = flatMetrics[sortCol];
+      const va = getMetricValue(a, metric), vb = getMetricValue(b, metric);
+      // Missing values always sink to the bottom regardless of direction.
+      const na = isNaN(va), nb = isNaN(vb);
+      if(na && nb) return get(a,'FullName').localeCompare(get(b,'FullName'));
+      if(na) return 1;
+      if(nb) return -1;
+      // Default (dir=1) puts the BEST value first, honouring metric.higher.
+      const cmp = metric.higher ? (vb - va) : (va - vb);
+      return cmp * flSortDir;
+    });
+
+    const arrow = (idx)=>{
+      if(sortCol !== idx) return '<span class="sort-arrow"></span>';
+      return '<span class="sort-arrow active">' + (flSortDir === 1 ? '▲' : '▼') + '</span>';
+    };
+
+    let html = '<table><thead><tr>';
+    html += '<th class="sortable" data-col="-1">Name' + arrow(-1) + '</th>';
+    flatMetrics.forEach((metric, i)=>{
+      html += '<th class="sortable" data-col="' + i + '">' + metric.label + arrow(i) + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+
+    sortedPool.forEach(r=>{
+      const key = get(r,'ResolvedPersonKey') || get(r,'FullName');
+      const name = get(r,'FullName');
+      const isActive = r === selectedRow;
+      html += '<tr class="' + (isActive ? 'active-player' : '') + '">';
+      html += '<td><button type="button" class="player-link" data-key="' +
+        key.replace(/"/g,'&quot;') + '" data-name="' + name.replace(/"/g,'&quot;') + '">' +
+        name + '</button></td>';
+      flatMetrics.forEach(metric=>{
+        html += '<td>' + formatSingleValue(r, metric) + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+
+    fullListTableWrap.innerHTML = html;
+    // Preserve whatever expand/collapse state the user already had.
+    fullListTableWrap.style.display = fullListExpanded ? 'block' : 'none';
+    fullListToggle.setAttribute('aria-expanded', String(fullListExpanded));
+  }
+
+})();
+</script>
+
+</body>
+</html>

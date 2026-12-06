@@ -1,0 +1,213 @@
+/* hubteam.css -- styles for the "Team TPE data" card in teamview.html. Every selector is scoped under .ht-card. */
+.ht-card{margin-top:20px}
+.ht-card .ht-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;user-select:none}
+.ht-card .ht-head h2{margin:0;font-size:16px;font-weight:700}
+.ht-card .ht-sub{font-size:12px;font-weight:400;color:var(--ink-soft);margin-left:6px}
+.ht-card .ht-chev{color:var(--ink-soft);transition:transform .15s}
+.ht-card.open .ht-chev{transform:rotate(180deg)}
+.ht-card .ht-body{display:none;padding:0 16px 16px;border-top:1px solid var(--line)}
+.ht-card.open .ht-body{display:block}
+.ht-card .ht-low{color:#c1503f;font-weight:700}
+.ht-card .ht-load{color:var(--accent);text-decoration:underline;font-weight:400;white-space:nowrap}
+.ht-card .ht-note{padding:16px 0;color:var(--ink-soft);font-style:italic}
+.ht-card .ht-toolbar{display:flex;align-items:center;gap:14px;padding:12px 0 4px;flex-wrap:wrap}
+.ht-card .ht-lownote{font-size:12.5px;color:var(--ink-soft)}
+.ht-card .ht-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ht-card .ht-seg button{font:inherit;font-size:12.5px;padding:5px 14px;border:0;background:#fff;color:var(--ink-soft);cursor:pointer}
+.ht-card .ht-seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.ht-card .ht-block{margin-top:18px}
+.ht-card .ht-block h3{margin:0 0 8px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.ht-card .ht-row{display:flex;align-items:flex-start;gap:18px}
+.ht-card .ht-tablewrap{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
+.ht-card .ht-scroll{overflow-x:auto;border-radius:12px}
+.ht-card .ht-tbl{border-collapse:collapse;width:100%;font-size:12.5px}
+.ht-card .ht-tbl th,.ht-card .ht-tbl td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ht-card .ht-tbl tbody tr:last-child td{border-bottom:0}
+.ht-card .ht-tbl th{position:sticky;top:0;background:var(--surface);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);cursor:pointer}
+.ht-card .ht-tbl th:hover{color:var(--ink)}
+.ht-card .ht-tbl th.sorted{color:var(--accent)}
+.ht-card .ht-tbl th .ar{font-size:9px;margin-left:2px}
+.ht-card .ht-tbl th.ht-pl,.ht-card .ht-tbl td.ht-pl{text-align:left;position:sticky;left:0;background:#fff;z-index:1;font-weight:600}
+.ht-card .ht-tbl th.ht-pl{background:var(--surface);z-index:2;cursor:default}
+.ht-card .ht-tbl td.num{font-variant-numeric:tabular-nums}
+.ht-card .ht-pl a{color:var(--ink);text-decoration:underline;text-decoration-color:#c9ced6;text-underline-offset:2px}
+.ht-card .ht-pl a:hover{color:var(--accent)}
+.ht-card .ht-nolink{color:var(--ink)}
+.ht-card .ht-jn{color:var(--ink-soft);font-weight:400;font-size:11px;margin-right:5px}
+.ht-card .ht-picker{width:270px;flex:0 0 270px;height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);padding:14px 16px}
+.ht-card .ht-picker h4{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ht-card .ht-cat{margin-bottom:14px}
+.ht-card .ht-cat-t{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:4px}
+.ht-card .ht-picker label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-soft);padding:3px 0;cursor:pointer}
+.ht-card .ht-picker label:hover{color:var(--ink)}
+.ht-card .ht-picker input{accent-color:var(--accent);width:14px;height:14px;flex-shrink:0;margin:0}
+@media (max-width:900px){
+  .ht-card .ht-row{flex-direction:column}
+  .ht-card .ht-tablewrap{width:100%}
+  .ht-card .ht-picker{width:100%;flex:1 1 auto;height:auto;max-height:320px}
+}
+/* Ice time card (bars) */
+.ht-viz .ht-head.ht-static{cursor:default}
+.ht-viz .ht-viz-in{display:flex;gap:28px;padding-top:12px}
+.ht-viz .ht-chart{flex:1 1 0;min-width:0}
+.ht-viz .ht-chart-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ht-viz .ht-chart-h h3{margin:0;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.ht-viz .ht-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ht-viz .ht-seg button{font:inherit;font-size:12px;padding:4px 11px;border:0;background:#fff;color:var(--ink-soft);cursor:pointer}
+.ht-viz .ht-seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.ht-viz .ht-bar{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12.5px}
+.ht-viz .ht-bar-n{flex:0 0 130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht-viz .ht-bar-t{flex:1 1 auto;height:14px;background:var(--surface);border-radius:4px;overflow:hidden}
+.ht-viz .ht-bar-f{display:block;height:100%;background:var(--accent);border-radius:4px}
+.ht-viz .ht-bar-v{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+@media (max-width:900px){ .ht-viz .ht-viz-in{flex-direction:column} .ht-viz .ht-bar-n{flex-basis:100px} }
+/* Team Data card (tpe.html) */
+#hubData.card{padding:0}
+.hd-controls{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0 8px}
+.hd-team{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hd-combo{position:relative;flex:1 1 320px;max-width:460px}
+.hd-combo input{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.hd-list{position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(16,24,40,.12);max-height:280px;overflow-y:auto;display:none}
+.hd-list.open{display:block}
+.hd-item{padding:7px 10px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.hd-item:hover{background:#f9fafb}
+.hd-warn{color:#c1503f;font-size:12.5px;font-weight:600}
+.hd-layout{display:flex;gap:18px;align-items:flex-start;padding-top:6px}
+/* chart box mirrors the picker box: same border, radius, padding, title style, and stretches to the same height */
+.hd-layout{align-items:stretch}
+.hd-chart{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);padding:14px 16px}
+.hd-chart .ht-chart{position:sticky;top:64px}
+.hd-chart .ht-chart-h{display:block;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hd-chart .ht-chart-h h3{margin:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--ink)}
+.hd-layout .ht-picker{width:540px;flex:0 0 540px;height:auto;overflow:visible;column-count:2;column-gap:24px}
+.hd-layout .ht-picker h4{column-span:all}
+.hd-layout .ht-cat{break-inside:avoid}
+@media (max-width:900px){ .hd-layout{flex-direction:column} .hd-layout .ht-picker{width:100%;flex:1 1 auto;column-count:1;max-height:320px;overflow-y:auto} .hd-chart{width:100%} .hd-chart .ht-chart{position:static} }
+/* 2-variable scatter */
+.hd-plot.hd-chart{flex:none;width:100%}
+.hd-plot .ht-chart{position:static}
+.hd-xy{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 8px}
+.hd-xy label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.hd-xy select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:260px}
+.hd-scatter{display:block;width:100%;height:auto}
+.hd-grid{stroke:#eef0f3;stroke-width:1}
+.hd-axis{stroke:#c9ced6;stroke-width:1}
+.hd-tick{font-size:11px;fill:#6b7280}
+.hd-axt{font-size:12px;fill:#15181d;font-weight:600}
+.hd-dot{fill:#1d4ed8;fill-opacity:.85;stroke:#fff;stroke-width:1.5}
+.hd-lab{font-size:11px;fill:#15181d}
+.hd-skip{margin-top:6px;font-size:12px;color:#6b7280}
+/* Team Data: Team / Season / Level selectors, X dropdown under the plot */
+.hd-team{align-items:flex-end;gap:14px}
+.hd-field{display:flex;flex-direction:column;gap:4px}
+.hd-field>label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.hd-combo-wrap{flex:1 1 300px;max-width:420px}
+.hd-dd{position:relative}
+.hd-ddb{font:inherit;font-size:13px;padding:8px 28px 8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;min-width:140px;text-align:left;position:relative}
+.hd-ddb::after{content:"\25BE";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}
+.hd-ddp{position:absolute;left:0;top:100%;margin-top:2px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(16,24,40,.12);padding:6px 4px;min-width:190px;display:none}
+.hd-dd.open .hd-ddp{display:block}
+.hd-ddp label{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.hd-ddp label:hover{background:#f9fafb}
+.hd-ddp .hd-all{border-bottom:1px solid var(--line);margin-bottom:3px;font-weight:600}
+.hd-ddp input{accent-color:var(--accent);margin:0}
+.hd-warn{margin:0 0 8px}
+.hd-warn:empty{display:none}
+.hd-xsel{display:flex;justify-content:center;margin-top:2px}
+.hd-xsel label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.hd-xsel select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:260px}
+/* the old .hd-combo rule gave it flex-basis 320px, which became a 320px HEIGHT inside the column-direction .hd-field */
+.hd-combo-wrap .hd-combo{flex:none;max-width:none;width:100%}
+
+/* Team Data tab: clickable team grid grouped by level (like the Teams page) */
+.hd-grid-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 12px;align-items:start}
+.hd-lvl{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.hd-lvl-h{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.hd-lvl-h span:last-child{font-weight:400;color:var(--ink-soft);text-transform:none;letter-spacing:0}
+.hd-lvl-b{max-height:300px;overflow-y:auto}
+.hd-lvl-b .hd-item{border-bottom:1px solid #f1f3f5}
+.hd-lvl-b .hd-item.sel{background:var(--accent);color:#fff;font-weight:600}
+.hd-lvl-b .hd-item.sel .ht-low{color:#fff}
+
+/* "All" position: forwards and defense charts stacked separately */
+.hd-multi .ht-chart{position:static!important}
+.hd-multi .ht-chart + .ht-chart{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* ---- hubice.js: Ice time card + Game data card (teamview.html) ---- */
+.ht-sc .ht-note,.ht-gd .ht-note{padding:12px 0}
+.hi-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0 6px}
+.hi-src{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.hi-src b{font-weight:700;color:var(--ink-soft)}
+.hi-src input{accent-color:var(--accent);margin:0}
+.hi-src.hi-off{opacity:.5;cursor:default}
+.hi-hint{font-size:12px;color:var(--ink-soft)}
+.hi-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media (max-width:900px){ .hi-cols{grid-template-columns:1fr} }
+.hi-sec h3{margin:8px 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between}
+.hi-gph{font-weight:400;color:var(--ink-soft);width:26px;text-align:right}
+.hi-row{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:12.5px}
+.hi-j{flex:0 0 22px;text-align:right;font-style:italic;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.hi-n{flex:0 0 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi-bar{flex:1 1 auto;display:flex;height:14px;background:var(--surface);border-radius:4px;overflow:hidden}
+.hi-es,.hi-pp,.hi-pk{display:block;height:100%}
+.hi-es{background:var(--accent)} .hi-pp{background:#2f9e6b} .hi-pk{background:#8da6e8}
+.hi-v{flex:0 0 40px;text-align:right;font-variant-numeric:tabular-nums}
+.hi-gp{flex:0 0 26px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.hi-thin{opacity:.55}
+.hi-unm,.ht-viz .ht-bar.hi-unm{opacity:.5;font-style:italic}
+.hi-foot{margin-top:10px;font-size:12px;color:var(--ink-soft)}
+.hi-foot .hi-k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.hi-tiles{display:flex;gap:12px;flex-wrap:wrap;padding:12px 0}
+.hi-tile{font:inherit;display:flex;flex-direction:column;align-items:flex-start;min-width:140px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);cursor:pointer;text-align:left}
+.hi-tile.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.hi-tile.hi-off{opacity:.5;cursor:default}
+.hi-tn{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.hi-tc{font-size:26px;font-weight:800;line-height:1.1}
+.hi-ts{font-size:12px;color:var(--ink-soft)}
+
+/* ---- hubice.js: Scouting report card ---- */
+.ht-sc .ht-note{padding:12px 0}
+.sc-sec{margin-top:14px}
+.sc-sec h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:baseline;gap:10px}
+.sc-hint{font-weight:400;font-size:11.5px;color:var(--ink-soft);text-transform:none;letter-spacing:0}
+.sc-key{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f1f3f5;font-size:13px;flex-wrap:wrap}
+.sc-key:last-child{border-bottom:0}
+.sc-kn{font-weight:400}
+.sc-why{color:var(--ink-soft);font-size:12.5px;flex:1 1 260px}
+.sc-tags{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sc-commit{font-size:12px}
+.sc-scroll{overflow-x:auto}
+.sc-tbl{width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
+.sc-tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sc-tbl td{padding:3px 8px;border-bottom:1px solid #f1f3f5;white-space:nowrap}
+.sc-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.sc-tbl td.hi-j{width:30px;padding-right:2px}
+.sc-pn{overflow:hidden;text-overflow:ellipsis}
+.sc-ttw{display:flex;align-items:center;gap:8px}
+.sc-bar{flex:1 1 auto;min-width:110px}
+.sc-tt .hi-v{flex:0 0 40px}
+.sc-tbl td,.sc-tbl th{overflow:hidden;text-overflow:ellipsis}
+.sc-hot{font-weight:700;color:var(--accent)}
+.sc-gnote{color:var(--ink-soft);font-size:12px}
+.sc-cl{color:var(--ink-soft)}
+.sc-tbl th.sc-xg{text-transform:none}
+.sc-tm{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-soft);font-size:12px}
+.lg-s{display:none}
+/* phones: narrower number + name columns, shorter ice-time bar, so the first stat columns peek in at the edge (a cue to scroll) */
+@media (max-width:700px){
+  .lg-f{display:none} .lg-s{display:inline}
+  .sc-tbl{min-width:0;width:802px}
+  .sc-tbl col:nth-child(1){width:20px !important}
+  .sc-tbl col:nth-child(2){width:112px !important}
+  .sc-tbl col:nth-child(3){width:116px !important}
+  .sc-tbl th:first-child,.sc-tbl td:first-child{padding-left:0;padding-right:0}
+  .sc-tbl th.sc-hnum{text-align:right}
+  .sc-tbl td.hi-j{width:auto;padding-right:0;text-align:right}
+  .sc-tbl th.sc-hname,.sc-tbl td.sc-pn{padding-left:6px}
+  .sc-bar{min-width:46px}
+  /* teamview.html freezes columns 1-2 of every table on phones at left:0 / left:26px; match that to this table's 20px + 112px
+     columns so nothing scrolls through the gap between the jersey number and the name */
+  .sc-tbl th:nth-child(1),.sc-tbl td:nth-child(1){left:0;width:20px;min-width:20px;max-width:20px;padding:3px 2px 3px 0;box-sizing:border-box}
+  .sc-tbl th:nth-child(2),.sc-tbl td:nth-child(2){left:20px;width:112px;min-width:112px;max-width:112px;box-sizing:border-box;padding-left:6px}
+  .sc-tbl thead th:nth-child(1),.sc-tbl thead th:nth-child(2){background:#fbfbfc}
+}
