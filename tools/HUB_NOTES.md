@@ -8,7 +8,7 @@ Status (Nov 2, 2026): the base export was taken 2026-10-31 (4 seasons, 2023-24 t
 in a stand-alone harness; see "Open items" for what is not yet live.
 
 ## 1. The export (input)
-- Folder: `raw/game-data-hub/` in this repo (renamed Dec 6, 2026 from `raw/hub-2026-10-31/`; the name no longer carries a date because newer data is layered on top, see `raw/game-data-hub/BASE.md`) (slimmed to the columns the build reads, gzipped; the full 14-CSV export, about 800 MB, is only on Paulash's Drive at `dev\Hub Export 2026-10-31\`). Originally 14 CSVs plus `README.txt` and `schema.md` from the friend. UTF-8, header row, empty = NULL.
+- Folder: `raw/game-data-hub/` in this repo (renamed Dec 6, 2026 from `raw/hub-2026-10-31/`; the name no longer carries a date because newer data is layered on top, see `raw/game-data-hub/BASE.md`) (Dec 6, 2026: all columns kept, gzip only, including the two Hudl tables; the 14-CSV export, about 800 MB, is only on Paulash's Drive at `dev\Hub Export 2026-10-31\`). Originally 14 CSVs plus `README.txt` and `schema.md` from the friend. UTF-8, header row, empty = NULL.
 - 22,745 games = 14,783 Hudl (thin) + 7,962 TPE (deep). 7,661 TPE games have player stats; 260,612 TPE player-game rows have time on ice > 0.
 - **TPE and Hudl are never added together.** `game.source_system` says which a game is; `hudl_game_pair` links 1,386 games that exist in both. The build uses TPE only.
 - Not in the export (versus the bbngvh per-game files): shifts, power-play/penalty-kill unit lines, maps, period scores.
