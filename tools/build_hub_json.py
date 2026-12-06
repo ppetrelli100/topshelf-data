@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 
 HOME = os.path.expanduser('~')
-EXP = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'raw', 'hub-2026-10-31')
+EXP = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'raw', 'game-data-hub')
 TSD = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(TSD, 'hub')
 os.makedirs(OUT, exist_ok=True)

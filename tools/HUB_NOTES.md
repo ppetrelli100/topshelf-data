@@ -4,11 +4,11 @@ The Hub is a friend's hockey-stats site (Lovable app on Supabase/Postgres) built
 `tools/build_hub_json.py` turns that export into the static JSON in `hub/`; `hockeyfile/hubcard.js` (the TPE card on
 `playerview.html`) reads it. This file records HOW each step works and WHY. Read it before changing the build or the card.
 
-Status (Nov 2, 2026): first export is "Hub Export 2026-10-31" (4 seasons, 2023-24 to 2026-27). Build and card are done and tested
+Status (Nov 2, 2026): the base export was taken 2026-10-31 (4 seasons, 2023-24 to 2026-27). Build and card are done and tested
 in a stand-alone harness; see "Open items" for what is not yet live.
 
 ## 1. The export (input)
-- Folder: `raw/hub-2026-10-31/` in this repo (slimmed to the columns the build reads, gzipped; the full 14-CSV export, about 800 MB, is only on Paulash's Drive at `dev\Hub Export 2026-10-31\`). Originally 14 CSVs plus `README.txt` and `schema.md` from the friend. UTF-8, header row, empty = NULL.
+- Folder: `raw/game-data-hub/` in this repo (renamed Dec 6, 2026 from `raw/hub-2026-10-31/`; the name no longer carries a date because newer data is layered on top, see `raw/game-data-hub/BASE.md`) (slimmed to the columns the build reads, gzipped; the full 14-CSV export, about 800 MB, is only on Paulash's Drive at `dev\Hub Export 2026-10-31\`). Originally 14 CSVs plus `README.txt` and `schema.md` from the friend. UTF-8, header row, empty = NULL.
 - 22,745 games = 14,783 Hudl (thin) + 7,962 TPE (deep). 7,661 TPE games have player stats; 260,612 TPE player-game rows have time on ice > 0.
 - **TPE and Hudl are never added together.** `game.source_system` says which a game is; `hudl_game_pair` links 1,386 games that exist in both. The build uses TPE only.
 - Not in the export (versus the bbngvh per-game files): shifts, power-play/penalty-kill unit lines, maps, period scores.
@@ -18,7 +18,7 @@ in a stand-alone harness; see "Open items" for what is not yet live.
 - `dev\Hub Export 2026-10-31\game_universe.csv/.xlsx` is a one-off table of all 22,745 games with age bracket, league family, event type, country guess and depth tier. The build reads `game_universe.csv` for the game tags in `hub_games.json`. Regenerate it for a new export before rebuilding (the script that made it is not in the repo).
 
 ## 2. Rebuilding
-- Run: `python3 tools/build_hub_json.py [EXPORT_DIR] [TOPSHELF_DATA_DIR] [OUT_DIR]`. Defaults: `raw/hub-2026-10-31/` (reads `.csv` or `.csv.gz`), this repo, `hub/`. Runs in the cloud (verified Dec 2026, about 1 minute). The 10-31 export is only the base: everything added since (TPE batches in `hub_extras/`, Hudl captures, `hub/hub_game_exclusions.json`, `hub/hub_player_fixes.json`, `hub/hub_season_window.json`, `hub/hub_team_aliases.json`) lives in the repo and is applied on every build. Verified Dec 2026: a cloud rebuild from `raw/` plus those files reproduces the live `hub_games`, `hub_players` and `hub_player_seasons` exactly (copy those four config files into the output dir if building somewhere other than `hub/`). For a new export, slim it the same way into a new `raw/hub-<date>/` folder and pass that path.
+- Run: `python3 tools/build_hub_json.py [EXPORT_DIR] [TOPSHELF_DATA_DIR] [OUT_DIR]`. Defaults: `raw/game-data-hub/` (reads `.csv` or `.csv.gz`), this repo, `hub/`. Runs in the cloud (verified Dec 2026, about 1 minute). The 10-31 export is only the base: everything added since (TPE batches in `hub_extras/`, Hudl captures, `hub/hub_game_exclusions.json`, `hub/hub_player_fixes.json`, `hub/hub_season_window.json`, `hub/hub_team_aliases.json`) lives in the repo and is applied on every build. Verified Dec 2026: a cloud rebuild from `raw/` plus those files reproduces the live `hub_games`, `hub_players` and `hub_player_seasons` exactly (copy those four config files into the output dir if building somewhere other than `hub/`). For a new export, slim it the same way into a new `raw/hub-<date>/` folder and pass that path.
 - Needs python3 with pandas and numpy, plus node (the script calls `tools/rosterClean.js` so personkeys come from the real `makePersonKey`). About 2 minutes, about 2 GB of memory.
 - Reads: export CSVs, `master.json`, `firstNameMap.json`, `mhr_current.json`, `mhr_history.json`, `hub/hub_team_aliases.json`, `game_universe.csv`.
 - Writes to `hub/`: the JSON files in section 3 plus three review CSVs (`placeholders_dropped.csv`, `hub_teams_without_mhr.csv`, `mhr_top25_without_hub_team.csv`).

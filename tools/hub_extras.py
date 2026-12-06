@@ -10,10 +10,12 @@ Matching is on the TPE game id (extras 'tpe_id' == export game.csv 'source_recor
 import sys, os, json, glob, shutil, datetime
 import pandas as pd
 HOME = os.path.expanduser('~')
-TSD = os.environ.get('TSD') or os.path.join(HOME, 'mnt/topshelf-data')
+TSD = os.environ.get('TSD') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 XD = os.path.join(TSD, 'hub_extras')
 cmd = sys.argv[1] if len(sys.argv) > 1 else 'status'
-EXP = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HOME, 'mnt/Hub Export 2026-10-31')
+EXP = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'raw', 'game-data-hub')
+
+_p = lambda f: os.path.join(EXP, f if os.path.exists(os.path.join(EXP, f)) else f + '.gz')
 
 def load_batches(folder):
     out = []
@@ -21,7 +23,7 @@ def load_batches(folder):
         out.append((f, json.load(open(f, encoding='utf-8'))))
     return out
 
-game = pd.read_csv(os.path.join(EXP, 'game.csv'), usecols=['id', 'source_system', 'source_record_id', 'superseded_by_game_id'], low_memory=False)
+game = pd.read_csv(_p('game.csv'), usecols=['id', 'source_system', 'source_record_id', 'superseded_by_game_id'], low_memory=False)
 game = game[(game.source_system == 'tpe') & game.superseded_by_game_id.isna()]
 EXPORT_ID = dict(zip(game.source_record_id.astype(str), game.id))
 batches = load_batches(XD)
@@ -47,7 +49,7 @@ elif cmd in ('compare', 'prune'):
             print('no extra game is in the export yet - nothing to compare'); sys.exit(0)
         gids = {EXPORT_ID[str(g['tpe_id'])] for _, g in absorbed}
         COLS = ['toi_seconds', 'shifts', 'goals', 'assists', 'shots_on_goal', 'shot_attempts', 'blocked_shots', 'plus_minus', 'giveaways', 'recoveries', 'on_ice_goals_for', 'on_ice_shots_for']
-        pgs = pd.read_csv(os.path.join(EXP, 'player_game_stats.csv'), usecols=['game_id', 'team_id', 'toi_seconds'] + [c for c in COLS if c != 'toi_seconds'], low_memory=False)
+        pgs = pd.read_csv(_p('player_game_stats.csv'), usecols=['game_id', 'team_id', 'toi_seconds'] + [c for c in COLS if c != 'toi_seconds'], low_memory=False)
         pgs = pgs[pgs.game_id.isin(gids) & (pgs.toi_seconds.fillna(0) > 0)]
         bad = 0
         for _, g in absorbed:
