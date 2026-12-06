@@ -1,0 +1,1388 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<title>PlayerView</title>
+<script>let NDC_STATIC = [];</script>
+<script src="ndc_loader.js"></script>
+<script>let PROVROSTERS_STATIC = [];</script>
+<script src="provrosters_loader.js"></script>
+<script src="campRank.js"></script>
+<link rel="stylesheet" href="hubcard.css">
+<script src="hubcard.js"></script>
+<script src="d1outlook.js"></script>
+
+<style>
+  :root{
+    --bg:#eaedec; --card:#fff; --ink:#15181d; --muted:#6b7280;
+    --line:#e6e8ec; --line-soft:#eef0f3; --accent:#1d4ed8; --accent-soft:#eef2ff;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --radius:12px;
+    --elig:#e9f2e6; --elig-line:#c9dfc2;
+    --pos-f-bg:#e8edf6; --pos-f-ink:#3b5a8a;
+    --pos-d-bg:#faeee6; --pos-d-ink:#b84b00;
+    --pos-g-bg:#e6f3ec; --pos-g-ink:#3a7a5a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:820px; margin:0 auto; padding:20px 18px 64px}
+  @media(min-width:701px){
+    .wrap{max-width:610px}
+    .wrap.wide{max-width:1500px}
+  }
+
+  /* NAV -- matches commits.html / clubview.html exactly */
+  .nav{background:var(--card);border-bottom:0.5px solid var(--line);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+  .nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .nav-links{display:flex;gap:4px;margin-left:8px}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+  .nav-links a:hover{background:#f9fafb}
+  .nav-links a.here{color:#1d4ed8;background:#eff6ff}
+  .nav-sep{color:#e5e7eb;font-size:18px}
+  @media(max-width:700px){.nav-logo{display:none} .nav-sep{display:none} .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}}
+
+  .head{margin:18px 2px 16px}
+  .head h1{font-size:22px; font-weight:700; letter-spacing:-.02em; margin:0 0 12px}
+
+  /* SEARCH */
+  .searchwrap{position:relative}
+  .search{width:100%; padding:11px 14px; font:inherit; font-size:15px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow)}
+  .search:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
+  .suggest{position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff;
+    border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(16,24,40,.12);
+    max-height:280px; overflow-y:auto; z-index:60; display:none}
+  .suggest.open{display:block}
+  .sugg-item{padding:9px 14px; font-size:14px; cursor:pointer; border-bottom:1px solid var(--line-soft)}
+  .sugg-item:last-child{border-bottom:0}
+  .sugg-item:hover, .sugg-item.active{background:var(--accent-soft)}
+  .sugg-name{font-weight:600}
+  .sugg-meta{color:var(--muted); font-size:12.5px; margin-left:6px}
+  .sugg-empty{padding:12px 14px; color:var(--muted); font-size:13.5px}
+
+  .hint{color:var(--muted); font-size:13.5px; text-align:center; padding:60px 20px}
+
+  /* CARD */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; margin-top:8px}
+  .card-head{padding:20px 22px 16px; border-bottom:1px solid var(--line-soft)}
+  .pname-row{display:flex; align-items:center; gap:9px}
+  .pname{font-size:22px; font-weight:700; letter-spacing:-.01em}
+  .posbadge{display:inline-flex; align-items:center; justify-content:center; font-size:13px;
+    font-weight:800; width:24px; height:24px; border-radius:7px; line-height:1}
+  .phome{color:var(--muted); font-size:14px; margin-top:3px}
+
+  .card-body{padding:4px 22px 6px}
+  .blk{padding:14px 0; border-bottom:1px solid var(--line-soft)}
+  .blk:last-child{border-bottom:0}
+
+  .kv-row{display:flex; gap:32px; flex-wrap:wrap}
+  .kv-row.wide{justify-content:space-between}
+  .kv-item .k{font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:3px}
+  .kv-item .v{font-size:14.5px; font-weight:700}
+  .kv-item.right{text-align:right}
+  .kv-item .v .dob{font-weight:400; color:var(--muted)}
+  .kv-item .v .reclass-flag{display:block; font-weight:400; font-style:italic; font-size:11px; color:var(--muted); margin-top:2px}
+  .kv-item .v.empty{color:#c3c8d0; font-weight:400}
+
+  .school-line{display:flex; align-items:baseline; gap:8px; font-size:14.5px}
+  .school-line .k{font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted)}
+  .school-line .v{font-weight:700}
+  .school-line .v.empty{font-weight:400; color:#c3c8d0}
+
+  .section-lbl{font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 10px}
+  .clubs{display:grid; gap:4px}
+  .club-row{display:flex; align-items:baseline; gap:14px; font-size:14px; padding:3px 0}
+  .club-row .yr{color:var(--muted); font-weight:600; font-size:12.5px; width:60px; flex:none}
+  .club-row .val.empty{color:#c3c8d0}
+  .club-row a.club-link{color:inherit; text-decoration:none; border-bottom:1px solid transparent}
+  .club-row a.club-link:hover{border-bottom-color:currentColor; cursor:pointer}
+  a.subtle-link{color:inherit; text-decoration:none; border-bottom:1px solid transparent}
+  a.subtle-link:hover{border-bottom-color:currentColor; cursor:pointer}
+
+  .ptags{display:flex; gap:6px}
+  .ptag{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700;
+    padding:3px 10px; border-radius:999px}
+  .ptag.yes{background:#e6f3ec; color:#1a5c3a}
+  .ptag.no{background:#faeae8; color:#a3352b}
+
+  /* ELIGIBILITY TABLE */
+  .elig-wrap{overflow-x:auto}
+  table.elig{width:100%; border-collapse:collapse; font-size:13.5px}
+  table.elig th{text-align:left; font-size:10.5px; font-weight:600; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--muted); padding:6px 10px; border-bottom:1px solid var(--line)}
+  table.elig td{padding:7px 10px; border-bottom:1px solid var(--line-soft)}
+  table.elig th:nth-child(2), table.elig th:nth-child(3), table.elig th:nth-child(4),
+  table.elig td:nth-child(2), table.elig td:nth-child(3), table.elig td:nth-child(4){text-align:center}
+  table.elig td:nth-child(2), table.elig td:nth-child(3),
+  table.elig th:nth-child(2), table.elig th:nth-child(3){padding-left:4px; padding-right:4px}
+  table.elig td:nth-child(4), table.elig th:nth-child(4){padding-left:8px}
+  table.elig tr:last-child td{border-bottom:0}
+  table.elig td.elig-box{position:relative}
+  table.elig td.elig-start.elig-box{border-top:2px dotted var(--elig-line)}
+  table.elig td.elig-end.elig-box{border-bottom:2px dotted var(--elig-line)}
+  table.elig th.col-announce, table.elig td.col-announce{text-align:center}
+  table.elig td.elig-box:nth-child(3){border-left:2px dotted var(--elig-line)}
+  table.elig td.elig-box:nth-child(4){border-right:2px dotted var(--elig-line)}
+  .camp-pill{display:inline-block; font-size:11.5px; font-weight:700; color:#1a5c3a;
+    background:#e6f3ec; padding:2px 8px; border-radius:999px}
+  .rl-short{display:none}
+  .announce{font-weight:700; color:var(--accent)}
+  .dim{color:#c3c8d0}
+
+  /* COMMIT */
+  .commit-row{display:flex; align-items:center; gap:12px}
+  .commit-text .commit-school{font-size:17px; font-weight:700; color:var(--ink)}
+  .commit-text.none .commit-school{color:var(--muted); font-weight:600; font-size:14.5px}
+  .commit-meta{font-size:13px; color:var(--muted); margin-top:4px}
+  .commit-meta-mobile{display:none}
+  @media(max-width:700px){
+    table.elig th.col-announce, table.elig td.col-announce{display:none}
+    .commit-meta-mobile{display:block}
+    table.elig{font-size:11.5px}
+    table.elig th{font-size:9px; padding:5px 4px}
+    table.elig td{padding:6px 4px; white-space:nowrap}
+    table.elig td:nth-child(4){white-space:normal}
+    .camp-pill{padding:2px 6px; font-size:11px}
+    .rl-full{display:none}
+    .rl-short{display:inline}
+  }
+  .commit-logo{width:44px; height:44px; object-fit:contain; flex:none}
+  a:has(.commit-logo){display:flex}
+  a:has(.commit-logo):hover .commit-logo{opacity:.8}
+  .commit-insta{width:25.5px; height:25.5px; flex:none; display:flex; align-items:center; justify-content:center; margin-left:auto}
+  .commit-insta:hover{opacity:.65}
+  .commit-insta svg{width:100%; height:100%}
+
+  .notable .k{font-size:10.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:3px}
+  .notable .v{font-size:13.5px}
+
+  .extlinks{display:flex; gap:8px; flex-wrap:wrap}
+  .extlink{font-size:13px; font-weight:600; color:var(--accent); background:var(--accent-soft);
+    padding:6px 12px; border-radius:8px; text-decoration:none}
+  .extlink:hover{filter:brightness(.97)}
+
+  .status{color:var(--muted); font-size:12.5px; text-align:center; padding:8px}
+
+  /* SUB-TABS -- same convention as collegeview.html */
+  .tabs{display:flex; gap:4px; flex-wrap:wrap; margin:0 2px 16px; border-bottom:1px solid var(--line)}
+  .tab{padding:9px 14px; font:inherit; font-size:14px; font-weight:600; color:var(--muted);
+    background:none; border:0; border-bottom:2px solid transparent; cursor:pointer; margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--accent); border-bottom-color:var(--accent)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  @media(max-width:480px){
+    .tabs{gap:0; flex-wrap:nowrap}
+    .tab{padding:9px 6px; font-size:12.5px; flex:1 1 0; text-align:center; white-space:nowrap}
+  }
+
+  /* COLLAPSE CARD -- same convention as camps.html */
+  .collapse-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); margin-bottom:16px}
+  .collapse-head{display:flex; align-items:center; justify-content:space-between; padding:16px 20px; cursor:pointer}
+  .collapse-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:-.01em}
+  .collapse-chevron{font-size:16px; color:var(--muted); transition:transform .15s}
+  .collapse-card.open > .collapse-head .collapse-chevron{transform:rotate(180deg)}
+  .collapse-body{display:none; padding:0 20px 20px}
+  .collapse-card.open > .collapse-body{display:block}
+
+  /* FIND A GROUP -- filter dropdown bar + scrollable results table */
+  .grp-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 20px}
+  /* NOTE: no overflow-x here on purpose. Setting overflow on one axis forces
+     the other to compute to auto, which traps the open dropdown inside this
+     row instead of letting it overflow the card. Wrap on narrow screens. */
+  .drop-group{display:flex; flex-wrap:nowrap; gap:6px; margin-bottom:14px}
+  .drop-group .drop-wrap{flex:0 0 auto}
+  @media(max-width:1100px){ .drop-group{flex-wrap:wrap} }
+  .drop-wrap{position:relative}
+  .filter-btn{display:flex; align-items:center; gap:5px; padding:7px 9px; white-space:nowrap; border:1px solid var(--line);
+    border-radius:8px; font-size:13.5px; color:var(--muted); cursor:pointer; background:#fff; user-select:none}
+  .filter-btn:hover{border-color:#c7ccd4}
+  .filter-btn.active{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+  .filter-btn .chevron{font-size:10px}
+  .dropdown{display:none; position:absolute; top:calc(100% + 4px); left:0; z-index:40; min-width:170px;
+    max-width:260px; background:#fff; border:1px solid var(--line); border-radius:8px;
+    box-shadow:0 8px 24px rgba(16,24,40,.12); padding:6px}
+  .dropdown.open{display:block}
+  .drop-items{max-height:240px; overflow-y:auto}
+  .drop-search{width:100%; box-sizing:border-box; padding:6px 8px; margin-bottom:6px; font:inherit;
+    font-size:13px; border:1px solid var(--line); border-radius:6px}
+  .drop-item{display:flex; align-items:center; gap:8px; padding:6px 8px; font-size:13.5px; border-radius:6px; cursor:pointer}
+  .drop-item:hover{background:#f9fafb}
+  /* Select all/Clear row at the top of the Conference/College dropdowns --
+     same idea as collegeview.html's league-conf-actions. */
+  .drop-actions{display:flex; gap:10px; padding:0 8px 6px; margin-bottom:4px; border-bottom:1px solid var(--line-soft)}
+  .drop-actions button{font-size:11.5px; font-weight:700; color:var(--accent); background:none; border:none; padding:0; cursor:pointer}
+  .drop-actions button:hover{text-decoration:underline}
+  /* Sub-heading inside the College dropdown, grouping schools under their
+     conference. */
+  .grp-college-group-label{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--muted); padding:8px 8px 3px}
+  #grp-drop-college{min-width:220px; max-width:300px}
+  .grp-hint{font-size:13px; color:var(--muted); padding:12px 0}
+  .grp-count{font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:600}
+  .grp-table-wrap{max-height:520px; overflow:auto; border:1px solid var(--line-soft); border-radius:8px}
+  table.grp-table{width:100%; border-collapse:collapse; font-size:12.5px; white-space:nowrap}
+  table.grp-table thead th{position:sticky; top:0; background:var(--card); text-align:left; font-size:10.5px;
+    font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted);
+    padding:8px 10px; border-bottom:1px solid var(--line)}
+  table.grp-table td{padding:6px 7px; border-bottom:1px solid var(--line-soft)}
+  table.grp-table thead th{padding:8px 7px}
+  table.grp-table td.grp-camp{text-align:center; padding:6px 4px}
+  table.grp-table td.grp-trunc{max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  table.grp-table td.grp-st{max-width:56px}
+  table.grp-table td.grp-center{text-align:center}
+  table.grp-table thead th{text-align:center}
+  table.grp-table thead th:first-child{text-align:left}
+  table.grp-table thead th.sortable{cursor:pointer; user-select:none}
+  table.grp-table thead th.sortable:hover{color:var(--ink)}
+  table.grp-table thead th.sort-active{color:var(--accent)}
+  .grp-dash{color:#c8ccd2; font-size:11px}
+  .pv-camp-x{color:#aab0b8; font-weight:600}
+.pv-camp-miss{color:#c0392b; font-weight:700}
+  table.grp-table td.grp-name{font-weight:600; white-space:nowrap}
+  .pf-name-link{color:inherit; text-decoration:none}
+  .pf-name-link:hover{color:var(--accent); text-decoration:underline}
+.pv-camp{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:2px 5px; border-radius:5px; white-space:nowrap}
+.pv-arrow{color:#aab0b8; margin:0 1px}
+.grp-camps{white-space:nowrap}
+</style>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html">Clubs</a>
+    <a href="camps.html">Camps</a>
+    <a href="teamview.html">Teams</a>
+    <a href="playerview.html" class="here">Players</a>
+    <a href="tpe.html">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+
+<div class="wrap">
+  <div class="head">
+    <h1>PlayerView</h1>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="find" onclick="pvGoToTab('find')">Find a player</button>
+    <button class="tab" data-tab="group" onclick="pvGoToTab('group')">Find a group</button>
+    <button class="tab" data-tab="outlook" style="display:none" onclick="pvGoToTab('outlook')">D1 outlook (beta)</button>
+  </div>
+
+  <div id="panel-find" class="tab-panel active">
+    <div class="collapse-card open" id="card-find">
+      <div class="collapse-head" onclick="toggleCollapse('find')">
+        <h2>Find a player</h2>
+        <span class="collapse-chevron">&#9662;</span>
+      </div>
+      <div class="collapse-body">
+        <div class="searchwrap">
+          <input id="search" class="search" type="search" autocomplete="off"
+            placeholder="Search for a player by name…">
+          <div id="suggest" class="suggest"></div>
+        </div>
+        <div id="status" class="status"></div>
+        <div id="result"></div>
+      </div>
+    </div>
+    <div id="hubCard" style="display:none"></div>
+  </div>
+
+  <div id="panel-outlook" class="tab-panel"><div id="d1outlook"></div></div>
+
+  <div id="panel-group" class="tab-panel">
+    <div class="grp-card">
+      <div class="drop-group" id="grpFiltersRow1"></div>
+      <div id="grpResults"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function pvGoToTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===name));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+name));
+  document.querySelector(".wrap").classList.toggle("wide", name==="group"||name==="outlook");
+  // keep the tab in the URL hash so a refresh returns to the same tab (the D1 outlook tab also stores its own filters there)
+  try{
+    if(name==="outlook"){ if(window.D1Outlook && D1Outlook.sync) D1Outlook.sync(); else if(!/^#outlook/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search+"#outlook"); }
+    else history.replaceState(null,"",location.pathname+location.search+(name==="find"?"":"#"+name));
+  }catch(e){}
+}
+(function(){ if((location.hash||"").slice(1).split("?")[0]==="group") pvGoToTab("group"); })();
+function toggleCollapse(name){
+  document.getElementById("card-"+name).classList.toggle("open");
+}
+</script>
+
+<script>
+const MASTER_URL = "/data/master.json";
+const COMMITS_URL = "/data/commits.json";
+// TPE game data (Hub export) -- one constant so the data location is easy to change.
+const HUB_BASE = "/data/hub/";
+const D1PROB_URL = "d1prob.json";   // owner-only data, served from the (Access-protected) site folder, NOT the public data repo
+if(window.D1Outlook) D1Outlook.init(document.getElementById("d1outlook"), {url:D1PROB_URL});
+if(window.HubCard) HubCard.init({base:HUB_BASE, getMaster:function(){ return MASTER; }, selectMasterPlayer:function(r){ selectPlayer(r); }});
+// D1 school facts (coaching staff, tier, etc.), keyed by college name.
+// Replaces the old bundled d1_static.js <script> tag (removed above) --
+// now fetched alongside Master/Commits via the same Promise.all below.
+const D1_URL = "/data/d1.json";
+// College logos live in the topshelf-data repo, not on the deployed site
+// itself -- must be the same absolute GitHub raw URL CollegeView/Commits use
+// (LOGO_BASE there), never a bare relative "logos/..." path.
+const LOGO_BASE = "/data/logos/";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lc = s => String(s == null ? "" : s).trim().toLowerCase();
+
+let MASTER = [], COMMITS = [];
+let D1_DATA = {}; // was D1_STATIC (global from d1_static.js); now populated by loadData()
+let commitsByKey = {};
+
+function fmtDate(v){
+  if(!v) return "";
+  // A bare 4-digit year isn't a real date -- Master's DOB column falls back
+  // to just the BirthYr when the actual date of birth isn't known, and
+  // `new Date(2011)` misreads that as 2011ms after the epoch (~Jan 1 1970),
+  // not the year 2011. Treat it as "no date on file" instead of misdating it.
+  if(/^\d{4}$/.test(String(v).trim())) return "";
+  const d = new Date(v);
+  return isNaN(d) ? String(v) : d.toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"});
+}
+// Master's DOBPartial = a month-only ("10/2011") or year-only ("2011") date of birth; DOB is blank then. Month-only reads "Oct 2011"; year-only adds
+// nothing beyond Birth Year, so it shows no date.
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtPartial(v){
+  const m = String(v||"").trim().match(/^(\d{1,2})\/(\d{4})$/);
+  return m && +m[1] >= 1 && +m[1] <= 12 ? MONTHS_SHORT[+m[1]-1] + " " + m[2] : "";
+}
+// Flags a likely re-classification: a player who'll turn 19 (or older) by
+// the time they graduate is a year "behind" the typical grad-year-to-DOB
+// pairing, suggesting they moved back a grade at some point. Age is
+// computed as of June 1 of grad year (a reasonable stand-in for HS
+// graduation), using UTC getters to avoid a timezone date-shift on the
+// stored DOB the same way formatDOBmdy does.
+function computeLikelyReclass(dobStr, gradYear){
+  const grad = parseInt(gradYear, 10);
+  if(!dobStr || !grad) return false;
+  // A bare 4-digit year isn't a real DOB (Master falls back to BirthYr when
+  // the actual date isn't known) -- new Date(2011) misreads it as ~Jan 1
+  // 1970, not the year 2011, which threw this flag off. No real DOB means
+  // we can't compute an exact re-class age, so skip the flag.
+  if(/^\d{4}$/.test(String(dobStr).trim())) return false;
+  const dob = new Date(dobStr);
+  if(isNaN(dob)) return false;
+  const dobY = dob.getUTCFullYear(), dobM = dob.getUTCMonth(), dobD = dob.getUTCDate();
+  let age = grad - dobY;
+  const hadBirthdayByJune1 = (dobM < 5) || (dobM === 5 && dobD <= 1);
+  if(!hadBirthdayByJune1) age--;
+  return age >= 19;
+}
+// Master's DOB sometimes comes through as a raw ISO datetime string
+// (e.g. "2007-01-01T06:00:00.000Z") instead of a plain date -- reformat to
+// m/d/yyyy. Uses UTC getters specifically to avoid a local-timezone date
+// shift (that ISO string should read Jan 1, not Dec 31, regardless of the
+// viewer's timezone). Already-clean M/D/YYYY values and bare years pass
+// through untouched.
+function formatDOBmdy(v){
+  const s = String(v).trim();
+  if(!s) return "";
+  if(/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s)) return s;
+  if(/^\d{4}$/.test(s)) return s;
+  const d = new Date(s);
+  if(isNaN(d)) return s;
+  return (d.getUTCMonth()+1) + "/" + d.getUTCDate() + "/" + d.getUTCFullYear();
+}
+function yearOf(v){
+  if(!v) return null;
+  const d = new Date(v);
+  if(!isNaN(d)) return d.getFullYear();
+  const m = String(v).match(/(\d{4})/);
+  return m ? parseInt(m[1],10) : null;
+}
+// Inline Instagram glyph, monochrome outline (matches --muted) -- avoids
+// needing a separate image asset alongside the school logo files.
+const IG_ICON_SVG = '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#6b7280" stroke-width="2.6">'+
+  '<rect x="4" y="4" width="40" height="40" rx="11"/>'+
+  '<circle cx="24" cy="24" r="10.5"/>'+
+  '<circle cx="34.5" cy="13.5" r="1.8" fill="#6b7280" stroke="none"/>'+
+  '</svg>';
+
+// Deterministic logo filename from a school's short name -- matches commits.html/collegeview.html
+function logoFilename(school){
+  return String(school||"")
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[\s.\-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    + ".png";
+}
+
+function loadData(){
+  $("status").textContent = "Loading player data…";
+  return Promise.all([
+    fetch(MASTER_URL, {cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)),
+    fetch(COMMITS_URL, {cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)),
+    // D1 is supplementary (only used for the D1/D3 division filter below) --
+    // caught separately so a D1 fetch hiccup doesn't take down Master/
+    // Commits, which are essential to the page.
+    fetch(D1_URL, {cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status))
+      .catch(err=>{ console.error("D1 fetch failed (division filter skipped):", err); return {}; }),
+    // NDC: same supplementary treatment as D1 -- NDC_STATIC starts empty
+    // (declared inline above); a successful ndc.json fetch populates it
+    // (mutated via length=0+push rather than reassigned) before any render
+    // call runs, so eligCampSummary() below always sees whichever is freshest.
+    (typeof loadNDC === "function" ? loadNDC() : Promise.resolve(null))
+      .catch(err=>{ console.error("ndc.json fetch failed (keeping current NDC_STATIC):", err); return null; }),
+    (typeof loadProvRosters === "function" ? loadProvRosters() : Promise.resolve(null))
+      .catch(err=>{ console.error("provrosters.json fetch failed (keeping current PROVROSTERS_STATIC):", err); return null; })
+  ]).then(([master, commits, d1, ndcRows, provRows])=>{
+    MASTER = master;
+    COMMITS = commits;
+    D1_DATA = (d1 && typeof d1 === "object") ? d1 : {};
+    if(Array.isArray(ndcRows) && ndcRows.length && Array.isArray(NDC_STATIC)){
+      NDC_STATIC.length = 0;
+      NDC_STATIC.push(...ndcRows);
+    }
+    if(Array.isArray(provRows) && provRows.length && Array.isArray(PROVROSTERS_STATIC)){
+      PROVROSTERS_STATIC.length = 0;
+      PROVROSTERS_STATIC.push(...provRows);
+    }
+    commitsByKey = {};
+    COMMITS.forEach(r=>{
+      const pk = lc(r.personkey || r.PersonKey);
+      if(pk) commitsByKey[pk] = r;
+    });
+    $("status").textContent = MASTER.length + " players loaded";
+    setTimeout(()=>{ if($("status").textContent.indexOf("loaded")!==-1) $("status").textContent=""; }, 1800);
+  }).catch(err=>{
+    $("status").textContent = "Couldn't load player data (" + err + "). Try refreshing.";
+  });
+}
+
+// ---------------- SEARCH / AUTOCOMPLETE ----------------
+let activeIdx = -1, currentMatches = [];
+
+function searchMaster(q){
+  q = lc(q);
+  if(q.length < 2) return [];
+  return MASTER.filter(r => lc(r.Name).includes(q)).slice(0, 10);
+}
+
+function renderSuggest(matches){
+  const box = $("suggest");
+  activeIdx = -1;
+  currentMatches = matches;
+  if(!matches.length){
+    box.innerHTML = '<div class="sugg-empty">No players match.</div>';
+    box.classList.add("open");
+    return;
+  }
+  box.innerHTML = matches.map((r,i)=>{
+    const meta = [r.Grad || "", r.Position || "", [r.City, cleanState(r.State)].filter(Boolean).join(", ")]
+      .filter(Boolean).join(" · ");
+    return '<div class="sugg-item" data-idx="'+i+'"><span class="sugg-name">'+esc(r.Name)+'</span>'+
+      (meta ? '<span class="sugg-meta">'+esc(meta)+'</span>' : '') + '</div>';
+  }).join("");
+  box.classList.add("open");
+  box.querySelectorAll(".sugg-item").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      selectPlayer(currentMatches[parseInt(el.dataset.idx,10)]);
+    });
+  });
+}
+
+$("search").addEventListener("input", e=>{
+  const matches = searchMaster(e.target.value);
+  if(!e.target.value.trim()){ $("suggest").classList.remove("open"); return; }
+  renderSuggest(matches);
+});
+$("search").addEventListener("keydown", e=>{
+  const items = $("suggest").querySelectorAll(".sugg-item");
+  if(!items.length) return;
+  if(e.key === "ArrowDown"){ e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); updateActive(items); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); updateActive(items); }
+  else if(e.key === "Enter"){ e.preventDefault(); if(activeIdx>=0 && currentMatches[activeIdx]) selectPlayer(currentMatches[activeIdx]); }
+  else if(e.key === "Escape"){ $("suggest").classList.remove("open"); }
+});
+function updateActive(items){
+  items.forEach((el,i)=>el.classList.toggle("active", i===activeIdx));
+  if(items[activeIdx]) items[activeIdx].scrollIntoView({block:"nearest"});
+}
+document.addEventListener("click", e=>{
+  if(!$("suggest").contains(e.target) && e.target !== $("search")) $("suggest").classList.remove("open");
+});
+
+function selectPlayer(row){
+  $("search").value = row.Name;
+  $("suggest").classList.remove("open");
+  renderCard(row);
+}
+
+// ---------------- ELIGIBILITY TABLE ----------------
+const HS_ROWS = [
+  {label:"8th"}, {label:"Fresh"}, {label:"Soph"}, {label:"Junior"}, {label:"Senior"}
+];
+
+// offset = school-years-before-graduation-summer; e.g. Senior summer = Grad
+const SUMMER_OFFSET = {"8th":4, "Fresh":3, "Soph":2, "Junior":1, "Senior":0};
+
+// Full camp progression within a single summer (e.g. a player who moved
+// U1617 -> U18 -> WNT all in one summer) -- pulled from NDC_STATIC's
+// per-appearance rows via the personkey|year Helper key, same source and
+// same logic as Camps' own Find-a-Player feature. This replaces an earlier
+// version that read Master's single-value Fresh/Soph/Jr/Sr columns, which
+// could only ever show the one highest camp reached that summer, not the
+// full within-summer movement.
+const CAMP_ORDER = ["U15","U1617","U18","WNT"];
+function eligCampSummary(personkey, year){
+  if(!personkey || !year) return "";
+  const helper = personkey + "|" + year;
+  const rows = NDC_STATIC.filter(r => r.Helper === helper);
+  if(!rows.length) return "";
+  // Canonical ranking/flow logic lives in campRank.js (tools/campRank.js in
+  // topshelf-data) -- this page keeps only its own display formatting
+  // (the &rarr; HTML entity join) on top of it. See CAMP_DATA.md.
+  return CampRank.usFlowForYear(rows).split("\u2192").join(" &rarr; ");
+}
+
+// Dual label so CSS can swap to a shorter version on mobile without a
+// separate render path (see .rl-full/.rl-short media query) -- same
+// convention as camps.html.
+function rowLabel(full, short){
+  return '<span class="rl-full">' + full + '</span><span class="rl-short">' + short + '</span>';
+}
+
+// Canadian equivalent of eligCampSummary/CAMP_ORDER above -- PROVROSTERS_STATIC
+// is long (one row per player-per-year) rather than NDC_STATIC's Helper-keyed
+// per-appearance rows, so this looks up the single row matching personkey+year
+// directly and builds the full flow reached that year (Camp -> Team -> U18
+// Natl Camp -> WNT), same abbreviations and same logic as camps.html's
+// Find-a-Player Canada card (kept in sync with it deliberately).
+const PV_TEAM_SHORT = {
+  "Alberta":"AB", "British Columbia":"BC", "Saskatchewan":"SK", "Manitoba":"MB",
+  "Ontario Blue":"ON B", "Ontario Red":"ON R", "Quebec":"QC", "Atlantic":"Atl", "Newfoundland":"NL", "Yukon":"YT"
+};
+function pvShortToken(level, provTeam){
+  if(level === "Prov Camp") return "Camp";
+  if(level === "Prov Team") return "Tm " + esc(PV_TEAM_SHORT[provTeam] || provTeam);
+  if(level === "U18 Natl Camp") return "U18-C";
+  if(level === "WNT") return "WNT-C";
+  return level;
+}
+function eligCampSummaryCDN(personkey, year){
+  if(!personkey || !year || typeof PROVROSTERS_STATIC === "undefined") return "";
+  // Grouped by personkey+year (not a single .find()) so a genuine
+  // multi-province-same-year row (a real billet case -- see CAMP_DATA.md)
+  // is read correctly instead of silently only seeing whichever row comes
+  // first. Ranking/flow logic lives in campRank.js; this page keeps only
+  // its own display formatting (rowLabel dual-label, pvShortToken
+  // abbreviations) on top of it.
+  const rows = PROVROSTERS_STATIC.filter(r => lc(r.personkey) === personkey && r.Year === String(year));
+  if(!rows.length) return "";
+  const flowTokens = CampRank.canFlowForYear(rows).split("\u2192").filter(Boolean);
+  if(!flowTokens.length) return "";
+  const teamRow = rows.find(r => CampRank.hasTeamValue(r["Prov Team"]));
+  const provTeamVal = teamRow ? teamRow["Prov Team"] : "";
+  if(flowTokens.length === 1) return rowLabel(flowTokens[0], pvShortToken(flowTokens[0], provTeamVal));
+  return flowTokens.map(l => pvShortToken(l, provTeamVal)).join(" &rarr; ");
+}
+
+function buildEligTable(player, commitRow, igUrl){
+  const grad = parseInt(player.Grad, 10);
+  const birthYr = parseInt(player.BirthYr, 10);
+  if(!grad) return '<div class="dim" style="padding:8px 0">No Grad year on file — can\'t build the eligibility table.</div>';
+
+  const personkey = lc(player.PersonKey);
+  const isCAN = /^can(ada)?$/i.test(String(player.Country||"").trim());
+  const announcedYear = commitRow ? yearOf(commitRow["Date Added"] || commitRow["Date Added_clean"]) : null;
+
+  // find the row whose summer year is closest to the announced year (ties -> later row)
+  let announceRowIdx = -1;
+  if(announcedYear){
+    let bestDiff = Infinity;
+    HS_ROWS.forEach((hr, i)=>{
+      const summer = grad - SUMMER_OFFSET[hr.label];
+      const diff = Math.abs(summer - announcedYear);
+      if(diff <= bestDiff){ bestDiff = diff; announceRowIdx = i; }
+    });
+  }
+
+  const eligMinAge = isCAN ? 16 : 15;
+  const eligFlags = HS_ROWS.map(hr=>{
+    const summer = grad - SUMMER_OFFSET[hr.label];
+    const age = birthYr ? summer - birthYr : null;
+    return age !== null && age >= eligMinAge && age <= 17;
+  });
+
+  const hasAnnounceCol = announceRowIdx !== -1;
+
+  const rows = HS_ROWS.map((hr, i)=>{
+    const summer = grad - SUMMER_OFFSET[hr.label];
+    const season = (summer - 1) + "-" + String(summer).slice(-2);
+    const isElig = eligFlags[i];
+    const isStart = isElig && !eligFlags[i-1];
+    const isEnd = isElig && !eligFlags[i+1];
+    const boxCls = isElig ? ' elig-box'+(isStart?' elig-start':'')+(isEnd?' elig-end':'') : '';
+    let campVal = isCAN ? eligCampSummaryCDN(personkey, summer) : eligCampSummary(personkey, summer);
+    // International national-team (WNT-O) years aren't in NDC/ProvRosters; Master carries them in its Fresh/Soph/Jr/Sr slots
+    // (summer = Grad-4 .. Grad-1 -> Fresh, Soph, Jr, Sr).
+    if(!campVal){ const slot = ["Fresh","Soph","Jr","Sr"][summer - (grad - 4)]; if(slot && String(player[slot]||"") === "WNT-O") campVal = "WNT-O"; }
+    const announcedHere = i === announceRowIdx;
+    return '<tr>'+
+      '<td>'+hr.label+'</td>'+
+      '<td>'+season+'</td>'+
+      '<td class="'+boxCls.trim()+'">'+summer+'</td>'+
+      '<td class="'+boxCls.trim()+'">'+(campVal ? '<span class="camp-pill">'+campVal+'</span>' : '<span class="dim">—</span>')+'</td>'+
+      (hasAnnounceCol ? '<td class="col-announce">'+(announcedHere && commitRow ? (igUrl ? '<a class="announce subtle-link" href="'+esc(igUrl)+'" target="_blank" rel="noopener" title="View commitment post on Instagram">'+fmtDate(commitRow["Date Added"] || commitRow["Date Added_clean"])+'</a>' : '<span class="announce">'+fmtDate(commitRow["Date Added"] || commitRow["Date Added_clean"])+'</span>') : '')+'</td>' : '')+
+    '</tr>';
+  }).join("");
+
+  return '<div class="elig-wrap"><table class="elig">'+
+    '<thead><tr><th>HS Year</th><th>Season</th><th>Summer</th><th>Dev Camp</th>'+(hasAnnounceCol?'<th class="col-announce">Date Announced</th>':'')+'</tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+
+// ---------------- RENDER CARD ----------------
+const POS_FULL = {D:"Defense", F:"Forward", G:"Goalie"};
+const POS_STYLE = {
+  F: "background:var(--pos-f-bg); color:var(--pos-f-ink)",
+  D: "background:var(--pos-d-bg); color:var(--pos-d-ink)",
+  G: "background:var(--pos-g-bg); color:var(--pos-g-ink)"
+};
+function posBadge(pos){
+  const letter = String(pos||"").trim().charAt(0).toUpperCase();
+  if(!letter) return "";
+  const style = POS_STYLE[letter] || "background:#eaedf0; color:#555f6e";
+  return '<span class="posbadge" style="'+style+'" title="'+esc(POS_FULL[letter]||letter)+'">'+letter+'</span>';
+}
+function yn(v, label){
+  const has = String(v||"").trim().toLowerCase() === "yes";
+  return '<span class="ptag '+(has?'yes':'no')+'">'+(has?'✓ ':'')+label+(has?'':': No')+'</span>';
+}
+function kv(label, val, extra, cls){
+  const v = String(val||"").trim();
+  return '<div class="kv-item'+(cls?' '+cls:'')+'"><div class="k">'+esc(label)+'</div><div class="v'+(v?'':' empty')+'">'+(v?esc(v):'—')+(extra||'')+'</div></div>';
+}
+function clubRow(label, val, linkHref){
+  const v = String(val||"").trim();
+  const valHtml = v
+    ? (linkHref ? '<a class="club-link" href="'+linkHref+'" title="View '+esc(v)+' on Teams">'+esc(v)+'</a>' : esc(v))
+    : '—';
+  return '<div class="club-row"><span class="yr">'+esc(label)+'</span><span class="val'+(v?'':' empty')+'">'+valHtml+'</span></div>';
+}
+
+function renderCard(player){
+  if(window.HubCard) HubCard.show(player);
+  const pk = lc(player.PersonKey);
+  const commitRow = commitsByKey[pk];
+
+  const hometown = [player.City, cleanState(player.State), player.Country].filter(Boolean).join(", ");
+  const isCAN = /^can(ada)?$/i.test(String(player.Country||"").trim());
+
+  // Birth Year (+ DOB in parens if present)
+  const dobFmt = fmtDate(player.DOB) || fmtPartial(player.DOBPartial);
+  const birthYrHtml = kv("Birth Year", player.BirthYr, dobFmt ? ' <span class="dob">('+esc(dobFmt)+')</span>' : '');
+  const reclass = computeLikelyReclass(player.DOB, player.Grad);
+  const gradHtml = kv("Grad Year", player.Grad, reclass ? ' <span class="reclass-flag">(likely re-class)</span>' : '', "right");
+
+  const hwg = [
+    player.Height ? kv("Height", player.Height) : "",
+    player.Weight ? kv("Weight", player.Weight + " lbs") : "",
+    player.GPA ? kv("GPA", player.GPA) : ""
+  ].filter(Boolean).join("");
+
+  const college = commitRow ? (commitRow.College || "") : (player.College || "");
+  const logoSrc = college ? LOGO_BASE + encodeURIComponent(logoFilename(college)) : "";
+  const conference = commitRow ? commitRow.Conference : "";
+  const announcedDate = commitRow ? fmtDate(commitRow["Date Added"] || commitRow["Date Added_clean"]) : "";
+  const igUrl = commitRow && commitRow.Insta ? String(commitRow.Insta).trim() : "";
+
+  const eligTable = buildEligTable(player, commitRow, igUrl);
+
+  const collegeUrl = "collegeview.html?school="+encodeURIComponent(college)+"&tab=overview";
+  const collegeNameHtml = logoSrc
+    ? '<a class="subtle-link" href="'+collegeUrl+'" title="View '+esc(college)+' on CollegeView">'+esc(college)+'</a>'
+    : esc(college);
+  const announcedDateHtml = announcedDate
+    ? (igUrl
+        ? '<a class="subtle-link" href="'+esc(igUrl)+'" target="_blank" rel="noopener" title="View commitment post on Instagram">Date Announced: '+esc(announcedDate)+'</a>'
+        : 'Date Announced: '+esc(announcedDate))
+    : '';
+
+  const commitHtml = college
+    ? '<div class="commit-row">'+
+        '<div class="commit-text">'+
+          '<div class="commit-school">'+collegeNameHtml+'</div>'+
+          (conference ? '<div class="commit-meta">'+esc(conference)+'</div>' : '')+
+          (announcedDateHtml ? '<div class="commit-meta commit-meta-mobile">'+announcedDateHtml+'</div>' : '')+
+        '</div>'+
+        (logoSrc ? '<a href="collegeview.html?school='+encodeURIComponent(college)+'&tab=overview" title="View '+esc(college)+' on CollegeView"><img class="commit-logo" src="'+logoSrc+'" alt="" onerror="this.remove()"></a>' : '')+
+        (igUrl ? '<a class="commit-insta" href="'+esc(igUrl)+'" target="_blank" rel="noopener" title="View commitment post on Instagram">'+IG_ICON_SVG+'</a>' : '')+
+      '</div>'
+    : '<div class="commit-row"><div class="commit-text none"><div class="commit-school">Not committed</div></div></div>';
+
+  const nameQ = encodeURIComponent('"'+player.Name+'"');
+  const epUrl = "https://www.google.com/search?q=site:eliteprospects.com+" + nameQ;
+  const nzUrl = "https://www.google.com/search?q=site:neutralzone.com+" + nameQ;
+
+  const notableHtml = player.Notable
+    ? '<div class="blk notable"><div class="k">Notable</div><div class="v">'+esc(player.Notable)+'</div></div>'
+    : '';
+
+  $("result").innerHTML =
+    '<div class="card">'+
+      '<div class="card-head">'+
+        '<div class="pname-row"><span class="pname">'+esc(player.Name)+'</span>'+posBadge(player.Position)+'</div>'+
+        (hometown ? '<div class="phome">'+esc(hometown)+'</div>' : '')+
+      '</div>'+
+      '<div class="card-body">'+
+
+        '<div class="blk"><div class="kv-row wide">'+birthYrHtml+gradHtml+'</div></div>'+
+
+        (hwg ? '<div class="blk"><div class="kv-row wide">'+hwg+'</div></div>' : '')+
+
+        '<div class="blk"><div class="school-line"><span class="k">High School</span><span class="v'+(player.School?'':' empty')+'">'+(player.School?esc(player.School):'—')+'</span></div></div>'+
+
+        '<div class="blk">'+
+          '<div class="section-lbl">Club history</div>'+
+          '<div class="clubs">'+
+            clubRow("2026-27", player.Team2026, String(player.Team2026||"").trim() ? "teamview.html?team="+encodeURIComponent(String(player.Team2026).trim())+"&season=2026-27" : null)+
+            clubRow("2025-26", player.Team2025, String(player.Team2025||"").trim() ? "teamview.html?team="+encodeURIComponent(String(player.Team2025).trim())+"&season=2025-26" : null)+
+            clubRow("2024-25", player.Team2024, String(player.Team2024||"").trim() ? "teamview.html?team="+encodeURIComponent(String(player.Team2024).trim())+"&season=2024-25" : null)+
+          '</div>'+
+        '</div>'+
+
+        '<div class="blk">'+
+          '<div class="section-lbl">High school and Development Camps</div>'+
+          '<div class="ptags" style="margin-bottom:12px">'+yn(player.CCM68,"CCM68")+(isCAN?'':yn(player.Regionals,"Regionals"))+'</div>'+
+          eligTable+
+        '</div>'+
+
+        '<div class="blk">'+
+          '<div class="section-lbl">Commitment</div>'+
+          commitHtml+
+        '</div>'+
+
+        notableHtml+
+
+        '<div class="blk"><div class="section-lbl">External Search</div><div class="extlinks">'+
+          '<a class="extlink" target="_blank" rel="noopener" href="'+epUrl+'">Elite Prospects &rsaquo;</a>'+
+          '<a class="extlink" target="_blank" rel="noopener" href="'+nzUrl+'">Neutral Zone &rsaquo;</a>'+
+        '</div></div>'+
+
+      '</div>'+
+    '</div>';
+}
+
+// ---------------- FIND A GROUP ----------------
+
+/* Camp Level filter (replaces the old NDC yes/no).
+   Deliberately does NOT equate the two national scales: Ontario's provincial
+   camp is roughly U16/17-selective while several provinces run no U15-age camp
+   at all, so a merged "U15 / Prov Camp" option would assert a selectivity
+   equivalence that isn't true. The two ladders stay separate and OR together.
+   Matching is EVER-ATTAINED -- it reads Yr1/Yr2/Yr3, not the Highest peak --
+   so a player who went U15 then U18 matches both.
+   Every label is self-identifying -- Hockey Canada's are suffixed WNT-C /
+   U18-C -- so Country is never consulted. That matters for dual citizens
+   (Canadian residence, USA Hockey camps), where Country would misroute. */
+// Canadian provinces are stored as 3-letter codes; display as 2-letter.
+// NOTE: Intl rows use 3-letter COUNTRY codes (CZE, SWE...) in the same
+// field -- none collide with these keys, so they pass through untouched.
+const PROV_MAP={ALB:"AB",ONT:"ON",QUE:"QC",SAS:"SK",MAN:"MB",BCO:"BC",NSC:"NS",NBR:"NB",NFL:"NL",PEI:"PE"};
+function cleanState(v){ const u=String(v||"").trim().toUpperCase(); return PROV_MAP[u] || v; }
+
+const CAMP_LEVEL_OPTIONS = [
+  "US: WNT", "US: U18", "US: U16/17", "US: U15",
+  "CAN: WNT-C", "CAN: U18-C", "CAN: Prov Team", "CAN: Prov Camp",
+  "None"
+];
+// label -> does this Yr value, on a row of this country, satisfy it?
+const CAMP_LEVEL_TESTS = {
+  "US: WNT":       v => v.toUpperCase()==="WNT",
+  "US: U18":       v => v.toUpperCase()==="U18",
+  "US: U16/17":    v => v.toUpperCase()==="U1617",
+  "US: U15":       v => { const u=v.toUpperCase(); return u==="U15"||u==="U16"; },
+  "CAN: WNT-C":    v => v.toUpperCase()==="WNT-C",
+  "CAN: U18-C":    v => { const u=v.toUpperCase(); return u==="U18-C"||u==="U18N"; },
+  "CAN: Prov Team":v => /^Tm/i.test(v) || v.toUpperCase()==="U18P",
+  "CAN: Prov Camp":v => /camp$/i.test(v)
+};
+function campYrValues(r){
+  // Master rows use the HS-year columns; commits.json rows use Yr1/Yr2/Yr3.
+  // Read whichever this row actually has.
+  return ["Fresh","Soph","Jr","Sr","Yr1","Yr2","Yr3"]
+    .map(k=>String(r[k]==null?"":r[k]).trim())
+    .filter(v=>v && v.toLowerCase()!=="x");
+}
+
+/* Camp badges for the group table -- same palette and label-based routing as
+   collegeview/teamview. Colored by the LABEL, never by the row's Country, so
+   dual citizens (Canadian residence, USA Hockey camps) shade correctly. */
+const PV_SHADES_US = [
+  {color:"#3a5f8a", bg:"#eaf1fa"}, {color:"#2f5aa0", bg:"#dde9f8"},
+  {color:"#1f4fb0", bg:"#cfe0f6"}, {color:"#fff", bg:"#5b8fd4"}
+];
+const PV_SHADES_CAN = [
+  {color:"#9a3a3a", bg:"#fbecec"}, {color:"#b23636", bg:"#f9e0e0"},
+  {color:"#c22f2f", bg:"#f6d2d2"}, {color:"#fff", bg:"#dd9089"}
+];
+const PV_INTL = {color:"#7a5b00", bg:"#ffe27a"};
+const PV_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
+// ON_U16 -- faintest tier on the Canadian side (same lightness step down
+// from Prov Camp that U15 is from U16/17/U18 on the US side), same shade
+// used for this badge in trends.html's High Probability Selection Pool.
+const PV_SHADE_ON_U16 = {color:"#b5726c", bg:"#faeae9"};
+function pvCampShade(v){
+  if(v==="WNT")   return PV_SHADES_US[3];
+  if(v==="U18")   return PV_SHADES_US[2];
+  if(v==="U1617") return PV_SHADES_US[1];
+  if(v==="U15"||v==="U16") return PV_SHADES_US[0];
+  if(v==="WNT-C") return PV_SHADES_CAN[3];
+  if(v==="U18-C"||v==="U18N") return PV_SHADES_CAN[2];
+  if(/^Tm/.test(v))    return PV_SHADES_CAN[1];
+  if(/camp$/i.test(v)) return PV_SHADES_CAN[0];
+  if(v==="ON_U16") return PV_SHADE_ON_U16;
+  if(v==="WNT-O") return PV_INTL;
+  return PV_UNKNOWN;
+}
+function pvCampBadge(v){
+  const c = pvCampShade(v);
+  return '<span class="pv-camp" style="color:'+c.color+';background:'+c.bg+'">'+esc(v)+'</span>';
+}
+// Chronological Fresh -> Sr flow, arrow-delimited, like Find a Player.
+function pvCampFlow(r){
+  const vals = ["Fresh","Soph","Jr","Sr"]
+    .map(k=>String(r[k]==null?"":r[k]).trim())
+    .filter(v=>v && v.toLowerCase()!=="x");
+  return vals.length ? vals.map(pvCampBadge).join(' <span class="pv-arrow">&rarr;</span> ') : "";
+}
+
+const GRP_CONFIG = [
+  { key:"grad",      label:"Grad Year",   field:"Grad",  row:1 },
+  { key:"pos",       label:"Position",    options:["F","D","G"], row:1 },
+  { key:"birthyr",   label:"Birth Year",  field:"BirthYr", row:1 },
+  { key:"country",   label:"Country",     options:["USA","CAN","Intl"], row:1 },
+  { key:"state",     label:"State/Prov",  options:[], row:1 }, // rebuilt dynamically based on Country
+  { key:"level",     label:"Level",       options:["19U/U22","16U/U18","14U/U15"], row:1 }, // matched against the player's 2026-27 team name
+  { key:"committed", label:"Committed",   options:["Committed","Not Committed"], row:1 },
+  { key:"division",  label:"Division",    options:["D1","D3"], row:1 },
+  { key:"camp",      label:"Camp Level",  options:CAMP_LEVEL_OPTIONS, row:2 },
+  { key:"ccm68",     label:"CCM68",       options:["Yes","No"], row:2 },
+  { key:"school",    label:"School",      field:"School", row:2, searchable:true }, // built by frequency below
+  { key:"club",      label:"Club",        field:"Team2026",   row:2, searchable:true }  // built by frequency below
+];
+const GRP_SELECTED = {};
+const GRP_SORT = {col:null, dir:1};
+GRP_CONFIG.forEach(c => GRP_SELECTED[c.key] = new Set());
+
+// Conference/College choosers -- same grouping (Ivy schools split out of
+// ECAC, D1_DATA's own "conference" field for everything else) and same
+// "Select all/Clear" checkbox-dropdown pattern as collegeview.html's
+// League/Fill/Attribution report filters. Unlike the other GRP_SELECTED
+// filters above (empty Set = unfiltered), this is ONE underlying Set of
+// selected colleges (GRP_COLLEGE_FILTER), defaulting to every college
+// checked (=unfiltered); the Conference dropdown is just a bulk on/off
+// toggle over that same Set, grouped and with its own tri-state checkbox
+// per conference (checked only once every school in that conference is
+// selected) -- exactly how collegeview.html's Attribution report's
+// conference/school choosers relate to each other.
+const GRP_LEAGUE_IVY = new Set(["Brown","Cornell","Dartmouth","Harvard","Princeton","Yale"]);
+const GRP_LEAGUE_GROUP_ORDER = ["ECAC-Ivy","ECAC-Other","Hockey East","WCHA","AHA","NEWHA"];
+function grpLeagueGroupFor(college){
+  const conf = (D1_DATA[college] && D1_DATA[college].conference) || "";
+  if(conf === "ECAC") return GRP_LEAGUE_IVY.has(college) ? "ECAC-Ivy" : "ECAC-Other";
+  return conf || "Other"; // D3s and anything outside the 6 tracked conferences
+}
+let GRP_ALL_COLLEGES = [];          // every distinct committed College value in Master
+let GRP_COLLEGE_GROUPS = {};        // conference -> [college, ...]
+let GRP_COLLEGE_GROUP_ORDER = [];   // GRP_LEAGUE_GROUP_ORDER, then "Other" if present
+let GRP_COLLEGE_FILTER = new Set(); // currently-selected colleges
+let GRP_COLLEGE_FILTER_INIT = false; // true once GRP_COLLEGE_FILTER has been seeded
+
+// USA/CAN/Intl bucketing -- Master stores raw values like "US"/"USA"/"CAN";
+// anything else (or blank) is Intl.
+function grpCountryBucket(raw){
+  const v = String(raw||"").trim();
+  if(/^us/i.test(v)) return "USA";
+  if(/^can/i.test(v)) return "CAN";
+  return "Intl";
+}
+
+let GRP_US_STATES = [], GRP_CAN_PROVS = [];
+
+function grpBuildOptions(){
+  // Grad/Birth Year: numeric values only, sorted numerically -- ignores any
+  // stray non-numeric junk that might be sitting in Master for those cols.
+  const GRAD_MIN = 2024;   // older classes aren't useful for recruiting work
+  ["grad","birthyr"].forEach(key=>{
+    const cfg = GRP_CONFIG.find(c=>c.key===key);
+    const vals = new Set();
+    MASTER.forEach(r=>{ const v = String(r[cfg.field]||"").trim(); if(/^\d+$/.test(v)) vals.add(v); });
+    let opts = [...vals].sort((a,b)=>a-b);
+    if(key === "grad") opts = opts.filter(v => +v >= GRAD_MIN);
+    cfg.options = opts;
+  });
+
+  // Precompute US-state / Canadian-province option lists separately, so the
+  // State/Prov dropdown can swap between them based on the Country filter
+  // without re-scanning Master every time.
+  const usSet = new Set(), canSet = new Set();
+  MASTER.forEach(r=>{
+    const v = cleanState(String(r.State||"").trim());
+    if(!v) return;
+    const bucket = grpCountryBucket(r.Country);
+    if(bucket === "USA") usSet.add(v);
+    else if(bucket === "CAN") canSet.add(v);
+    // Intl states/provinces are intentionally ignored -- never shown here.
+  });
+  GRP_US_STATES = [...usSet].sort();
+  GRP_CAN_PROVS = [...canSet].sort();
+  grpRefreshStateOptions();
+
+  // School/Club: sorted by how common they are (most players first), not
+  // alphabetically -- capped at the top 40 so the dropdown stays usable.
+  ["school","club"].forEach(key=>{
+    const cfg = GRP_CONFIG.find(c=>c.key===key);
+    const counts = {};
+    MASTER.forEach(r=>{ const v = String(r[cfg.field]||"").trim(); if(v) counts[v] = (counts[v]||0)+1; });
+    cfg.options = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  });
+
+  // Conference/College: every distinct committed College value in Master,
+  // grouped by conference via grpLeagueGroupFor(). GRP_COLLEGE_FILTER
+  // defaults to "everything selected" the first time this runs (new
+  // colleges that show up on a later rebuild are added pre-checked too,
+  // same as they'd already be included under "everything"); a college
+  // that disappears from the data is dropped from the filter so it can't
+  // get stuck excluding nothing.
+  const collegeSet = new Set();
+  MASTER.forEach(r=>{ const v = String(r.College||"").trim(); if(v) collegeSet.add(v); });
+  GRP_ALL_COLLEGES = [...collegeSet].sort();
+  GRP_COLLEGE_GROUPS = {};
+  GRP_ALL_COLLEGES.forEach(college=>{
+    const g = grpLeagueGroupFor(college);
+    (GRP_COLLEGE_GROUPS[g] || (GRP_COLLEGE_GROUPS[g] = [])).push(college);
+  });
+  GRP_COLLEGE_GROUP_ORDER = GRP_LEAGUE_GROUP_ORDER.filter(g=>GRP_COLLEGE_GROUPS[g]).concat(
+    Object.keys(GRP_COLLEGE_GROUPS).filter(g=>!GRP_LEAGUE_GROUP_ORDER.includes(g)).sort()
+  );
+  if(!GRP_COLLEGE_FILTER_INIT){
+    GRP_COLLEGE_FILTER = new Set(GRP_ALL_COLLEGES);
+    GRP_COLLEGE_FILTER_INIT = true;
+  } else {
+    GRP_ALL_COLLEGES.forEach(c=>{ if(!GRP_COLLEGE_FILTER.has(c)) GRP_COLLEGE_FILTER.add(c); });
+    [...GRP_COLLEGE_FILTER].forEach(c=>{ if(!collegeSet.has(c)) GRP_COLLEGE_FILTER.delete(c); });
+  }
+}
+
+// Rebuilds the State/Prov dropdown's option list to match the current
+// Country selection: USA-only -> US states, CAN-only -> CA provinces,
+// both or neither selected -> the combined list. Any previously-checked
+// state that's no longer valid for the new list gets cleared.
+function grpRefreshStateOptions(){
+  const cfg = GRP_CONFIG.find(c=>c.key==="state");
+  const hasUSA = GRP_SELECTED.country.has("USA");
+  const hasCAN = GRP_SELECTED.country.has("CAN");
+  // Only show a grouped (USA / Canada) list when both buckets are actually
+  // present -- otherwise it's just one flat list with a redundant header.
+  const showGroups = (hasUSA === hasCAN) && GRP_US_STATES.length && GRP_CAN_PROVS.length;
+  if(hasUSA && !hasCAN) cfg.options = GRP_US_STATES;
+  else if(hasCAN && !hasUSA) cfg.options = GRP_CAN_PROVS;
+  else cfg.options = [...new Set([...GRP_US_STATES, ...GRP_CAN_PROVS])].sort();
+
+  const validSet = new Set(cfg.options);
+  [...GRP_SELECTED.state].forEach(v => { if(!validSet.has(v)) GRP_SELECTED.state.delete(v); });
+
+  const dropEl = document.getElementById("grp-drop-state");
+  if(dropEl){
+    const itemHtml = opt =>
+      '<label class="drop-item"><input type="checkbox" onchange="grpToggle(\'state\',\'' +
+        esc(opt).replace(/'/g,"\\'") + '\',this.checked)"' + (GRP_SELECTED.state.has(opt)?' checked':'') + '> ' + esc(opt) + '</label>';
+    let itemsHtml;
+    if(showGroups){
+      itemsHtml =
+        '<div class="grp-college-group-label">USA</div>' + GRP_US_STATES.map(itemHtml).join("") +
+        '<div class="grp-college-group-label">Canada</div>' + GRP_CAN_PROVS.map(itemHtml).join("");
+    } else {
+      itemsHtml = cfg.options.map(itemHtml).join("");
+    }
+    dropEl.innerHTML = '<div class="drop-items">' + itemsHtml + '</div>';
+    const set = GRP_SELECTED.state;
+    document.getElementById("grp-label-state").textContent =
+      set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+    document.getElementById("grp-btn-state").classList.toggle("active", set.size > 0);
+  }
+}
+
+function grpFilterBtnHtml(c){
+  const searchBox = c.searchable
+    ? '<input type="text" class="drop-search" placeholder="Type to filter…" oninput="grpFilterDropItems(\'' + c.key + '\',this.value)" onclick="event.stopPropagation()">'
+    : "";
+  return '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="grp-btn-' + c.key + '" onclick="grpToggleDrop(\'' + c.key + '\')">' +
+        '<span id="grp-label-' + c.key + '">' + esc(c.label) + '</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="grp-drop-' + c.key + '">' +
+        searchBox +
+        '<div class="drop-items">' +
+        c.options.map(opt=>
+          '<label class="drop-item"><input type="checkbox" onchange="grpToggle(\'' + c.key + '\',\'' +
+            esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) + '</label>'
+        ).join("") +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+function grpFilterDropItems(key, query){
+  const q = query.trim().toLowerCase();
+  document.querySelectorAll('#grp-drop-' + key + ' .drop-item').forEach(item=>{
+    item.style.display = item.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+// ---- Conference / College choosers (see the comment above GRP_LEAGUE_IVY
+// for how these two relate: one Set, GRP_COLLEGE_FILTER, with Conference
+// as a grouped bulk-toggle over it and College as the fine-grained view). ----
+function grpConfItemsHtml(){
+  return GRP_COLLEGE_GROUP_ORDER.map(g=>{
+    const colleges = GRP_COLLEGE_GROUPS[g] || [];
+    const checked = colleges.length>0 && colleges.every(c=>GRP_COLLEGE_FILTER.has(c));
+    return '<label class="drop-item"><input type="checkbox" onchange="grpConfToggleGroup(\'' +
+      esc(g).replace(/'/g,"\\'") + '\',this.checked)"' + (checked?' checked':'') + '> ' + esc(g) + '</label>';
+  }).join("");
+}
+function grpCollegeItemsHtml(){
+  return GRP_COLLEGE_GROUP_ORDER.map(g=>{
+    const colleges = GRP_COLLEGE_GROUPS[g] || [];
+    const header = '<div class="grp-college-group-label">' + esc(g) + '</div>';
+    const opts = colleges.map(c=>
+      '<label class="drop-item"><input type="checkbox" onchange="grpCollegeToggle(\'' +
+        esc(c).replace(/'/g,"\\'") + '\',this.checked)"' + (GRP_COLLEGE_FILTER.has(c)?' checked':'') + '> ' + esc(c) + '</label>'
+    ).join("");
+    return header + opts;
+  }).join("");
+}
+function grpConfCollegeBtnHtml(){
+  const actions = '<div class="drop-actions"><button type="button" onclick="grpConfCollegeAll()">Select all</button>' +
+    '<button type="button" onclick="grpConfCollegeNone()">Clear</button></div>';
+  const conf = '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="grp-btn-conf" onclick="grpToggleDrop(\'conf\')">' +
+        '<span id="grp-label-conf">Conference</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="grp-drop-conf">' + actions +
+        '<div class="drop-items" id="grp-items-conf">' + grpConfItemsHtml() + '</div>' +
+      '</div>' +
+    '</div>';
+  const college = '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="grp-btn-college" onclick="grpToggleDrop(\'college\')">' +
+        '<span id="grp-label-college">College</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="grp-drop-college">' + actions +
+        '<div class="drop-items" id="grp-items-college">' + grpCollegeItemsHtml() + '</div>' +
+      '</div>' +
+    '</div>';
+  return conf + college;
+}
+// Select all/Clear act on the SAME underlying Set, so either button on
+// either dropdown (Conference or College -- they call the same two
+// functions) clears/fills both views at once, matching the tri-state
+// conference checkboxes staying in sync with the individual college picks.
+function grpConfCollegeAll(){
+  GRP_COLLEGE_FILTER = new Set(GRP_ALL_COLLEGES);
+  grpRefreshConfCollegeUI();
+  grpRenderResults();
+}
+function grpConfCollegeNone(){
+  GRP_COLLEGE_FILTER = new Set();
+  grpRefreshConfCollegeUI();
+  grpRenderResults();
+}
+function grpConfToggleGroup(g, checked){
+  (GRP_COLLEGE_GROUPS[g] || []).forEach(c=>{ if(checked) GRP_COLLEGE_FILTER.add(c); else GRP_COLLEGE_FILTER.delete(c); });
+  grpRefreshConfCollegeUI();
+  grpRenderResults();
+}
+function grpCollegeToggle(college, checked){
+  if(checked) GRP_COLLEGE_FILTER.add(college); else GRP_COLLEGE_FILTER.delete(college);
+  grpRefreshConfCollegeUI();
+  grpRenderResults();
+}
+// Rebuilds only the items lists (not the .dropdown wrapper, whose "open"
+// class is what a currently-open panel depends on) so toggling one
+// checkbox updates the other panel's tri-state/checked state too without
+// closing whichever panel is open.
+function grpRefreshConfCollegeUI(){
+  const confItems = document.getElementById("grp-items-conf");
+  const collegeItems = document.getElementById("grp-items-college");
+  if(confItems) confItems.innerHTML = grpConfItemsHtml();
+  if(collegeItems) collegeItems.innerHTML = grpCollegeItemsHtml();
+  const total = GRP_ALL_COLLEGES.length, sel = GRP_COLLEGE_FILTER.size;
+  const selGroups = GRP_COLLEGE_GROUP_ORDER.filter(g=>{
+    const colleges = GRP_COLLEGE_GROUPS[g] || [];
+    return colleges.length && colleges.every(c=>GRP_COLLEGE_FILTER.has(c));
+  }).length;
+  const confLabel = sel===total ? "Conference" : sel===0 ? "No conferences" : selGroups + " of " + GRP_COLLEGE_GROUP_ORDER.length;
+  const collegeLabel = sel===total ? "College" : sel===0 ? "No colleges" : sel + " selected";
+  const confBtn = document.getElementById("grp-label-conf"), collegeBtn = document.getElementById("grp-label-college");
+  if(confBtn) confBtn.textContent = confLabel;
+  if(collegeBtn) collegeBtn.textContent = collegeLabel;
+  const confBtnWrap = document.getElementById("grp-btn-conf"), collegeBtnWrap = document.getElementById("grp-btn-college");
+  if(confBtnWrap) confBtnWrap.classList.toggle("active", sel < total);
+  if(collegeBtnWrap) collegeBtnWrap.classList.toggle("active", sel < total);
+}
+
+function grpBuildFilterBar(){
+  // Single row: all filters together, scrolling sideways rather than wrapping.
+  document.getElementById("grpFiltersRow1").innerHTML = GRP_CONFIG.map(grpFilterBtnHtml).join("") + grpConfCollegeBtnHtml();
+}
+
+let grpOpenDrop = null;
+function grpToggleDrop(key){
+  const el = document.getElementById("grp-drop-" + key);
+  if(grpOpenDrop && grpOpenDrop !== key) document.getElementById("grp-drop-" + grpOpenDrop).classList.remove("open");
+  el.classList.toggle("open");
+  grpOpenDrop = el.classList.contains("open") ? key : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#grpFiltersRow1 .drop-wrap")){
+    document.querySelectorAll("#grpFiltersRow1 .dropdown.open").forEach(d=>d.classList.remove("open"));
+    grpOpenDrop = null;
+  }
+});
+
+function grpToggle(key, value, checked){
+  if(checked) GRP_SELECTED[key].add(value); else GRP_SELECTED[key].delete(value);
+  const set = GRP_SELECTED[key];
+  const cfg = GRP_CONFIG.find(c=>c.key===key);
+  document.getElementById("grp-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById("grp-btn-" + key).classList.toggle("active", set.size > 0);
+  if(key === "country") grpRefreshStateOptions();
+  grpRenderResults();
+}
+
+function grpAnyActive(){
+  return GRP_CONFIG.some(c => GRP_SELECTED[c.key].size > 0) ||
+    GRP_COLLEGE_FILTER.size < GRP_ALL_COLLEGES.length; // Conference/College: only "active" once narrowed from the all-selected default
+}
+
+// Age level of a team from its name: "U##" or "##U" -> 14-15 = 14U/U15, 16-18 = 16U/U18, 19 and 22 = 19U/U22; anything else has no level.
+function grpLevelOfTeam(name){
+  const t = String(name||"");
+  const m = t.match(/\bU\s?(\d{2})\b/i) || t.match(/\b(\d{2})\s?U\b/i);
+  if(!m) return "";
+  const n = +m[1];
+  return n === 14 || n === 15 ? "14U/U15" : n >= 16 && n <= 18 ? "16U/U18" : n === 19 || n === 22 ? "19U/U22" : "";
+}
+function grpRowMatches(r){
+  if(GRP_SELECTED.grad.size && !GRP_SELECTED.grad.has(String(r.Grad||"").trim())) return false;
+  if(GRP_SELECTED.pos.size && !GRP_SELECTED.pos.has(String(r.Position||"").trim())) return false;
+  if(GRP_SELECTED.birthyr.size && !GRP_SELECTED.birthyr.has(String(r.BirthYr||"").trim())) return false;
+  if(GRP_SELECTED.country.size && !GRP_SELECTED.country.has(grpCountryBucket(r.Country))) return false;
+  if(GRP_SELECTED.state.size && !GRP_SELECTED.state.has(cleanState(String(r.State||"").trim()))) return false;
+  if(GRP_SELECTED.level.size && !GRP_SELECTED.level.has(grpLevelOfTeam(r.Team2026))) return false;
+  if(GRP_SELECTED.committed.size){
+    const isCommitted = !!String(r.College||"").trim();
+    const label = isCommitted ? "Committed" : "Not Committed";
+    if(!GRP_SELECTED.committed.has(label)) return false;
+  }
+  if(GRP_SELECTED.division.size){
+    const college = String(r.College||"").trim();
+    if(!college) return false; // uncommitted players have no division at all
+    const isD1 = !!D1_DATA[college];
+    if(!GRP_SELECTED.division.has(isD1 ? "D1" : "D3")) return false;
+  }
+  if(GRP_SELECTED.camp.size){
+    const vals = campYrValues(r);
+    let hit = false;
+    for(const label of GRP_SELECTED.camp){
+      if(label === "None"){ if(!vals.length){ hit = true; break; } continue; }
+      const test = CAMP_LEVEL_TESTS[label];
+      if(test && vals.some(v=>test(v))){ hit = true; break; }
+    }
+    if(!hit) return false;
+  }
+  if(GRP_SELECTED.ccm68.size){
+    const hasCcm = String(r.CCM68||"").trim().toLowerCase() === "yes";
+    if(!GRP_SELECTED.ccm68.has(hasCcm ? "Yes" : "No")) return false;
+  }
+  if(GRP_SELECTED.school.size && !GRP_SELECTED.school.has(String(r.School||"").trim())) return false;
+  if(GRP_SELECTED.club.size && !GRP_SELECTED.club.has(String(r.Team2026||"").trim())) return false;
+  // Conference/College: only enforced once narrowed from the default
+  // "every college selected" state, so this never silently hides
+  // uncommitted players from the default view.
+  if(GRP_COLLEGE_FILTER.size < GRP_ALL_COLLEGES.length){
+    const college = String(r.College||"").trim();
+    if(!college || !GRP_COLLEGE_FILTER.has(college)) return false;
+  }
+  return true;
+}
+
+function grpSortBy(key){
+  if(GRP_SORT.col === key) GRP_SORT.dir = -GRP_SORT.dir;
+  else { GRP_SORT.col = key; GRP_SORT.dir = 1; }
+  grpRenderResults();
+}
+function grpSortVal(r, key){
+  if(key === "DOB"){
+    const raw = String(r.DOB||"").trim();
+    if(!raw){ const pm = String(r.DOBPartial||"").trim().match(/^(\d{1,2})\/(\d{4})$/); return pm ? new Date(+pm[2], +pm[1]-1, 15).getTime() : null; }
+    const d = new Date(raw);
+    if(!isNaN(d)) return d.getTime();
+    return raw;
+  }
+  if(key === "State") return r.State ? cleanState(String(r.State).trim()) : "";
+  if(key === "BirthYr" || key === "Grad"){
+    const n = parseFloat(r[key]);
+    return isNaN(n) ? null : n;
+  }
+  const v = r[key];
+  return (v===null || v===undefined || v==="") ? "" : v;
+}
+function grpSortRows(rows, key, dir){
+  return [...rows].sort((a,b)=>{
+    let av = grpSortVal(a,key), bv = grpSortVal(b,key);
+    const aEmpty = (av===null || av==="");
+    const bEmpty = (bv===null || bv==="");
+    if(aEmpty && bEmpty) return 0;
+    if(aEmpty) return 1;  // blanks always sort last, regardless of direction
+    if(bEmpty) return -1;
+    if(typeof av === "number" && typeof bv === "number") return (av-bv) * dir;
+    av = String(av).toLowerCase(); bv = String(bv).toLowerCase();
+    if(av < bv) return -1 * dir;
+    if(av > bv) return 1 * dir;
+    return 0;
+  });
+}
+
+// Computed eligibility state for a Fresh/Soph/Jr/Sr camp cell, independent of
+// whatever Master's own "x" flag says. Eligibility is purely birth-year-based
+// (age 15/16/17 in a given calendar summer, 16/17 for CAN); grad year only
+// tells us which HS-year label that calendar summer falls under, using the
+// "summer before the school year" convention -- so Fresh = grad-4, Soph =
+// grad-3, Jr = grad-2, Sr = grad-1 (NOT buildEligTable's grad-3..grad-0,
+// which is the summer-AFTER-the-school-year convention used there instead).
+//   "young"/"aged": not eligible that summer (too young, or already aged out)
+//     -- these are determined purely by birth year, so they hold regardless
+//     of whether that summer is in the past or future.
+//   "elig-past": eligible, that summer has already happened, no camp reached
+//     -- a real miss.
+//   "elig-future": eligible, but that summer hasn't happened yet -- outcome
+//     unknown, NOT a miss.
+const GRP_HS_OFFSET = {Fresh:4, Soph:3, Jr:2, Sr:1}; // school-years-before-grad, summer-before-year convention
+function pvEligState(r, key){
+  const grad = parseInt(r.Grad, 10);
+  const birthYr = parseInt(r.BirthYr, 10);
+  const offset = GRP_HS_OFFSET[key];
+  if(!grad || !birthYr || offset === undefined) return null; // insufficient data / not an HS-year col
+  const summer = grad - offset;
+  const age = summer - birthYr;
+  const isCAN = /^can(ada)?$/i.test(String(r.Country||"").trim());
+  const eligMin = isCAN ? 16 : 15;
+  if(age < eligMin) return "young";
+  if(age > 17) return "aged";
+  const currentYear = new Date().getFullYear();
+  return summer <= currentYear ? "elig-past" : "elig-future";
+}
+
+const DASH = '<span class="grp-dash">&ndash;</span>';
+function grpRenderResults(){
+  const container = document.getElementById("grpResults");
+  if(!grpAnyActive()){
+    container.innerHTML = '<p class="grp-hint">Select at least one filter to see results.</p>';
+    return;
+  }
+  let rows = MASTER.filter(grpRowMatches);
+  if(!rows.length){
+    container.innerHTML = '<p class="grp-hint">No matching players.</p>';
+    return;
+  }
+  const cols = [
+    ["Name","Name"], ["BirthYr","B.Yr","center"], ["DOB","DOB","center"], ["Grad","Grad","center"], ["Position","Pos","center"],
+    ["Height","Ht","center"], ["College","College"],
+    ["State","St/Prv","center"], ["Country","Ctry","center"],
+    ["Fresh","Fr"], ["Soph","So"], ["Jr","Jr"], ["Sr","Sr"],
+    ["Team2026","Team"], ["School","School"], ["CCM68","CCM68","center"]
+  ];
+  if(GRP_SORT.col) rows = grpSortRows(rows, GRP_SORT.col, GRP_SORT.dir);
+  container.innerHTML =
+    '<div class="grp-count">' + rows.length + ' result' + (rows.length===1?"":"s") + '</div>' +
+    '<div class="grp-table-wrap"><table class="grp-table"><thead><tr>' +
+      cols.map(([key,label])=>{
+        const active = GRP_SORT.col === key;
+        const arrow = active ? (GRP_SORT.dir===1 ? ' &#9650;' : ' &#9660;') : "";
+        return '<th class="sortable' + (active?' sort-active':'') + '" onclick="grpSortBy(\'' + key + '\')">' +
+          esc(label) + arrow + '</th>';
+      }).join("") +
+    '</tr></thead><tbody>' +
+    rows.map(r=>{
+      return '<tr>' + cols.map(([key,,align])=>{
+        const centerCls = align === "center" ? " grp-center" : "";
+        if(key === "Name") return '<td class="grp-name">' + nameLink2(r) + '</td>';
+        if(key === "State"){
+          const v = r.State ? cleanState(r.State) : "";
+          return v ? '<td class="grp-trunc grp-st'+centerCls+'" title="'+esc(v)+'">'+esc(v)+'</td>' : '<td class="'+centerCls.trim()+'">'+DASH+'</td>';
+        }
+        if(key === "DOB") return '<td class="'+centerCls.trim()+'">' + (r.DOB ? esc(formatDOBmdy(r.DOB)) : (fmtPartial(r.DOBPartial) ? esc(fmtPartial(r.DOBPartial)) : DASH)) + '</td>';
+        // Camp columns: a value renders as a badge. Otherwise the cell's state
+        // is COMPUTED from birthyr/grad (not read off Master's own "x" flag),
+        // so "too young to be eligible yet" and "eligible but didn't make it"
+        // render as two visibly different markers rather than the same dash.
+        if(key==="Fresh"||key==="Soph"||key==="Jr"||key==="Sr"||key==="Highest"){
+          const v = String(r[key]==null?"":r[key]).trim();
+          const hasCamp = v && v.toLowerCase()!=="x";
+          if(hasCamp) return '<td class="grp-camp">' + pvCampBadge(v) + '</td>';
+          const state = pvEligState(r, key);
+          if(state === "young" || state === "aged") return '<td class="grp-camp"><span class="pv-camp-x" title="'+(state==="young"?"Not yet eligible":"Aged out")+'">&times;</span></td>';
+          if(state === "elig-past") return '<td class="grp-camp"><span class="pv-camp-miss" title="Eligible, not selected">&#9675;</span></td>';
+          return '<td class="grp-camp">'+DASH+'</td>'; // elig-future (hasn't happened yet) or insufficient data
+        }
+        // School and Team are capped; full value stays available on hover
+        if(key === "School" || key === "Team2026"){
+          const v = r[key] ? String(r[key]) : "";
+          return v ? '<td class="grp-trunc" title="'+esc(v)+'">'+esc(v)+'</td>' : '<td>'+DASH+'</td>';
+        }
+        return '<td class="'+centerCls.trim()+'">' + (r[key] ? esc(r[key]) : DASH) + '</td>';
+      }).join("") + '</tr>';
+    }).join("") +
+    '</tbody></table></div>';
+}
+function nameLink2(r){
+  const pk = lc(r.PersonKey);
+  return pk ? '<a class="pf-name-link" href="playerview.html?pk='+encodeURIComponent(pk)+'">'+esc(r.Name)+'</a>' : esc(r.Name);
+}
+
+// ---------------- INIT ----------------
+$("result").innerHTML = '<div class="hint">Search for a player above to see their full profile.</div>';
+loadData().then(()=>{
+  grpBuildOptions();
+  grpBuildFilterBar();
+  const params = new URLSearchParams(location.search);
+  const pk = params.get("pk");
+  if(pk){
+    const match = MASTER.find(r => lc(r.PersonKey) === lc(pk));
+    if(match) selectPlayer(match);
+    else $("result").innerHTML = '<div class="hint">No player found for that link.</div>';
+  }
+});
+</script>

@@ -1,0 +1,2733 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<title>Camps</title>
+
+<style>
+  :root{
+    --bg:#eaedec; --card:#fff; --ink:#15181d; --muted:#6b7280;
+    --line:#e6e8ec; --line-soft:#eef0f3; --accent:#1d4ed8; --accent-soft:#eef2ff;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1000px; margin:0 auto; padding:20px 18px 64px}
+
+  .head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 2px 16px}
+  .head h1{font-size:22px; font-weight:700; letter-spacing:-.02em; margin:0}
+
+  .nav{background:var(--card);border-bottom:0.5px solid var(--line);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+  .nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .nav-links{display:flex;gap:4px;margin-left:8px}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+  .nav-links a:hover{background:var(--line-soft)}
+  .nav-links a.here{color:var(--accent);background:var(--accent-soft)}
+  .nav-sep{color:var(--line);font-size:18px}
+  @media(max-width:700px){.nav-logo{display:none} .nav-sep{display:none} .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}}
+
+  /* Collapsible top-level cards (US / Canada) */
+  .collapse-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); margin-bottom:16px}
+  .collapse-head{display:flex; align-items:center; justify-content:space-between; padding:16px 20px; cursor:pointer}
+  .collapse-head h2{margin:0; font-size:18px; font-weight:700; letter-spacing:-.01em}
+  .collapse-title-wrap{display:flex; align-items:center; gap:8px}
+  .us-flag-logo{height:22px; width:auto; object-fit:contain}
+  .collapse-chevron{font-size:16px; color:var(--muted); transition:transform .15s}
+  .collapse-card.open > .collapse-head .collapse-chevron{transform:rotate(180deg)}
+  .collapse-body{display:none; padding:0 20px 20px}
+  .collapse-card.open > .collapse-body{display:block}
+
+  /* Player Finder sub-card */
+  .pf-search-wrap{position:relative; max-width:340px}
+  .pf-search-wrap input{width:100%; padding:8px 10px; font:inherit; font-size:14px;
+    color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px}
+  .pf-search-wrap input:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
+  /* min-width matches the input, but the box can grow wider (up to a cap) so
+     long names aren't clipped -- it's absolutely positioned so this doesn't
+     affect any surrounding layout even when it extends past the input. */
+  .pf-suggestions{position:absolute; top:calc(100% + 4px); left:0; min-width:100%; width:max-content;
+    max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:8px;
+    box-shadow:0 4px 16px rgba(0,0,0,.1); z-index:20; max-height:220px; overflow-y:auto; display:none}
+  .pf-suggestions.open{display:block}
+  .pf-suggestion{padding:8px 12px; font-size:13.5px; cursor:pointer; white-space:nowrap}
+  .pf-suggestion:hover, .pf-suggestion.active{background:var(--accent-soft)}
+  .pf-suggestion-sub{color:var(--muted); font-size:11.5px; margin-left:6px}
+
+  .pf-result{margin-top:18px}
+  .pf-result-wrap{display:flex; flex-direction:column}
+  .pf-name-mobile{display:none}
+  .pf-name-link{color:inherit; text-decoration:none}
+  .pf-name-link:hover{color:var(--accent); text-decoration:underline}
+  /* The name lives in a fixed-width slot at the start of the Camps row,
+     as a literal flex sibling of "Camps:" -- align-items:baseline on the
+     row (below) makes the browser align their text baselines exactly, no
+     box-height math needed. The Eligibility-years row above gets an empty
+     spacer of the SAME fixed width so its columns still line up with the
+     Camps row underneath. */
+  .pf-name-slot{flex:none; width:150px; font-size:16px; font-weight:700;
+    letter-spacing:-.01em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* Fixed width (not just max-width) on both rows -- otherwise each row
+     shrinks to its own content's natural size, and the margin-left:auto
+     push on values ends up at a DIFFERENT x-position per row since the
+     rows themselves aren't the same width, breaking column alignment
+     between the years row and the camps row below it.
+     The label itself also needs a shared fixed width: "Eligibility years:"
+     and "Camps:" are very different lengths, and once the row's total
+     content (label + gap + values) exceeds the row's own width, the
+     margin-left:auto push collapses to 0 and the values start right after
+     the label -- so a longer label silently shifts its whole values column
+     further right than the other row's, throwing off the year/pill centers.
+     Giving both labels the same width removes that dependency entirely. */
+  .pf-elig-row{display:flex; align-items:baseline; gap:10px; width:640px}
+  .pf-elig-years{margin-bottom:10px}
+  .pf-elig-label{flex:none; width:122px; font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap}
+  .pf-elig-values{display:flex; gap:28px; margin-left:auto}
+  .pf-elig-val{width:170px; text-align:center; font-size:13.5px}
+  .pf-elig-years .pf-elig-val{font-weight:700; color:var(--ink); padding-bottom:6px; border-bottom:2px solid var(--line); white-space:nowrap}
+  /* Camp summaries can be long ("U1617 -> U18 -> WNT"); let the pill wrap
+     inside its column instead of overflowing off-center past one side. */
+  .pf-elig-camps .pf-elig-val{padding:5px 4px; white-space:normal}
+  .pf-elig-camp-pill{display:inline-block; background:var(--accent-soft); color:var(--accent);
+    font-weight:700; border-radius:999px; padding:4px 12px}
+  .pf-elig-val.pf-elig-empty .pf-elig-camp-pill{background:var(--line-soft); color:var(--muted); font-weight:400}
+  @media(max-width:600px){
+    .pf-result-wrap{display:flex; flex-direction:column}
+    .pf-name-mobile{display:block; text-align:center; font-size:16px; font-weight:700;
+      letter-spacing:-.01em; margin-bottom:10px}
+    .pf-elig-row{width:100%; flex-wrap:wrap}
+    .pf-name-slot{display:none}
+    .pf-elig-label{display:none}
+    .pf-elig-values{margin-left:0; gap:10px; width:100%}
+    .pf-elig-val{flex:1; width:auto; white-space:normal}
+    .pf-elig-camp-pill{padding:4px 8px; font-size:12px}
+  }
+  .pf-note{font-size:12px; color:var(--muted); margin-top:6px}
+  .pf-note-est{font-style:italic; text-align:center}
+
+  /* Filter dropdowns -- same pattern used in trends.html, copied here for
+     Club Browser's six multi-select filters. */
+  .drop-group{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+  .drop-wrap{position:relative}
+  .filter-btn{display:flex; align-items:center; gap:5px; font-size:12px; font-weight:500; padding:6px 10px;
+    border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--muted);
+    cursor:pointer; user-select:none; white-space:nowrap}
+  .filter-btn:hover{border-color:#9ca3af}
+  .filter-btn.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .chevron{font-size:10px; margin-left:2px}
+  .dropdown{position:absolute; top:calc(100% + 4px); left:0; min-width:160px; background:var(--card);
+    border:1px solid var(--line); border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.1);
+    z-index:30; padding:6px 0; display:none; max-height:280px; overflow-y:auto}
+  .dropdown.open{display:block}
+  .drop-item{display:flex; align-items:center; gap:8px; padding:7px 12px; font-size:13px; cursor:pointer; color:var(--ink); white-space:nowrap}
+  .drop-item:hover{background:var(--line-soft)}
+  .drop-item input[type=checkbox]{accent-color:var(--accent); width:14px; height:14px; flex-shrink:0}
+  .drop-count{color:var(--muted); font-size:11.5px}
+
+  /* Height distribution sub-sub-card, nested inside the "Listing of Players
+     by Camp" sub-card. Hidden entirely until the table above has at least
+     one result (any filter combination, not specifically the Camp
+     dropdown), and independently collapsed/expanded from there -- the title
+     is deliberately quieter than the h2 sub-card title above it (smaller,
+     muted color, uppercase) so it doesn't compete for attention until
+     someone opens it. */
+  .cb-subsub-card{display:none; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft)}
+  .cb-subsub-head{display:flex; align-items:center; justify-content:space-between; gap:8px;
+    cursor:pointer; user-select:none}
+  .cb-subsub-title{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.02em; text-transform:uppercase}
+  .cb-subsub-chevron{font-size:11px; color:var(--muted); transition:transform .15s}
+  .cb-subsub-card.open .cb-subsub-chevron{transform:rotate(180deg)}
+  .cb-subsub-body{display:none; padding-top:14px}
+  .cb-subsub-card.open .cb-subsub-body{display:block}
+
+  .ht-controls{display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+  .ht-select-wrap{margin-left:auto}
+  .ht-drop-item.active, .drop-item.ht-sel-item.active{background:var(--accent-soft); color:var(--accent); font-weight:600}
+  .ht-stats{font-size:13px; color:var(--ink); margin-bottom:10px}
+  .ht-stats b{font-weight:700}
+  .ht-stats-sep{color:var(--line); margin:0 8px}
+  .ht-chart-wrap{width:100%}
+  .ht-chart-wrap svg{display:block; width:100%; height:auto}
+  .ht-bar{fill:#c7cdd6}
+  .ht-bar.ht-bar-selected{fill:var(--accent)}
+  .ht-axis-line{stroke:var(--line); stroke-width:1}
+  .ht-grid-line{stroke:var(--line-soft); stroke-width:1}
+  .ht-tick-label{font-size:8.5px; fill:var(--muted)}
+  .ht-count-label{font-size:9px; fill:var(--muted)}
+  .ht-empty{font-size:13px; color:var(--muted); padding:8px 0}
+  .ht-summary{font-size:13px; color:var(--ink); margin-top:10px}
+  .ht-summary b{font-weight:700}
+
+  /* SVG font-size is in viewBox user units, so it scales down along with
+     everything else as the chart shrinks to fit a narrow screen -- on
+     mobile that makes the default size too small to read. Bump it back up
+     specifically on mobile to compensate. */
+  @media(max-width:700px){
+    .ht-tick-label{font-size:12px}
+    .ht-count-label{font-size:12px}
+  }
+
+  .cb-hint{font-size:13px; color:var(--muted); padding:12px 0}
+  .cb-count{font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:600}
+  .cb-table-wrap{max-height:420px; overflow-y:auto; border:1px solid var(--line-soft); border-radius:8px}
+  .cb-table{width:100%; border-collapse:collapse; font-size:13px}
+  .pv-link{color:inherit; text-decoration:none}
+  .pv-link:hover{color:var(--accent); text-decoration:underline}
+  .cb-table thead th{position:sticky; top:0; background:var(--card); text-align:left; font-size:11px;
+    font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted);
+    padding:8px 10px; border-bottom:1px solid var(--line)}
+  .cb-table thead th.sortable{cursor:pointer; user-select:none; white-space:nowrap}
+  .cb-table thead th.sortable:hover{color:var(--ink)}
+  .cb-table thead th.sort-active{color:var(--accent)}
+  .cb-table td{padding:7px 10px; border-bottom:1px solid var(--line-soft)}
+  /* Mobile: only 2-3 columns fit comfortably. Default to Name/Year/Camp;
+     when the Committed filter is active, swap to Name/College instead,
+     since that's what the person is actively filtering/scanning for. */
+  @media(max-width:760px){
+    .cb-col-pos, .cb-col-ht, .cb-col-state, .cb-col-committed, .cb-col-birthyr{display:none}
+    .cb-committed-mode .cb-col-year, .cb-committed-mode .cb-col-camp{display:none}
+    .cb-committed-mode .cb-col-committed{display:table-cell}
+  }
+
+  .fby-body{display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; margin-top:6px}
+  .fby-left-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--muted); margin-bottom:6px}
+  .fby-left{flex:none; min-width:130px}
+  .fby-byr-list{display:flex; flex-direction:column; gap:6px; margin-bottom:16px}
+  .fby-byr-item{display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; color:var(--ink)}
+  .fby-byr-item input{accent-color:var(--accent); width:14px; height:14px}
+  .fby-agg-wrap{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted)}
+  .fby-agg-wrap select{font:inherit; font-size:12.5px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card)}
+  .fby-explain{font-size:12.5px; color:var(--ink); margin:-4px 0 14px}
+
+  .rl-short{display:none}
+  .probca-commit-short{display:none}
+
+  /* Mobile: was bleeding horizontally past the viewport (side-by-side
+     left-panel + table layout, plus vertical checkbox list, don't fit a
+     narrow screen). Stack vertically, lay checkboxes out horizontally with
+     the aggregate dropdown flowing right after them, shorten row labels,
+     and shrink the table enough to fit without any horizontal scroll. */
+  @media(max-width:700px){
+    .rl-full{display:none}
+    .rl-short{display:inline}
+    .fby-body{flex-direction:column; gap:14px}
+    .fby-left{width:100%; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+    .fby-left-label{display:none}
+    .fby-byr-list{display:contents}
+    .fby-agg-wrap{display:contents}
+    .fby-agg-wrap label{display:none}
+    .fby-table-wrap{width:100%; min-width:0 !important}
+    #fbybTableWrap, #fbycTableWrap{text-align:center}
+    #fbybTableWrap .fby-table, #fbycTableWrap .fby-table{width:100%; table-layout:fixed}
+    #fbybTableWrap .fby-table th, #fbybTableWrap .fby-table td,
+    #fbycTableWrap .fby-table th, #fbycTableWrap .fby-table td{
+      padding:6px 3px; font-size:11.5px; white-space:normal; word-break:break-word}
+    .fby-th-sub{font-size:10px}
+  }
+
+  .fby-table-wrap{flex:1; min-width:280px; overflow-x:auto}
+  .fby-table{border-collapse:collapse; font-size:13px; background:transparent}
+  .fby-table th, .fby-table td{padding:6px 16px; text-align:center; border:none; white-space:nowrap}
+  .fby-caption-row th{padding-bottom:2px; font-weight:600; font-size:11.5px; color:var(--accent); text-align:center}
+  .fby-th-main{font-weight:700; font-size:12px; color:var(--ink)}
+  .fby-th-sub{font-weight:400; font-size:11px; color:var(--muted); margin-top:1px}
+  .fby-table thead tr:last-child th{border-bottom:1.5px solid var(--ink); padding-bottom:6px}
+  .fby-table td:first-child, .fby-table th:first-child{text-align:left; font-weight:700; color:var(--ink)}
+  .fby-table tbody tr:not(.fby-total-row) td:not(:first-child){color:#4b5563; font-weight:600}
+  .fby-table tbody tr:not(.fby-total-row) td.dist-sub-total{font-weight:700; color:var(--ink)}
+  .fby-total-row td{font-weight:700; color:var(--ink); border-top:1.5px solid var(--ink)}
+
+  .dist-map-wrap{max-width:640px; margin:0 auto 20px}
+  .dist-map-img{width:100%; height:auto; display:block}
+  #distByYearTable, #distDetailTable{text-align:center}
+  #distByYearTable .fby-table, #distDetailTable .fby-table{margin:0 auto}
+  .dist-map-wrap svg{width:100%; height:auto; display:block}
+  .dist-subhead{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px}
+  .dist-subhead h3{margin:0; font-size:14px; font-weight:700}
+  .dist-picker{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink); font-weight:700}
+  .dist-picker select{font:inherit; font-size:12.5px; font-weight:700; padding:5px 8px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink)}
+  .dist-detail-tabs{display:flex; gap:8px; margin-bottom:14px}
+  .dist-tab-btn{font:inherit; font-size:13px; font-weight:600; padding:7px 18px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer}
+  .dist-tab-btn:hover{border-color:#9ca3af}
+  .dist-tab-btn.active{background:var(--accent); border-color:var(--accent); color:#fff}
+
+  @media(max-width:700px){
+    #distByYearTable .fby-table, #distDetailTable .fby-table{font-size:11px}
+    #distByYearTable .fby-table th, #distByYearTable .fby-table td,
+    #distDetailTable .fby-table th, #distDetailTable .fby-table td{padding:5px 8px}
+  }
+
+  .placeholder{text-align:center; color:var(--muted); padding:36px 12px}
+  .placeholder b{display:block; color:var(--ink); font-size:14px; margin-bottom:4px}
+
+  /* Probability Calculator */
+  .prob-pathway-wrap{display:flex; align-items:stretch; gap:14px; margin-bottom:4px}
+  .prob-pathway-label{flex:none; align-self:center; font-size:15px; color:var(--ink); white-space:nowrap; padding-right:2px}
+  .prob-bracket{flex:none; width:18px; align-self:stretch}
+  .prob-bracket svg{width:100%; height:100%; display:block}
+  .prob-bracket svg path{stroke:#4b5563; stroke-width:1.4}
+  .prob-pathway-wrap #probRows{flex:1; min-width:0}
+  @media(max-width:600px){
+    .prob-pathway-wrap{flex-direction:column; align-items:flex-start; gap:8px}
+    .prob-bracket{display:none}
+  }
+  .prob-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--line-soft)}
+  .prob-row:last-of-type{border-bottom:none}
+  .prob-row-label{flex:none; width:34px; font-weight:700; font-size:13.5px}
+  .prob-status-sel{font:inherit; font-size:13px; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink)}
+  .prob-camp-opts{display:flex; gap:12px; flex-wrap:wrap; transition:opacity .1s}
+  .prob-camp-opts.disabled{opacity:.35; pointer-events:none}
+  .prob-camp-chip{display:flex; align-items:center; gap:5px; font-size:13px; cursor:pointer; color:var(--ink)}
+  .prob-camp-chip input{accent-color:var(--accent); width:14px; height:14px}
+  .prob-summary{margin:16px 0 10px; font-size:16px; color:var(--ink); text-align:center; font-weight:700}
+  .prob-summary b{font-size:22px; color:var(--accent)}
+  .prob-viz{margin:36px 0 8px}
+  .prob-viz-title{text-align:center; font-size:18px; font-weight:700; color:var(--ink); margin-bottom:36px}
+  .prob-viz-title b{font-size:24px; color:var(--accent)}
+  .prob-viz-labels{position:relative; height:32px; margin-bottom:5px}
+  .prob-viz-seg-label{position:absolute; top:0; font-size:11.5px; font-weight:700; white-space:nowrap; transition:top .1s}
+  .prob-viz-seg-label.row2{top:16px}
+  .prob-viz-bar{display:flex; width:100%; height:36px; border-radius:8px}
+  .prob-viz-seg{position:relative; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700;
+    color:#fff; white-space:nowrap; width:calc(var(--pct) * 1%); transition:width .15s}
+  .prob-viz-seg:first-child{border-top-left-radius:8px; border-bottom-left-radius:8px}
+  .prob-viz-seg:last-child{border-top-right-radius:8px; border-bottom-right-radius:8px}
+  .prob-viz-seg.non-d1{background:var(--line); color:var(--muted)}
+  .prob-viz-seg.d3{background:#f6e6b4; color:#8a6a12}
+  .prob-viz-seg:not(.non-d1):not(.d3){cursor:pointer}
+  .prob-viz-seg:hover, .prob-viz-seg.tt-open{z-index:40}
+  .prob-viz-seg-mobile-label{display:none}
+  .prob-viz-tooltip{position:absolute; top:100%; margin-top:8px; background:#1f2430; color:#fff; border-radius:8px;
+    padding:10px 12px; font-size:11.5px; box-shadow:0 4px 14px rgba(0,0,0,.18); z-index:50;
+    opacity:0; visibility:hidden; transition:opacity .12s; pointer-events:none; min-width:150px; text-align:left; white-space:normal}
+  .prob-viz-seg:hover .prob-viz-tooltip, .prob-viz-seg.tt-open .prob-viz-tooltip{opacity:1; visibility:visible; pointer-events:auto}
+  .ptt-title{font-weight:700; font-size:12.5px; margin-bottom:2px}
+  .ptt-rank{color:#9aa1ae; font-size:10.5px; margin-bottom:6px}
+  .ptt-schools{list-style:none; margin:0; padding:0; font-size:11px; color:#d7dae0; line-height:1.55}
+  .prob-viz-bracket-wrap{margin-top:8px}
+  .prob-viz-bracket{height:26px}
+  .prob-viz-bracket svg{width:100%; height:100%; display:block}
+  .prob-viz-bracket svg path{stroke:var(--accent)}
+  .prob-viz-bracket-label{text-align:center; font-size:18px; font-weight:700; color:var(--accent); margin-top:2px}
+  .prob-viz-mobile-row{display:block}
+  .prob-viz-bracket-vert-wrap{display:none}
+  @media(max-width:600px){
+    /* Horizontal segments get too thin to hold a readable label on narrow
+       screens, so mobile switches to a vertical stacked bar instead --
+       Elite D1 at top, D3/Uncommitted at bottom, each segment's own height
+       carrying its % and getting the tier name printed right inside it
+       (full column width is always available, unlike a horizontal sliver). */
+    .prob-viz-labels{display:none}
+    .prob-viz-bracket-wrap{display:none}
+    .prob-viz-mobile-row{display:flex; align-items:flex-start; justify-content:center; gap:10px}
+    .prob-viz-bar{flex-direction:column; width:90px; max-width:36%; height:280px; margin:0; border-radius:10px}
+    .prob-viz-seg{width:100% !important; height:calc(var(--pct) * 1%); flex-direction:column; gap:2px; padding:2px 6px; text-align:center}
+    .prob-viz-seg:first-child{border-radius:10px 10px 0 0}
+    .prob-viz-seg:last-child{border-radius:0 0 10px 10px}
+    .prob-viz-seg-mobile-label{display:block; font-size:10px; line-height:1.15}
+    .prob-viz-bracket-vert-wrap{display:flex; align-items:center; gap:6px; flex:none; align-self:flex-start}
+    .prob-viz-bracket-vert{width:18px; height:100%}
+    .prob-viz-bracket-vert svg{width:100%; height:100%; display:block}
+    .prob-viz-bracket-vert svg path{stroke:var(--accent)}
+    .prob-viz-bracket-vert-label{font-size:16px; font-weight:700; color:var(--accent); writing-mode:vertical-rl; white-space:nowrap}
+    .prob-viz-tooltip{top:50%; left:100%; margin-top:0; margin-left:10px; transform:translateY(-50%)}
+    .prob-footnote-full{display:none}
+    .prob-col-year{display:none}
+    .prob-college-full{display:none}
+    .prob-college-short{display:inline}
+  }
+  .prob-college-short{display:none}
+  .prob-list-toggle{display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;
+    font-size:12.5px; font-weight:600; color:var(--muted); padding:6px 0; user-select:none}
+  .prob-list-chevron{transition:transform .15s}
+  .prob-list-chevron.open{transform:rotate(180deg)}
+  @media(max-width:600px){
+    .prob-row{gap:10px}
+    .prob-row-label{width:auto}
+  }
+
+  /* Probability Calculator (Canadian) -- province x level grid */
+  .probca-hint{margin-top:0}
+  /* Shrink-to-fit wrapper (unlike the site's usual full-width .cb-table-wrap) --
+     these grids only have 2-3 columns of short data, no reason to stretch
+     them across the card. */
+  .probca-table-wrap{display:inline-block; max-width:100%; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; border:1px solid var(--line-soft); border-radius:8px}
+  .probca-table{width:auto; border-collapse:collapse; font-size:13px}
+  .probca-table th, .probca-table td{padding:10px 20px}
+  .probca-table th:first-child{text-align:left}
+  .probca-table th:not(:first-child){text-align:center}
+  .probca-table th.sortable{cursor:pointer; user-select:none}
+  .probca-table th.sortable:hover{color:var(--ink)}
+  .probca-table th.sort-active{color:var(--accent)}
+  .probca-row-label{font-weight:700; font-size:13.5px; white-space:nowrap; text-align:left}
+  .probca-cell{text-align:center; vertical-align:middle; padding:4px 6px}
+  .probca-empty{color:var(--muted)}
+  .probca-clickable{cursor:pointer; border-radius:8px; padding:4px 4px; transition:background .1s}
+  .probca-clickable:hover{background:var(--accent-soft)}
+  .probca-clickable.probca-active{background:var(--accent-soft)}
+  .probca-pct{font-size:17px; font-weight:700; color:var(--accent)}
+  .probca-frac{font-size:11px; color:var(--muted); margin-top:1px; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px}
+  .probca-nat-wrap{margin-top:18px}
+  .probca-detail-wrap{margin-top:18px}
+  .probca-detail-title{font-size:13px; font-weight:700; color:var(--ink); margin-bottom:8px}
+  .probca-detail-title span{color:var(--muted); font-weight:500}
+  @media(max-width:600px){
+    .probca-table th, .probca-table td{padding:6px 10px}
+    .probca-row-label{white-space:normal; font-size:12.5px}
+    .probca-pct{font-size:15px}
+    .probca-frac{font-size:10px}
+    .probca-check-col{display:none}
+    /* Sort headers default to nowrap (see .cb-table thead th.sortable) so
+       they stay readable in wide tables elsewhere; here the 2-3 word
+       headers ("By Province", "Prov Camp") are exactly what's pushing the
+       grid past the viewport, so let them wrap onto a second line instead. */
+    .probca-table thead th.sortable{white-space:normal; word-break:break-word}
+    /* Detail (drill-down) table: switch to a fixed layout so column widths
+       are set explicitly rather than driven by content -- otherwise a long
+       name or college just pushes the table wider than the screen instead
+       of wrapping. The hidden probca-check-col contributes no width. */
+    .probca-detail-table{table-layout:fixed; width:100%}
+    .probca-detail-table th, .probca-detail-table td{white-space:normal; word-break:break-word; padding:6px 8px}
+    .probca-detail-table th:nth-child(1), .probca-detail-table td:nth-child(1){width:34%}
+    /* Province column now only ever holds a 2-letter abbreviation (see
+       PROBCA_PROV_ABBR) -- give it a little breathing room and keep it on
+       one line rather than letting word-break wrap "ON"/"AB" apart. */
+    .probca-detail-table th:nth-child(2), .probca-detail-table td:nth-child(2){width:18%; white-space:nowrap}
+    .probca-detail-table th:nth-child(4), .probca-detail-table td:nth-child(4){width:48%}
+    .probca-commit-full{display:none}
+    .probca-commit-short{display:inline}
+  }
+</style>
+
+<nav class="nav">
+  <a class="nav-logo" href="commits.html" id="navLogo">TopShelf</a>
+  <span class="nav-sep">|</span>
+  <div class="nav-links">
+    <a href="commits.html">Commits</a>
+    <a href="trends.html">Trends</a>
+    <a href="collegeview.html">Colleges</a>
+    <a href="clubview.html">Clubs</a>
+    <a href="camps.html" class="here">Camps</a>
+    <a href="teamview.html">Teams</a>
+    <a href="playerview.html">Players</a>
+    <a href="tpe.html">TPE</a>
+    <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
+  </div>
+</nav>
+<script src="navupdates.js"></script>
+
+<div class="wrap">
+  <div class="head"><h1>Camps</h1></div>
+
+  <div class="collapse-card open" id="card-us">
+    <div class="collapse-head" onclick="toggleCollapse('us')">
+      <span class="collapse-title-wrap"><h2>US</h2><img class="us-flag-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/USA_Hockey_logo_%282004%E2%80%93present%29.svg/1920px-USA_Hockey_logo_%282004%E2%80%93present%29.svg.png" alt="USA Hockey" onerror="this.remove()"></span>
+      <span class="collapse-chevron">&#9662;</span>
+    </div>
+    <div class="collapse-body">
+
+      <div class="collapse-card" id="card-pf">
+        <div class="collapse-head" onclick="toggleCollapse('pf')">
+          <h2>Find a player</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="pf-search-wrap">
+            <input id="pfSearch" type="search" placeholder="Player name&hellip;" autocomplete="off"
+              oninput="onPfInput()" onfocus="onPfInput()"
+              onkeydown="pfHandleKeydown(event,'pfSuggestions',()=>pfActiveIndex,(v)=>pfActiveIndex=v,pfSelect)">
+            <div class="pf-suggestions" id="pfSuggestions"></div>
+          </div>
+          <div class="pf-result" id="pfResult"></div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-cb" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('cb')">
+          <h2>Listing of Players by Camp</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="drop-group" id="cbFilters"></div>
+          <div id="cbResults"></div>
+
+          <div class="cb-subsub-card" id="cbHeightCard">
+            <div class="cb-subsub-head" onclick="cbHeightToggle()">
+              <span class="cb-subsub-title">Height distribution</span>
+              <span class="collapse-chevron cb-subsub-chevron">&#9662;</span>
+            </div>
+            <div class="cb-subsub-body" id="cbHeightBody">
+              <div class="ht-controls">
+                <div class="drop-wrap ht-drop-wrap">
+                  <div class="filter-btn" id="ht-btn-pos" onclick="htToggleDrop('pos')">
+                    <span id="ht-label-pos">Position</span><span class="chevron">&#9662;</span>
+                  </div>
+                  <div class="dropdown" id="ht-drop-pos">
+                    <label class="drop-item"><input type="checkbox" onchange="htTogglePos('D',this.checked)"> D</label>
+                    <label class="drop-item"><input type="checkbox" onchange="htTogglePos('F',this.checked)"> F</label>
+                    <label class="drop-item"><input type="checkbox" onchange="htTogglePos('G',this.checked)"> G</label>
+                  </div>
+                </div>
+                <div class="drop-wrap ht-drop-wrap">
+                  <div class="filter-btn" id="ht-btn-shoots" onclick="htToggleDrop('shoots')">
+                    <span id="ht-label-shoots">Shoots</span><span class="chevron">&#9662;</span>
+                  </div>
+                  <div class="dropdown" id="ht-drop-shoots">
+                    <label class="drop-item"><input type="checkbox" onchange="htToggleShoots('R',this.checked)"> R</label>
+                    <label class="drop-item"><input type="checkbox" onchange="htToggleShoots('L',this.checked)"> L</label>
+                  </div>
+                </div>
+                <div class="drop-wrap ht-drop-wrap ht-select-wrap">
+                  <div class="filter-btn" id="ht-btn-sel" onclick="htToggleDrop('sel')">
+                    <span id="ht-label-sel">Selection</span><span class="chevron">&#9662;</span>
+                  </div>
+                  <div class="dropdown" id="ht-drop-sel"></div>
+                </div>
+              </div>
+              <div id="htChartWrap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-fbyb" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('fbyb')">
+          <h2>Follow a Birth Year</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <p class="fby-explain">Select birth year(s) to see advancement through the camp system</p>
+          <div class="drop-group" id="fbybFilters"></div>
+          <div class="fby-body">
+            <div class="fby-left">
+              <div class="fby-left-label">Birth Yr</div>
+              <div class="fby-byr-list" id="fbybCohortList"></div>
+              <div class="fby-agg-wrap">
+                <label for="fbybAgg">Aggregate</label>
+                <select id="fbybAgg" onchange="renderFbyb()">
+                  <option value="avg" selected>Average</option>
+                  <option value="sum">Sum</option>
+                </select>
+              </div>
+            </div>
+            <div class="fby-table-wrap" id="fbybTableWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-fbyc" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('fbyc')">
+          <h2>Snapshot of a Given Year</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <p class="fby-explain">Select year(s) to see attendance at each level of camp that year.</p>
+          <div class="drop-group" id="fbycFilters"></div>
+          <div class="fby-body">
+            <div class="fby-left">
+              <div class="fby-left-label">Camp Yr</div>
+              <div class="fby-byr-list" id="fbycCohortList"></div>
+              <div class="fby-agg-wrap">
+                <label for="fbycAgg">Aggregate</label>
+                <select id="fbycAgg" onchange="renderFbyc()">
+                  <option value="avg" selected>Average</option>
+                  <option value="sum">Sum</option>
+                </select>
+              </div>
+            </div>
+            <div class="fby-table-wrap" id="fbycTableWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-district" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('district')">
+          <h2>Attendance by District</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="dist-map-wrap">
+            <img src="usa_hockey_districts.png" alt="USA Hockey Districts map" class="dist-map-img">
+          
+
+          </div>
+
+          <div class="dist-subhead">
+            <h3>All Districts by Year</h3>
+            <div class="dist-picker">
+              <label for="distYearSel">Year</label>
+              <select id="distYearSel" onchange="renderDistByYear()"></select>
+            </div>
+          </div>
+          <div class="fby-table-wrap" id="distByYearTable"></div>
+
+          <div class="dist-subhead" style="margin-top:26px">
+            <h3>District Detail</h3>
+            <div class="dist-picker">
+              <label for="distDetailSel">District</label>
+              <select id="distDetailSel" onchange="renderDistDetail()"></select>
+            </div>
+          </div>
+          <div class="dist-detail-tabs" id="distDetailTabs"></div>
+          <div class="fby-table-wrap" id="distDetailTable"></div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-prob" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('prob')">
+          <h2>Probability Calculator (US)</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="prob-pathway-wrap">
+            <div class="prob-pathway-label">Pick a camp pathway:</div>
+            <div class="prob-bracket" aria-hidden="true">
+              <svg viewBox="0 0 24 100" preserveAspectRatio="none"><path d="M20,2 C8,2 8,10 8,20 L8,42 C8,48 3,50 1,50 C3,50 8,52 8,58 L8,80 C8,90 8,98 20,98" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div id="probRows"></div>
+          </div>
+          <div class="prob-summary" id="probSummary"></div>
+          <div id="probTableWrap"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="collapse-card open" id="card-canada">
+    <div class="collapse-head" onclick="toggleCollapse('canada')">
+      <span class="collapse-title-wrap"><h2>Canada</h2><img class="us-flag-logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/5/5f/Hockey_Canada.svg/1280px-Hockey_Canada.svg.png" alt="Hockey Canada" onerror="this.remove()"></span>
+      <span class="collapse-chevron">&#9662;</span>
+    </div>
+    <div class="collapse-body">
+
+      <div class="collapse-card" id="card-pfca">
+        <div class="collapse-head" onclick="toggleCollapse('pfca')">
+          <h2>Find a player</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="pf-search-wrap">
+            <input id="pfCaSearch" type="search" placeholder="Player name&hellip;" autocomplete="off"
+              oninput="onPfCaInput()" onfocus="onPfCaInput()"
+              onkeydown="pfHandleKeydown(event,'pfCaSuggestions',()=>pfCaActiveIndex,(v)=>pfCaActiveIndex=v,pfCaSelect)">
+            <div class="pf-suggestions" id="pfCaSuggestions"></div>
+          </div>
+          <div class="pf-result" id="pfCaResult"></div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-provnatl">
+        <div class="collapse-head" onclick="toggleCollapse('provnatl')">
+          <h2>Provincial and National Teams</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <div class="drop-group" id="provFilters"></div>
+          <div id="provResults"></div>
+        </div>
+      </div>
+
+      <div class="collapse-card" id="card-probca" style="margin-top:16px">
+        <div class="collapse-head" onclick="toggleCollapse('probca')">
+          <h2>Probability Calculator (Canadian)</h2>
+          <span class="collapse-chevron">&#9662;</span>
+        </div>
+        <div class="collapse-body">
+          <p class="cb-hint probca-hint">Based on 2025 rosters &mdash; percent of players at each level who went on to commit. Click any result to see the players behind it.</p>
+          <div id="probCaTableWrap"></div>
+          <div id="probCaNatWrap" class="probca-nat-wrap"></div>
+          <div id="probCaDetailWrap" class="probca-detail-wrap"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>let NDC_STATIC = [];</script>
+<script src="ndc_loader.js"></script>
+<script>let PROVROSTERS_STATIC = [];</script>
+<script src="provrosters_loader.js"></script>
+<script src="campRank.js"></script>
+<script>
+function toggleCollapse(name){
+  document.getElementById("card-" + name).classList.toggle("open");
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+function playerHref(pk){ return pk ? "playerview.html?pk="+encodeURIComponent(pk) : ""; }
+function nameLink(name, pk){
+  const href = playerHref(pk);
+  return href ? '<a class="pv-link" href="' + href + '">' + esc(name) + '</a>' : esc(name);
+}
+
+// ---- Player Finder ----
+// One entry per unique person (deduped by personkey -- NDC has one row per
+// camp appearance, so the same player shows up multiple times).
+let PF_PLAYERS = [];
+function pfBuildPlayerList(){
+  const seen = {};
+  NDC_STATIC.forEach(r=>{
+    const key = r.personkey;
+    if(!key || seen[key]) return;
+    seen[key] = true;
+    PF_PLAYERS.push({ name: r.NAME, personkey: key, birthyr: r.BIRTHYR, team: r["Club-calc"] });
+  });
+  PF_PLAYERS.sort((a,b)=> a.name.localeCompare(b.name));
+}
+
+let pfActiveIndex = -1;
+
+// Shared arrow-key nav for both Find-a-Player suggestion boxes (US + Canada).
+// Reads/writes an activeIndex via getter/setter so each box keeps its own
+// independent state.
+function pfHandleKeydown(e, boxId, getIdx, setIdx, selectFn){
+  const box = document.getElementById(boxId);
+  if(!box.classList.contains("open")) return;
+  const items = box.querySelectorAll(".pf-suggestion");
+  if(!items.length) return;
+  let idx = getIdx();
+  if(e.key === "ArrowDown"){ e.preventDefault(); idx = Math.min(idx+1, items.length-1); setIdx(idx); pfUpdateActive(items, idx); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); idx = Math.max(idx-1, 0); setIdx(idx); pfUpdateActive(items, idx); }
+  else if(e.key === "Enter"){ e.preventDefault(); if(idx>=0) selectFn(idx); }
+  else if(e.key === "Escape"){ box.classList.remove("open"); }
+}
+function pfUpdateActive(items, idx){
+  items.forEach((el,i)=>el.classList.toggle("active", i===idx));
+  if(items[idx]) items[idx].scrollIntoView({block:"nearest"});
+}
+
+function onPfInput(){
+  const q = document.getElementById("pfSearch").value.trim().toLowerCase();
+  const box = document.getElementById("pfSuggestions");
+  pfActiveIndex = -1;
+  if(!q){ box.classList.remove("open"); box.innerHTML = ""; return; }
+
+  const matches = PF_PLAYERS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8);
+  if(!matches.length){ box.classList.remove("open"); box.innerHTML = ""; return; }
+
+  box.innerHTML = matches.map((p,i)=>
+    '<div class="pf-suggestion" data-idx="' + i + '" onclick="pfSelect(' + i + ')">' +
+      esc(p.name) + (p.team ? '<span class="pf-suggestion-sub">' + esc(p.team) + '</span>' : "") +
+    '</div>'
+  ).join("");
+  box._matches = matches;
+  box.classList.add("open");
+}
+
+function pfSelect(i){
+  const box = document.getElementById("pfSuggestions");
+  const p = box._matches[i];
+  if(!p) return;
+  document.getElementById("pfSearch").value = p.name;
+  box.classList.remove("open");
+  box.innerHTML = "";
+  renderPfResult(p);
+}
+
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".pf-search-wrap")){
+    document.getElementById("pfSuggestions").classList.remove("open");
+  }
+});
+
+// Fixed display order regardless of the order rows happen to appear in the data.
+const CAMP_ORDER = ["U15","U1617","U18","WNT"];
+
+function pfCampSummary(personkey, year){
+  const helper = personkey + "|" + year;
+  const rows = NDC_STATIC.filter(r => r.Helper === helper);
+  if(!rows.length) return null;
+  const tokens = new Set();
+  rows.forEach(r=>{
+    if(r.CAMP) tokens.add(r.CAMP);
+    if(String(r.WNT).trim() === "1") tokens.add("WNT");
+  });
+  return CAMP_ORDER.filter(t=>tokens.has(t)).join(" &rarr; ");
+}
+
+function renderPfResult(p){
+  const by = parseInt(p.birthyr, 10);
+  const el = document.getElementById("pfResult");
+  const nameHref = p.personkey ? "playerview.html?pk="+encodeURIComponent(p.personkey) : "";
+  const nameContent = nameHref ? '<a class="pf-name-link" href="'+nameHref+'">'+esc(p.name)+'</a>' : esc(p.name);
+  // Rendered twice on purpose: .pf-name-mobile is a simple, always-first
+  // heading shown only on mobile (CSS-hidden on desktop); .pf-name-slot
+  // (below) is the desktop version living inside the Camps row for the
+  // baseline-aligned layout, hidden on mobile. Two independent elements
+  // instead of trying to reorder one across nested flex boundaries.
+  const nameMobile = '<div class="pf-name-mobile">' + nameContent + '</div>';
+
+  if(isNaN(by)){
+    el.innerHTML = nameMobile + '<div class="pf-result-wrap">' +
+      '<div class="pf-elig-row"><span class="pf-name-slot">' + nameContent + '</span>' +
+        '<p class="pf-note">No birth year on file for this player -- can\'t compute eligibility years.</p></div>' +
+    '</div>';
+    return;
+  }
+  const years = [by+15, by+16, by+17];
+  const summaries = years.map(y => pfCampSummary(p.personkey, y));
+
+  const yearVals = years.map(y => '<span class="pf-elig-val">' + y + '</span>').join("");
+  const campVals = summaries.map(s =>
+    '<span class="pf-elig-val' + (s ? '' : ' pf-elig-empty') + '"><span class="pf-elig-camp-pill">' + (s || "-") + '</span></span>'
+  ).join("");
+
+  // The name sits INSIDE the Camps row itself, as a literal flex sibling of
+  // the "Camps:" label -- align-items:baseline on that row makes the browser
+  // line up their text baselines exactly, regardless of font-size
+  // differences, with no box-height math on our part. The Eligibility-years
+  // row above gets a same-width blank spacer (.pf-name-slot, shared fixed
+  // width) so its columns still line up with the Camps row beneath it.
+  el.innerHTML = nameMobile +
+    '<div class="pf-result-wrap">' +
+      '<div class="pf-elig-row pf-elig-years"><span class="pf-name-slot"></span><span class="pf-elig-label">Eligibility years:</span>' +
+        '<div class="pf-elig-values">' + yearVals + '</div></div>' +
+      '<div class="pf-elig-row pf-elig-camps"><span class="pf-name-slot">' + nameContent + '</span><span class="pf-elig-label">Camps:</span>' +
+        '<div class="pf-elig-values">' + campVals + '</div></div>' +
+    '</div>';
+}
+
+// ---------------- CANADA: Find a Player ----------------
+// Mirrors the US Find-a-Player logic/markup above, but reads from
+// PROVROSTERS_STATIC. Unlike CDN_STATIC (one row per player, with a plain
+// column per year), PROVROSTERS_STATIC is long -- one row per
+// player-per-year -- so player identity is built by grouping all of a
+// personkey's rows together first, then looking up a specific year within
+// that group. The displayed label per year is the *highest* level that
+// row reached (WNT > U18N > Team > Camp), matching the same priority
+// order LEVELS uses in the Provincial/National Teams section above.
+let PF_CA_PLAYERS = [];
+function pfCaBuildPlayerList(){
+  const byKey = {};
+  (typeof PROVROSTERS_STATIC !== "undefined" ? PROVROSTERS_STATIC : []).forEach(r=>{
+    if(!r.personkey || !r.Name) return;
+    if(!byKey[r.personkey]) byKey[r.personkey] = [];
+    byKey[r.personkey].push(r);
+  });
+  Object.keys(byKey).forEach(pk=>{
+    const rows = byKey[pk].slice().sort((a,b)=> Number(b.Year) - Number(a.Year)); // most recent first
+    const birthyr = (rows.find(r=>String(r.BirthYr||"").trim())||{}).BirthYr || "";
+    const grad = (rows.find(r=>String(r["Grad-EST"]||"").trim())||{})["Grad-EST"] || "";
+    const team = (rows.find(r=>String(r.Team||"").trim())||{}).Team || "";
+    PF_CA_PLAYERS.push({ name: rows[0].Name, personkey: pk, birthyr, grad, team, rows });
+  });
+  PF_CA_PLAYERS.sort((a,b)=> a.name.localeCompare(b.name));
+}
+
+let pfCaActiveIndex = -1;
+function onPfCaInput(){
+  const q = document.getElementById("pfCaSearch").value.trim().toLowerCase();
+  const box = document.getElementById("pfCaSuggestions");
+  pfCaActiveIndex = -1;
+  if(!q){ box.classList.remove("open"); box.innerHTML = ""; return; }
+
+  const matches = PF_CA_PLAYERS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8);
+  if(!matches.length){ box.classList.remove("open"); box.innerHTML = ""; return; }
+
+  box.innerHTML = matches.map((p,i)=>
+    '<div class="pf-suggestion" data-idx="' + i + '" onclick="pfCaSelect(' + i + ')">' +
+      esc(p.name) + (p.team ? '<span class="pf-suggestion-sub">' + esc(p.team) + '</span>' : "") +
+    '</div>'
+  ).join("");
+  box._matches = matches;
+  box.classList.add("open");
+}
+
+function pfCaSelect(i){
+  const box = document.getElementById("pfCaSuggestions");
+  const p = box._matches[i];
+  if(!p) return;
+  document.getElementById("pfCaSearch").value = p.name;
+  box.classList.remove("open");
+  box.innerHTML = "";
+  renderPfCaResult(p);
+}
+
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#card-pfca .pf-search-wrap")){
+    const box = document.getElementById("pfCaSuggestions");
+    if(box) box.classList.remove("open");
+  }
+});
+
+function pfCaCampSummary(playerRows, year){
+  // Grouped by Year (not a single .find()) so a genuine multi-province-
+  // same-year row (a real billet case -- see CAMP_DATA.md) is read
+  // correctly. Ranking/flow logic lives in campRank.js; this page keeps
+  // only its own display formatting on top of it.
+  const rows = playerRows.filter(r => r.Year === String(year));
+  if(!rows.length) return null;
+  const flowTokens = CampRank.canFlowForYear(rows).split("\u2192").filter(Boolean);
+  if(!flowTokens.length) return null;
+  // Sole level is always "Prov Camp" here -- keep the mobile-responsive
+  // dual label for that minimal case; once there's more flow to show, a
+  // plain "Camp" first token reads fine alongside what follows it.
+  if(flowTokens.length === 1) return rowLabel("Prov Camp","Camp");
+  const teamRow = rows.find(r => CampRank.hasTeamValue(r["Prov Team"]));
+  const provTeamVal = teamRow ? teamRow["Prov Team"] : "";
+  return flowTokens.map(l => provShortToken(l, provTeamVal)).join(" &rarr; ");
+}
+
+function renderPfCaResult(p){
+  let by = parseInt(p.birthyr, 10);
+  let estimated = false;
+  if(isNaN(by)){
+    const grad = parseInt(p.grad, 10);
+    if(!isNaN(grad)){ by = grad - 18; estimated = true; }
+  }
+  const el = document.getElementById("pfCaResult");
+  const nameHref = p.personkey ? "playerview.html?pk="+encodeURIComponent(p.personkey) : "";
+  const nameContent = nameHref ? '<a class="pf-name-link" href="'+nameHref+'">'+esc(p.name)+'</a>' : esc(p.name);
+  const nameMobile = '<div class="pf-name-mobile">' + nameContent + '</div>';
+
+  if(isNaN(by)){
+    el.innerHTML = nameMobile + '<div class="pf-result-wrap">' +
+      '<div class="pf-elig-row"><span class="pf-name-slot">' + nameContent + '</span>' +
+        '<p class="pf-note">No birth year (or grad year) on file for this player -- can\'t compute eligibility years.</p></div>' +
+    '</div>';
+    return;
+  }
+  const years = [by+16, by+17];
+  const summaries = years.map(y => pfCaCampSummary(p.rows, y));
+
+  const yearVals = years.map(y => '<span class="pf-elig-val">' + y + '</span>').join("");
+  const campVals = summaries.map(s =>
+    '<span class="pf-elig-val' + (s ? '' : ' pf-elig-empty') + '"><span class="pf-elig-camp-pill">' + (s || "-") + '</span></span>'
+  ).join("");
+
+  el.innerHTML = nameMobile +
+    '<div class="pf-result-wrap">' +
+      '<div class="pf-elig-row pf-elig-years"><span class="pf-name-slot"></span><span class="pf-elig-label">Eligibility years:</span>' +
+        '<div class="pf-elig-values">' + yearVals + '</div></div>' +
+      '<div class="pf-elig-row pf-elig-camps"><span class="pf-name-slot">' + nameContent + '</span><span class="pf-elig-label">Camps:</span>' +
+        '<div class="pf-elig-values">' + campVals + '</div></div>' +
+    '</div>' +
+    (estimated ? '<p class="pf-note pf-note-est">Eligibility years estimated from grad year.</p>' : '');
+}
+
+// ---------------- PROVINCIAL/NATIONAL TEAMS: filter + results grid ----------------
+// Mirrors the "Listing of Players by Camp" (CB_*) pattern below, but reads
+// PROVROSTERS_STATIC (Canadian provincial-camp/team roster data). One row per
+// player-per-year already -- no flattening needed. Prov Camp, Prov Team,
+// U18 Natl Camp, and WNT are each EITHER "1" (made it), "0" (did not --
+// known, season over), or "" (not yet decided -- current-cycle selection still in
+// progress). LEVELS is built additively: Camp (if Prov Camp ="1") -> Team (if Prov
+// Team is non-blank) -> U18N (if ="1") -> WNT (if ="1"). Blank is treated the same
+// as "0" for filtering purposes (not yet true), which is the correct behavior
+// either way.
+// NOTE (Sept 2026): this used to unconditionally start `levels` with "Prov Camp",
+// back when every row in this dataset was U18-level and Prov Camp was "1" for all
+// of them. That's no longer true now that ON_U16 rows are included (Prov Camp/Team/
+// U18 Natl Camp/WNT all "0" for a U16-only row, per the sheet's own comment above
+// PROVROSTERS_STATIC) -- gate on the actual flag so U16-only rows aren't counted
+// as having reached Prov Camp. Same fix applied to the Prov Team check below:
+// it used to treat literal "0" as "has a team" (the same bug independently
+// found and fixed in the ProvRosters sheet formulas during the U16 rollout --
+// see [[hockeyfile-u16-formula-pass]]), which surfaced here as "Tm 0" for
+// every U16-only row -- now excludes "0" explicitly.
+let PROV_APPEARANCES = [];
+function provBuildAppearances(){
+  (typeof PROVROSTERS_STATIC !== "undefined" ? PROVROSTERS_STATIC : []).forEach(r=>{
+    const levels = [];
+    if(String(r["Prov Camp"]||"").trim() === "1") levels.push("Prov Camp");
+    const provTeamVal = String(r["Prov Team"]||"").trim();
+    if(provTeamVal && provTeamVal !== "0") levels.push("Prov Team");
+    if(String(r["U18 Natl Camp"]).trim() === "1") levels.push("U18 Natl Camp");
+    if(String(r.WNT).trim() === "1") levels.push("WNT");
+    PROV_APPEARANCES.push({
+      NAME: r.Name, personkey: r.personkey, YEAR: r.Year, LEVELS: levels,
+      Pos: r.Position, BIRTHYR: r.BirthYr, GRAD: r["Grad-EST"], HT: r.Height,
+      PROVINCE: r.Province, PROVTEAM: r["Prov Team"]
+    });
+  });
+}
+
+const PROV_CONFIG = [
+  { key:"province",  label:"Province",   options: [] }, // built dynamically below
+  { key:"year",      label:"Year",       options: [] }, // built dynamically below
+  { key:"camp",      label:"Prov/Natl Team", options:["Prov Camp","Prov Team","U18 Natl Camp","WNT"] },
+  { key:"pos",       label:"Position",   options:["F","D","G"] },
+  { key:"birthyr",   label:"Birth Year", options: [] }, // built dynamically below
+  { key:"grad",      label:"Grad Year",  options: [] }, // built dynamically below
+  { key:"committed", label:"Committed",  options:["Committed","Not Committed"] }
+];
+const PROV_SELECTED = {};
+PROV_CONFIG.forEach(c => PROV_SELECTED[c.key] = new Set());
+// Per-option row counts for the Birth Year / Grad Year dropdowns, shown as
+// "(n)" next to each checkbox -- same convention as CB_YEAR_COUNTS above.
+const PROV_YEAR_COUNTS = { birthyr: new Map(), grad: new Map() };
+
+// Renders the checkbox list for a Birth Year / Grad Year dropdown, with a
+// per-option "(count)" suffix. Shared between the initial paint
+// (provBuildFilterBar) and later repaints (provRefreshYearDropdown) so both
+// stay in sync.
+function provYearDropItemsHtml(key, options, counts){
+  const set = PROV_SELECTED[key];
+  return options.map(opt=>
+    '<label class="drop-item"><input type="checkbox"' + (set.has(opt) ? " checked" : "") + ' onchange="provToggle(\'' + key + '\',\'' +
+      esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) +
+      ' <span class="drop-count">(' + (counts.get(opt)||0) + ')</span></label>'
+  ).join("");
+}
+
+// Birth Year / Grad Year options are dependent on every OTHER filter
+// (Province, camp Year, Camp Level, Position, Committed), so they get
+// recomputed whenever any of those change. Grad Year stays independent of
+// Birth Year (and vice versa) -- for Canadian players Grad Year is largely
+// an estimate derived from birth year/school-calendar alignment, not an
+// independently reliable signal, so narrowing one by the other would mostly
+// just echo the same information back. Returns a Map of year-string -> count
+// (mirrors cbYearOptionsFor above); callers that just need the option list
+// can take [...map.keys()].
+function provYearOptionsFor(field){
+  const filtered = PROV_APPEARANCES.filter(r=>{
+    if(PROV_SELECTED.province.size && !PROV_SELECTED.province.has(String(r.PROVINCE||"").trim())) return false;
+    if(PROV_SELECTED.year.size && !PROV_SELECTED.year.has(r.YEAR)) return false;
+    if(PROV_SELECTED.camp.size && !r.LEVELS.some(l=>PROV_SELECTED.camp.has(l))) return false;
+    if(PROV_SELECTED.pos.size && !PROV_SELECTED.pos.has(r.Pos)) return false;
+    if(PROV_SELECTED.committed.size){
+      const college = COMMITS_BY_PERSONKEY[r.personkey] || MASTER_COLLEGE_BY_PERSONKEY[r.personkey] || "";
+      const label = college ? "Committed" : "Not Committed";
+      if(!PROV_SELECTED.committed.has(label)) return false;
+    }
+    return true;
+  });
+  const counts = new Map();
+  filtered.forEach(r=>{
+    const v = String(r[field]||"").trim();
+    if(!/^\d+$/.test(v)) return;
+    counts.set(v, (counts.get(v)||0) + 1);
+  });
+  return counts;
+}
+
+function provBuildDynamicOptions(){
+  const yearCfg = PROV_CONFIG.find(c=>c.key==="year");
+  const yearVals = new Set();
+  PROV_APPEARANCES.forEach(r=>{ const v = String(r.YEAR||"").trim(); if(/^\d+$/.test(v)) yearVals.add(v); });
+  yearCfg.options = [...yearVals].sort((a,b)=>a-b);
+
+  ["birthyr","grad"].forEach(key=>{
+    const field = key === "birthyr" ? "BIRTHYR" : "GRAD";
+    const counts = provYearOptionsFor(field);
+    PROV_YEAR_COUNTS[key] = counts;
+    PROV_CONFIG.find(c=>c.key===key).options = [...counts.keys()].sort((a,b)=>Number(a)-Number(b));
+  });
+
+  const provCfg = PROV_CONFIG.find(c=>c.key==="province");
+  const provVals = new Set();
+  PROV_APPEARANCES.forEach(r=>{ const v = String(r.PROVINCE||"").trim(); if(v) provVals.add(v); });
+  provCfg.options = [...provVals].sort();
+}
+
+// Re-derives Birth Year / Grad Year's option list (and counts) after any
+// other filter changes, prunes any now-stale checked values out of
+// PROV_SELECTED, and repaints just that one dropdown's checkbox list in
+// place (preserving whatever else is checked, and not touching open/closed
+// dropdown state).
+function provRefreshYearDropdown(key){
+  const field = key === "birthyr" ? "BIRTHYR" : "GRAD";
+  const cfg = PROV_CONFIG.find(c=>c.key===key);
+  const counts = provYearOptionsFor(field);
+  PROV_YEAR_COUNTS[key] = counts;
+  cfg.options = [...counts.keys()].sort((a,b)=>Number(a)-Number(b));
+  const set = PROV_SELECTED[key];
+  [...set].forEach(v=>{ if(!cfg.options.includes(v)) set.delete(v); });
+
+  document.getElementById("prov-drop-" + key).innerHTML = provYearDropItemsHtml(key, cfg.options, counts);
+  document.getElementById("prov-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById("prov-btn-" + key).classList.toggle("active", set.size > 0);
+}
+
+function provBuildFilterBar(){
+  document.getElementById("provFilters").innerHTML = PROV_CONFIG.map(c=>
+    '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="prov-btn-' + c.key + '" onclick="provToggleDrop(\'' + c.key + '\')">' +
+        '<span id="prov-label-' + c.key + '">' + esc(c.label) + '</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="prov-drop-' + c.key + '">' +
+        ((c.key === "birthyr" || c.key === "grad")
+          ? provYearDropItemsHtml(c.key, c.options, PROV_YEAR_COUNTS[c.key])
+          : c.options.map(opt=>
+              '<label class="drop-item"><input type="checkbox" onchange="provToggle(\'' + c.key + '\',\'' +
+                esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) + '</label>'
+            ).join("")) +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+let provOpenDrop = null;
+function provToggleDrop(key){
+  const el = document.getElementById("prov-drop-" + key);
+  if(provOpenDrop && provOpenDrop !== key) document.getElementById("prov-drop-" + provOpenDrop).classList.remove("open");
+  el.classList.toggle("open");
+  provOpenDrop = el.classList.contains("open") ? key : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#provFilters .drop-wrap")){
+    document.querySelectorAll("#provFilters .dropdown.open").forEach(d=>d.classList.remove("open"));
+    provOpenDrop = null;
+  }
+});
+
+function provToggle(key, value, checked){
+  if(checked) PROV_SELECTED[key].add(value); else PROV_SELECTED[key].delete(value);
+  const set = PROV_SELECTED[key];
+  const cfg = PROV_CONFIG.find(c=>c.key===key);
+  document.getElementById("prov-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById("prov-btn-" + key).classList.toggle("active", set.size > 0);
+  if(key !== "birthyr" && key !== "grad"){
+    provRefreshYearDropdown("birthyr");
+    provRefreshYearDropdown("grad");
+  }
+  provRenderResults();
+}
+
+function provAnyActive(){ return PROV_CONFIG.some(c => PROV_SELECTED[c.key].size > 0); }
+const PROV_SORT = {col:null, dir:1};
+function provSortBy(key){ sortToggle(PROV_SORT, key, provRenderResults); }
+
+// Compact team abbreviations + short tokens for the development-flow display
+// (results table's Prov/Natl Team column, and Find-a-Player Canada's pills).
+// Kept separate from the LEVELS values themselves (which stay as the full
+// "Prov Camp"/"Prov Team"/"U18 Natl Camp"/"WNT" strings used for filtering
+// and the filter-dropdown labels) so the two can evolve independently.
+const PROV_TEAM_SHORT = {
+  "Alberta":"AB", "British Columbia":"BC", "Saskatchewan":"SK", "Manitoba":"MB",
+  "Ontario Blue":"ON B", "Ontario Red":"ON R", "Quebec":"QC", "Atlantic":"Atl", "Newfoundland":"NL", "Yukon":"YT"
+};
+function provShortToken(level, provTeam){
+  if(level === "Prov Camp") return "Camp";
+  if(level === "Prov Team") return "Tm " + esc(PROV_TEAM_SHORT[provTeam] || provTeam);
+  if(level === "U18 Natl Camp") return "U18-C";
+  if(level === "WNT") return "WNT-C";
+  return level;
+}
+function provShortFlow(r){
+  return r.LEVELS.map(l => provShortToken(l, r.PROVTEAM)).join(" &rarr; ");
+}
+
+function provRowMatches(r){
+  if(PROV_SELECTED.province.size && !PROV_SELECTED.province.has(String(r.PROVINCE||"").trim())) return false;
+  if(PROV_SELECTED.year.size && !PROV_SELECTED.year.has(r.YEAR)) return false;
+  if(PROV_SELECTED.camp.size && !r.LEVELS.some(l=>PROV_SELECTED.camp.has(l))) return false;
+  if(PROV_SELECTED.pos.size && !PROV_SELECTED.pos.has(r.Pos)) return false;
+  if(PROV_SELECTED.birthyr.size && !PROV_SELECTED.birthyr.has(String(r.BIRTHYR||"").trim())) return false;
+  if(PROV_SELECTED.grad.size && !PROV_SELECTED.grad.has(String(r.GRAD||"").trim())) return false;
+  if(PROV_SELECTED.committed.size){
+    const college = COMMITS_BY_PERSONKEY[r.personkey] || MASTER_COLLEGE_BY_PERSONKEY[r.personkey] || "";
+    const label = college ? "Committed" : "Not Committed";
+    if(!PROV_SELECTED.committed.has(label)) return false;
+  }
+  return true;
+}
+
+function provRenderResults(){
+  const container = document.getElementById("provResults");
+  if(!provAnyActive()){
+    container.innerHTML = '<p class="cb-hint">Select at least one filter to see results.</p>';
+    return;
+  }
+  const matched = PROV_APPEARANCES.filter(provRowMatches);
+  if(!matched.length){
+    container.innerHTML = '<p class="cb-hint">No matching players.</p>';
+    return;
+  }
+
+  // Collapse matching player-year rows into one line per player: Year and
+  // Prov/Natl Team each become a stack of one entry per matching year
+  // (ascending), so e.g. a player who matches on both 2024 and 2025 shows
+  // both years' flows on two aligned lines within a single table row,
+  // instead of two separate rows for the same player.
+  const byPlayer = {};
+  matched.forEach(r=>{
+    if(!byPlayer[r.personkey]) byPlayer[r.personkey] = [];
+    byPlayer[r.personkey].push(r);
+  });
+  let players = Object.keys(byPlayer).map(pk=>{
+    const years = byPlayer[pk].slice().sort((a,b)=> Number(a.YEAR) - Number(b.YEAR));
+    const latest = years[years.length-1];
+    return { personkey: pk, NAME: latest.NAME, Pos: latest.Pos, BIRTHYR: latest.BIRTHYR, years };
+  });
+
+  const provCols = [
+    { key:"name", label:"Name", get:p=>p.NAME },
+    { key:"pos", label:"Pos", cls:"cb-col-pos", get:p=>p.Pos },
+    { key:"year", label:"Year", cls:"cb-col-year", get:p=>p.years[p.years.length-1].YEAR },
+    { key:"birthyr", label:"Birth Year", cls:"cb-col-birthyr", get:p=>p.BIRTHYR },
+    { key:"camp", label:"Prov/Natl Team", cls:"cb-col-camp",
+      get:p=>p.years.map(provShortFlow).join(" | ") },
+    { key:"committed", label:"College", cls:"cb-col-committed",
+      get:p=>COMMITS_BY_PERSONKEY[p.personkey] || MASTER_COLLEGE_BY_PERSONKEY[p.personkey] || "" }
+  ];
+  players = sortRowsBy(players, provCols, PROV_SORT);
+
+  const committedCount = players.filter(p=>
+    COMMITS_BY_PERSONKEY[p.personkey] || MASTER_COLLEGE_BY_PERSONKEY[p.personkey]
+  ).length;
+
+  container.innerHTML =
+    '<div class="cb-count">' + players.length + ' result' + (players.length === 1 ? "" : "s") +
+      ' (' + committedCount + ' committed)</div>' +
+    '<div class="cb-table-wrap' + (PROV_SELECTED.committed.size ? ' cb-committed-mode' : '') + '"><table class="cb-table">' +
+    '<thead><tr>' + sortHeaderHtml(provCols, PROV_SORT, "provSortBy") + '</tr></thead><tbody>' +
+    players.map(p=>{
+      const college = COMMITS_BY_PERSONKEY[p.personkey] || MASTER_COLLEGE_BY_PERSONKEY[p.personkey] || "";
+      const yearLines = p.years.map(y => esc(y.YEAR)).join("<br>");
+      const flowLines = p.years.map(y => provShortFlow(y)).join("<br>");
+      return '<tr><td>' + nameLink(p.NAME, p.personkey) + '</td>' +
+        '<td class="cb-col-pos">' + esc(p.Pos||"") + '</td>' +
+        '<td class="cb-col-year">' + yearLines + '</td>' +
+        '<td class="cb-col-birthyr">' + esc(p.BIRTHYR||"") + '</td>' +
+        '<td class="cb-col-camp">' + flowLines + '</td>' +
+        '<td class="cb-col-committed">' + esc(college) + '</td></tr>';
+    }).join("") +
+    '</tbody></table></div>';
+}
+// ---- Club Browser ----
+// DISTRICT values in the sheet have some case inconsistencies (e.g. "ATlantic"
+// vs "Atlantic", "mid-American" vs "Mid-American") -- normalize against this
+// canonical list (in the exact order requested) rather than trusting raw casing.
+const DISTRICT_ORDER = ["Minnesota","Massachusetts","Central","New England","Rocky Mountain",
+  "Pacific","Southeastern","New York","Atlantic","Michigan","Mid-American","Northern Plains"];
+function normDistrict(d){
+  const found = DISTRICT_ORDER.find(x => x.toLowerCase() === String(d||"").trim().toLowerCase());
+  return found || null;
+}
+
+function range(a,b){ const out=[]; for(let i=a;i<=b;i++) out.push(String(i)); return out; }
+
+// Normalizes a Birth Year / Grad Year cell to a clean 4-digit-year string
+// ("2026"), tolerating things a spreadsheet export can produce: a trailing
+// ".0" from numeric formatting, stray whitespace, or the cell coming
+// through as a real JS number rather than a string. Returns "" for
+// anything that isn't a recognizable year (blank cell, text, etc).
+function normYear(v){
+  if(v === null || v === undefined || v === "") return "";
+  const n = parseInt(String(v).trim(), 10);
+  return Number.isFinite(n) ? String(n) : "";
+}
+
+// Shared sort helpers reused by both results tables below (Listing of
+// Players by Camp, Provincial Camps). Numeric-aware: compares as numbers
+// when both sides parse as one, otherwise falls back to string compare.
+function cmpVal(a,b){
+  const as = String(a==null?"":a).trim(), bs = String(b==null?"":b).trim();
+  const an = parseFloat(as), bn = parseFloat(bs);
+  if(as !== "" && bs !== "" && !isNaN(an) && !isNaN(bn)) return an - bn;
+  return as.localeCompare(bs);
+}
+function sortHeaderHtml(columns, sortState, onclickName){
+  return columns.map(c=>{
+    const active = sortState.col === c.key;
+    const arrow = active ? (sortState.dir === 1 ? " &#9650;" : " &#9660;") : "";
+    return '<th class="' + (c.cls||"") + ' sortable' + (active?' sort-active':'') +
+      '" onclick="' + onclickName + '(\'' + c.key + '\')">' + esc(c.label) + arrow + '</th>';
+  }).join("");
+}
+function sortRowsBy(rows, columns, sortState){
+  if(!sortState.col) return rows;
+  const col = columns.find(c=>c.key===sortState.col);
+  if(!col) return rows;
+  const sorted = [...rows].sort((a,b)=> cmpVal(col.get(a), col.get(b)) * sortState.dir);
+  return sorted;
+}
+function sortToggle(sortState, key, rerenderFn){
+  if(sortState.col === key) sortState.dir *= -1;
+  else { sortState.col = key; sortState.dir = 1; }
+  rerenderFn();
+}
+// Dual label so CSS can swap to a shorter version on mobile without a
+// separate render path (see .rl-full/.rl-short media query).
+function rowLabel(full, short){
+  return '<span class="rl-full">' + full + '</span><span class="rl-short">' + short + '</span>';
+}
+
+const CB_CONFIG = [
+  { key:"year",      label:"Year",       options:["2021","2022","2023","2024","2025","2026"] },
+  { key:"camp",      label:"Camp",       options:["U15","U1617","U18","WNT"] },
+  { key:"pos",       label:"Position",   options:["F","D","G"] },
+  { key:"birthyr",   label:"Birth Year", options: [] }, // built dynamically below
+  { key:"grad",      label:"Grad Year",  options: [] }, // built dynamically below
+  { key:"district",  label:"District",   options: DISTRICT_ORDER },
+  { key:"committed", label:"Committed",  options:["Committed","Not Committed"] }
+];
+const CB_SELECTED = {};
+CB_CONFIG.forEach(c => CB_SELECTED[c.key] = new Set());
+// Per-option row counts for the Birth Year / Grad Year dropdowns, shown as
+// "(n)" next to each checkbox. Keyed the same way as CB_CONFIG.options for
+// those two filters -- a Map of year-string -> count, rebuilt alongside
+// the option list itself in cbYearOptionsFor / cbRefreshYearDropdown.
+const CB_YEAR_COUNTS = { birthyr: new Map(), grad: new Map() };
+
+// Renders the checkbox list for a Birth Year / Grad Year dropdown, with a
+// per-option "(count)" suffix. Shared between the initial paint
+// (cbBuildFilterBar) and later repaints (cbRefreshYearDropdown) so both
+// stay in sync.
+function cbYearDropItemsHtml(key, options, counts){
+  const set = CB_SELECTED[key];
+  return options.map(opt=>
+    '<label class="drop-item"><input type="checkbox"' + (set.has(opt) ? " checked" : "") + ' onchange="cbToggle(\'' + key + '\',\'' +
+      esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) +
+      ' <span class="drop-count">(' + (counts.get(opt)||0) + ')</span></label>'
+  ).join("");
+}
+
+function cbBuildFilterBar(){
+  document.getElementById("cbFilters").innerHTML = CB_CONFIG.map(c=>
+    '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="cb-btn-' + c.key + '" onclick="cbToggleDrop(\'' + c.key + '\')">' +
+        '<span id="cb-label-' + c.key + '">' + esc(c.label) + '</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="cb-drop-' + c.key + '">' +
+        ((c.key === "birthyr" || c.key === "grad")
+          ? cbYearDropItemsHtml(c.key, c.options, CB_YEAR_COUNTS[c.key])
+          : c.options.map(opt=>
+              '<label class="drop-item"><input type="checkbox" onchange="cbToggle(\'' + c.key + '\',\'' +
+                esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) + '</label>'
+            ).join("")) +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+let cbOpenDrop = null;
+function cbToggleDrop(key){
+  const el = document.getElementById("cb-drop-" + key);
+  if(cbOpenDrop && cbOpenDrop !== key) document.getElementById("cb-drop-" + cbOpenDrop).classList.remove("open");
+  el.classList.toggle("open");
+  cbOpenDrop = el.classList.contains("open") ? key : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".drop-wrap")){
+    document.querySelectorAll("#cbFilters .dropdown.open").forEach(d=>d.classList.remove("open"));
+    cbOpenDrop = null;
+  }
+});
+
+const CB_EMPTY_SKIP = new Set();
+// skip lets a caller ask "would this row match if we ignored these keys" --
+// used below to compute Birth Year / Grad Year's own option lists without
+// birthyr/grad filtering themselves out of their own candidate set. The
+// .filter(cbRowMatches) call sites below pass (element,index,array), so a
+// non-Set second arg (the index) is treated the same as "skip nothing".
+function cbRowMatches(r, skip){
+  if(!(skip instanceof Set)) skip = CB_EMPTY_SKIP;
+  if(!skip.has("year") && CB_SELECTED.year.size && !CB_SELECTED.year.has(r.YEAR)) return false;
+  if(!skip.has("pos") && CB_SELECTED.pos.size && !CB_SELECTED.pos.has(r.Pos)) return false;
+  if(!skip.has("birthyr") && CB_SELECTED.birthyr.size && !CB_SELECTED.birthyr.has(normYear(r.BIRTHYR))) return false;
+  if(!skip.has("grad") && CB_SELECTED.grad.size && !CB_SELECTED.grad.has(normYear(r.GRAD))) return false;
+  if(!skip.has("district") && CB_SELECTED.district.size){
+    const nd = normDistrict(r.DISTRICT);
+    if(!nd || !CB_SELECTED.district.has(nd)) return false;
+  }
+  if(!skip.has("camp") && CB_SELECTED.camp.size){
+    const isWnt = String(r.WNT).trim() === "1";
+    const matchCamp = CB_SELECTED.camp.has(r.CAMP) || (CB_SELECTED.camp.has("WNT") && isWnt);
+    if(!matchCamp) return false;
+  }
+  if(!skip.has("committed") && CB_SELECTED.committed.size){
+    const isCommitted = !!(COMMITS_BY_PERSONKEY[r.personkey] || "").trim();
+    const label = isCommitted ? "Committed" : "Not Committed";
+    if(!CB_SELECTED.committed.has(label)) return false;
+  }
+  return true;
+}
+
+// Birth Year / Grad Year are the only "secondary" filters here -- Year,
+// Camp, Position, District, and Committed all narrow their option lists,
+// but Birth Year and Grad Year never narrow each other (or themselves),
+// same rule as the Canadian Provincial/National Teams card above.
+const CB_YEAR_EXCLUDE = new Set(["birthyr","grad"]);
+// Returns a Map of normalized year-string -> row count, for the given raw
+// field ("BIRTHYR" or "GRAD"), under every currently-active filter except
+// Birth Year and Grad Year themselves. normYear tolerates raw values that
+// aren't a clean digit-only string (numeric cell, trailing ".0", stray
+// whitespace) -- previously an exact-match /^\d+$/ test silently dropped
+// any such value, which is what was emptying this list out.
+function cbYearOptionsFor(field){
+  const allNdc = Array.isArray(NDC_STATIC) ? NDC_STATIC : [];
+  const counts = new Map();
+  allNdc.forEach(r=>{
+    if(!cbRowMatches(r, CB_YEAR_EXCLUDE)) return;
+    const v = normYear(r[field]);
+    if(!v) return;
+    counts.set(v, (counts.get(v)||0) + 1);
+  });
+  return counts;
+}
+
+// Re-derives Birth Year / Grad Year's option list (and counts) after any
+// other filter changes, prunes any now-stale checked values out of
+// CB_SELECTED, and repaints just that one dropdown's checkbox list in
+// place (preserving whatever else is checked, and not touching
+// open/closed dropdown state).
+function cbRefreshYearDropdown(key){
+  const field = key === "birthyr" ? "BIRTHYR" : "GRAD";
+  const cfg = CB_CONFIG.find(c=>c.key===key);
+  const counts = cbYearOptionsFor(field);
+  CB_YEAR_COUNTS[key] = counts;
+  cfg.options = [...counts.keys()].sort((a,b)=>Number(a)-Number(b));
+  const set = CB_SELECTED[key];
+  [...set].forEach(v=>{ if(!cfg.options.includes(v)) set.delete(v); });
+
+  document.getElementById("cb-drop-" + key).innerHTML = cbYearDropItemsHtml(key, cfg.options, counts);
+  document.getElementById("cb-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById("cb-btn-" + key).classList.toggle("active", set.size > 0);
+}
+
+function cbToggle(key, value, checked){
+  if(checked) CB_SELECTED[key].add(value); else CB_SELECTED[key].delete(value);
+  const set = CB_SELECTED[key];
+  const cfg = CB_CONFIG.find(c=>c.key===key);
+  document.getElementById("cb-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById("cb-btn-" + key).classList.toggle("active", set.size > 0);
+  if(key !== "birthyr" && key !== "grad"){
+    cbRefreshYearDropdown("birthyr");
+    cbRefreshYearDropdown("grad");
+  }
+  cbRenderResults();
+}
+
+// Populates Birth Year / Grad Year's initial options + counts from real
+// data (mirrors provBuildDynamicOptions above) so the very first paint of
+// those two dropdowns is already correct, instead of relying on a
+// hardcoded guessed range until the user touches some other filter.
+function cbBuildDynamicOptions(){
+  ["birthyr","grad"].forEach(key=>{
+    const field = key === "birthyr" ? "BIRTHYR" : "GRAD";
+    const counts = cbYearOptionsFor(field);
+    CB_YEAR_COUNTS[key] = counts;
+    CB_CONFIG.find(c=>c.key===key).options = [...counts.keys()].sort((a,b)=>Number(a)-Number(b));
+  });
+}
+
+function cbAnyActive(){ return CB_CONFIG.some(c => CB_SELECTED[c.key].size > 0); }
+const CB_SORT = {col:null, dir:1};
+function cbSortBy(key){ sortToggle(CB_SORT, key, cbRenderResults); }
+
+function cbRenderResults(){
+  const container = document.getElementById("cbResults");
+  if(!cbAnyActive()){
+    container.innerHTML = '<p class="cb-hint">Select at least one filter to see results.</p>';
+    CB_LAST_PLAYERS = [];
+    cbHeightOnDataChange();
+    return;
+  }
+  // Two levels of consolidation, same approach as Provincial/National Teams:
+  // 1) group by Helper (personkey|year) first and build one combined flow
+  //    per year -- some players have more than one NDC_STATIC row for the
+  //    same year (e.g. moved U1617 -> U18 within one summer), same as
+  //    Find-a-Player's pfCampSummary already accounts for. A Helper group
+  //    qualifies if ANY of its rows passes the active filters, but once it
+  //    qualifies the full flow is built from ALL of that Helper's rows (not
+  //    just the filter-passing ones) -- otherwise e.g. filtering for "U18"
+  //    would truncate an earlier "U1617" step off an included player's flow.
+  // 2) group those year-entries by personkey so a player who shows up
+  //    across multiple years collapses to one row, with Year and Camp each
+  //    stacked one line per matching year instead of one row per year.
+  const allNdc = Array.isArray(NDC_STATIC) ? NDC_STATIC : [];
+  const qualifyingHelpers = new Set(allNdc.filter(cbRowMatches).map(r=>r.Helper));
+  if(!qualifyingHelpers.size){
+    container.innerHTML = '<p class="cb-hint">No matching players.</p>';
+    CB_LAST_PLAYERS = [];
+    cbHeightOnDataChange();
+    return;
+  }
+  const byHelper = {};
+  allNdc.forEach(r=>{
+    if(!qualifyingHelpers.has(r.Helper)) return;
+    if(!byHelper[r.Helper]) byHelper[r.Helper] = [];
+    byHelper[r.Helper].push(r);
+  });
+  const yearEntries = Object.keys(byHelper).map(helper=>{
+    const group = byHelper[helper];
+    const first = group[0];
+    const tokens = new Set();
+    group.forEach(r=>{
+      if(r.CAMP) tokens.add(r.CAMP);
+      if(String(r.WNT).trim() === "1") tokens.add("WNT");
+    });
+    return {
+      personkey: first.personkey, NAME: first.NAME, Pos: first.Pos, HT: first.HT, STATE: first.STATE,
+      Shoots: first.Shoots, YEAR: first.YEAR, GRAD: first.GRAD, flow: CAMP_ORDER.filter(t=>tokens.has(t)).join(" &rarr; ")
+    };
+  });
+
+  const byPlayer = {};
+  yearEntries.forEach(e=>{
+    if(!byPlayer[e.personkey]) byPlayer[e.personkey] = [];
+    byPlayer[e.personkey].push(e);
+  });
+  let players = Object.keys(byPlayer).map(pk=>{
+    const years = byPlayer[pk].slice().sort((a,b)=> Number(a.YEAR) - Number(b.YEAR));
+    const latest = years[years.length-1];
+    return { personkey: pk, NAME: latest.NAME, Pos: latest.Pos, HT: latest.HT, STATE: latest.STATE, Shoots: latest.Shoots, GRAD: latest.GRAD, years };
+  });
+  // Height widget reads the same filtered/consolidated population the
+  // table below is built from -- captured before the sort (sortRowsBy
+  // returns a copy, so this stays the unsorted set, which is fine since
+  // the histogram doesn't care about row order).
+  CB_LAST_PLAYERS = players;
+
+  const cbCols = [
+    { key:"name", label:"Name", get:p=>p.NAME },
+    { key:"pos", label:"Pos", cls:"cb-col-pos", get:p=>p.Pos },
+    { key:"ht", label:"Ht", cls:"cb-col-ht", get:p=>htToInches(p.HT) },
+    { key:"state", label:"State", cls:"cb-col-state", get:p=>p.STATE },
+    { key:"year", label:"GRAD", cls:"cb-col-year", get:p=>p.GRAD },
+    { key:"camp", label:"Camp", cls:"cb-col-camp", get:p=>p.years.map(y=>y.flow).join(" | ") },
+    { key:"committed", label:"College", cls:"cb-col-committed", get:p=>COMMITS_BY_PERSONKEY[p.personkey]||"" }
+  ];
+  players = sortRowsBy(players, cbCols, CB_SORT);
+  container.innerHTML =
+    '<div class="cb-count">' + players.length + ' result' + (players.length === 1 ? "" : "s") + '</div>' +
+    '<div class="cb-table-wrap' + (CB_SELECTED.committed.size ? ' cb-committed-mode' : '') + '"><table class="cb-table">' +
+    '<thead><tr>' + sortHeaderHtml(cbCols, CB_SORT, "cbSortBy") + '</tr></thead><tbody>' +
+    players.map(p=>{
+      const college = COMMITS_BY_PERSONKEY[p.personkey] || "";
+      const yearLines = p.years.map(y => esc(y.GRAD)).join("<br>");
+      const flowLines = p.years.map(y => y.flow).join("<br>");
+      return '<tr><td>' + nameLink(p.NAME, p.personkey) + '</td>' +
+        '<td class="cb-col-pos">' + esc(p.Pos||"") + '</td>' +
+        '<td class="cb-col-ht">' + esc(p.HT||"") + '</td>' +
+        '<td class="cb-col-state">' + esc(p.STATE||"") + '</td>' +
+        '<td class="cb-col-year">' + yearLines + '</td>' +
+        '<td class="cb-col-camp">' + flowLines + '</td>' +
+        '<td class="cb-col-committed">' + esc(college) + '</td></tr>';
+    }).join("") +
+    '</tbody></table></div>';
+  cbHeightOnDataChange();
+}
+
+// ---- Height distribution (sub-sub-card inside Listing of Players by Camp) ----
+// Visible whenever the table above has results, under any combination of
+// filters -- not gated on the Camp dropdown specifically. CB_LAST_PLAYERS
+// (set at the end of cbRenderResults) is the same consolidated,
+// already-filtered population backing the results table; this widget
+// layers its own Position filter on top of that rather than re-deriving
+// anything from NDC_STATIC directly.
+let CB_LAST_PLAYERS = [];
+let CB_HEIGHT_OPEN = false;
+const HT_POS_SELECTED = new Set();
+const HT_SHOOTS_SELECTED = new Set();
+let HT_SEL_INCHES = null;
+
+// "5'4\"", "5’4”", with stray internal whitespace and either straight or
+// curly quote marks all show up in the raw HT column -- match on the foot
+// marker generically and ignore whatever follows the inch number.
+function htToInches(ht){
+  const m = String(ht||"").trim().match(/(\d+)\s*['\u2019]\s*(\d{1,2})/);
+  if(!m) return null;
+  return parseInt(m[1],10)*12 + parseInt(m[2],10);
+}
+function inchesToHt(total){
+  return Math.floor(total/12) + "'" + (total%12) + '"';
+}
+
+function cbHeightOnDataChange(){
+  const card = document.getElementById("cbHeightCard");
+  const visible = CB_LAST_PLAYERS.length > 0;
+  card.style.display = visible ? "block" : "none";
+  if(CB_HEIGHT_OPEN) htRender();
+}
+
+function cbHeightToggle(){
+  CB_HEIGHT_OPEN = !CB_HEIGHT_OPEN;
+  document.getElementById("cbHeightCard").classList.toggle("open", CB_HEIGHT_OPEN);
+  document.getElementById("cbHeightBody").style.display = CB_HEIGHT_OPEN ? "block" : "none";
+  if(CB_HEIGHT_OPEN) htRender();
+}
+
+let htOpenDrop = null;
+function htToggleDrop(key){
+  const el = document.getElementById("ht-drop-" + key);
+  if(htOpenDrop && htOpenDrop !== key) document.getElementById("ht-drop-" + htOpenDrop).classList.remove("open");
+  el.classList.toggle("open");
+  htOpenDrop = el.classList.contains("open") ? key : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".ht-drop-wrap")){
+    document.querySelectorAll("#cbHeightBody .dropdown.open").forEach(d=>d.classList.remove("open"));
+    htOpenDrop = null;
+  }
+});
+
+function htTogglePos(value, checked){
+  if(checked) HT_POS_SELECTED.add(value); else HT_POS_SELECTED.delete(value);
+  document.getElementById("ht-label-pos").textContent =
+    HT_POS_SELECTED.size ? (HT_POS_SELECTED.size === 1 ? [...HT_POS_SELECTED][0] : HT_POS_SELECTED.size + " selected") : "Position";
+  document.getElementById("ht-btn-pos").classList.toggle("active", HT_POS_SELECTED.size > 0);
+  htRender();
+}
+
+function htToggleShoots(value, checked){
+  if(checked) HT_SHOOTS_SELECTED.add(value); else HT_SHOOTS_SELECTED.delete(value);
+  document.getElementById("ht-label-shoots").textContent =
+    HT_SHOOTS_SELECTED.size ? (HT_SHOOTS_SELECTED.size === 1 ? [...HT_SHOOTS_SELECTED][0] : HT_SHOOTS_SELECTED.size + " selected") : "Shoots";
+  document.getElementById("ht-btn-shoots").classList.toggle("active", HT_SHOOTS_SELECTED.size > 0);
+  htRender();
+}
+
+function htPopulation(){
+  return CB_LAST_PLAYERS.filter(p =>
+    (!HT_POS_SELECTED.size || HT_POS_SELECTED.has(p.Pos)) &&
+    (!HT_SHOOTS_SELECTED.size || HT_SHOOTS_SELECTED.has(p.Shoots))
+  );
+}
+
+function htSelectHeight(inches){
+  HT_SEL_INCHES = (HT_SEL_INCHES === inches) ? null : inches;
+  document.getElementById("ht-drop-sel").classList.remove("open");
+  htOpenDrop = null;
+  htRender();
+}
+
+function htRefreshSelDropdown(heights){
+  if(HT_SEL_INCHES != null && !heights.includes(HT_SEL_INCHES)) HT_SEL_INCHES = null;
+  document.getElementById("ht-drop-sel").innerHTML = heights.map(inches=>
+    '<div class="drop-item ht-sel-item' + (HT_SEL_INCHES === inches ? ' active' : '') +
+      '" onclick="htSelectHeight(' + inches + ')">' + esc(inchesToHt(inches)) + '</div>'
+  ).join("");
+  document.getElementById("ht-label-sel").textContent = HT_SEL_INCHES != null ? inchesToHt(HT_SEL_INCHES) : "Selection";
+  document.getElementById("ht-btn-sel").classList.toggle("active", HT_SEL_INCHES != null);
+}
+
+function htBuildChartSvg(counts, minH, maxH, maxCount){
+  const n = maxH - minH + 1;
+  const W = 640, H = 300, padL = 26, padR = 10, padT = 10, padB = 44;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const slot = plotW / n, barW = Math.max(slot * 0.62, 3);
+  const gridVals = [0, Math.ceil(maxCount/2), maxCount];
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMinYMin meet">';
+  gridVals.forEach(v=>{
+    const y = padT + plotH - (maxCount ? v/maxCount*plotH : 0);
+    svg += '<line class="ht-grid-line" x1="' + padL + '" x2="' + (W-padR) + '" y1="' + y + '" y2="' + y + '"/>' +
+      '<text class="ht-count-label" x="' + (padL-4) + '" y="' + (y+3) + '" text-anchor="end">' + v + '</text>';
+  });
+  for(let i=0;i<n;i++){
+    const h = minH + i;
+    const count = counts[h] || 0;
+    const barH = maxCount ? count/maxCount*plotH : 0;
+    const x = padL + i*slot + (slot-barW)/2;
+    const y = padT + plotH - barH;
+    const selected = HT_SEL_INCHES != null && h === HT_SEL_INCHES;
+    const labelX = x + barW/2, labelY = padT + plotH + 11;
+    svg += '<rect class="ht-bar' + (selected ? ' ht-bar-selected' : '') + '" x="' + x + '" y="' + y +
+      '" width="' + barW + '" height="' + Math.max(barH,0) + '"><title>' + esc(inchesToHt(h)) + ': ' +
+      count + ' player' + (count===1?"":"s") + '</title></rect>' +
+      '<text class="ht-tick-label" x="' + labelX + '" y="' + labelY + '" text-anchor="end" ' +
+      'transform="rotate(-55 ' + labelX + ' ' + labelY + ')">' + esc(inchesToHt(h)) + '</text>';
+  }
+  svg += '<line class="ht-axis-line" x1="' + padL + '" x2="' + (W-padR) + '" y1="' + (padT+plotH) + '" y2="' + (padT+plotH) + '"/>';
+  svg += '</svg>';
+  return svg;
+}
+
+function htRender(){
+  const pop = htPopulation();
+  const heightVals = pop.map(p => htToInches(p.HT)).filter(v => v != null);
+  const distinctHeights = [...new Set(heightVals)].sort((a,b)=>a-b);
+  htRefreshSelDropdown(distinctHeights);
+
+  const wrap = document.getElementById("htChartWrap");
+  if(!heightVals.length){
+    wrap.innerHTML = '<p class="ht-empty">No height data for the current selection.</p>';
+    return;
+  }
+
+  const n = heightVals.length;
+  const mean = heightVals.reduce((s,v)=>s+v,0) / n;
+  const variance = heightVals.reduce((s,v)=>s+(v-mean)*(v-mean),0) / n;
+  const stdev = Math.sqrt(variance);
+  const meanRounded = Math.round(mean);
+
+  const counts = {};
+  heightVals.forEach(v => counts[v] = (counts[v]||0) + 1);
+  // Fixed axis range of 5'0" (60") to 6'0" (72") by default -- keeps the
+  // scale stable as filters/selections change so bar positions don't jump
+  // around, only widening past that range if actual data falls outside it.
+  const minH = Math.min(60, ...heightVals), maxH = Math.max(72, ...heightVals);
+  const maxCount = Math.max(...Object.values(counts));
+
+  // Shoots/Catches data only exists on rows from 2023 onward, so this is
+  // computed over whichever of the current (height-having) population has
+  // a known R/L value -- players with no Shoots on file are excluded from
+  // both the numerator and denominator rather than counted as blank.
+  let shootsHtml = "";
+  const shootsKnown = pop.filter(p => p.Shoots === "R" || p.Shoots === "L");
+  if(shootsKnown.length){
+    const rPct = Math.round(shootsKnown.filter(p => p.Shoots === "R").length / shootsKnown.length * 100);
+    shootsHtml = '<span class="ht-stats-sep">&middot;</span>' + rPct + '% shoot R';
+  }
+
+  let html = '<div class="ht-stats">Mean: <b>' + esc(inchesToHt(meanRounded)) + '</b>' +
+    '<span class="ht-stats-sep">&middot;</span>St Dev: <b>' + Math.round(stdev) + '"</b>' + shootsHtml + '</div>' +
+    '<div class="ht-chart-wrap">' + htBuildChartSvg(counts, minH, maxH, maxCount) + '</div>';
+
+  if(HT_SEL_INCHES != null){
+    const atOrAbove = heightVals.filter(v => v >= HT_SEL_INCHES).length;
+    const pct = Math.round(atOrAbove / n * 100);
+    html += '<div class="ht-summary"><b>' + atOrAbove + '</b> of ' + n + ' player' + (n===1?"":"s") +
+      ' ' + (n===1?"is":"are") + ' ' + esc(inchesToHt(HT_SEL_INCHES)) + ' or taller (' + pct + '%)</div>';
+  }
+
+  wrap.innerHTML = html;
+}
+
+// Cross-reference with Commits (same personkey format, confirmed elsewhere)
+// so a "College" column can show where an NDC player ended up committing --
+// most NDC players won't have one yet, that's expected, not a bug.
+let COMMITS_BY_PERSONKEY = {};
+function loadCommitsForCrossRef(){
+  fetch("/data/commits.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rows=>{
+      if(!Array.isArray(rows)) return;
+      rows.forEach(r=>{
+        const pk = r.personkey;
+        if(pk && !COMMITS_BY_PERSONKEY[pk]) COMMITS_BY_PERSONKEY[pk] = r.College || "";
+      });
+      cbRenderResults(); // refresh in case results were already showing before this resolved
+      if(typeof provRenderResults === "function") provRenderResults(); // same for Provincial/National Teams
+      if(typeof probAddGhostCommits === "function") probAddGhostCommits(rows); // players who committed but never appear in NDC at all
+      if(typeof probRender === "function") probRender(); // same for the Probability Calculator's D1% figure
+      if(typeof probCaRefreshAll === "function") probCaRefreshAll(); // same for the Probability Calculator (Canadian) tables
+    })
+    .catch(err=>console.error("Could not load commits for cross-reference:", err));
+}
+
+
+// Master roster: personkey -> College. This is the full historical record
+// (every player, every year), unlike commits.json which is really a
+// live current-season announcement feed -- so it's what actually carries
+// older grad-year commitments (like the fully-graduated 2007 class the
+// Probability Calculator is based on) that commits.json never picks up.
+// Used as a fallback college source, and as the join for classifying the
+// Probability Calculator's D3 vs. genuinely-uncommitted split.
+let MASTER_COLLEGE_BY_PERSONKEY = {};
+function loadMasterForCrossRef(){
+  fetch("/data/master.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rows=>{
+      if(!Array.isArray(rows)) return;
+      rows.forEach(r=>{
+        const pk = r.PersonKey;
+        if(pk && r.College) MASTER_COLLEGE_BY_PERSONKEY[pk] = r.College;
+      });
+      if(typeof provRenderResults === "function") provRenderResults(); // refresh Provincial/National Teams' College column once Master loads
+      if(typeof probRender === "function") probRender(); // refresh D1/D3/Uncommitted split once Master loads
+      if(typeof probCaRefreshAll === "function") probCaRefreshAll(); // same for the Probability Calculator (Canadian) tables
+    })
+    .catch(err=>console.error("Could not load master for cross-reference:", err));
+}
+
+// D1 school facts (coaching staff, tier, NPI rank, etc.), keyed by college
+// name -- used by the Probability Calculator to classify a commit as D1
+// (with its tier) vs. D3 vs. uncommitted. Replaces the old bundled
+// d1_static.js <script> tag (removed above); same fetch/populate/re-render
+// pattern as loadCommitsForCrossRef/loadMasterForCrossRef above. Every
+// D1_STATIC reference below is renamed to D1_DATA.
+let D1_DATA = {};
+function loadD1ForCrossRef(){
+  fetch("/data/d1.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(data=>{
+      if(!data || typeof data !== "object") return;
+      D1_DATA = data;
+      if(typeof probRender === "function") probRender(); // refresh D1 tier breakdown once D1 data loads
+    })
+    .catch(err=>console.error("Could not load D1 school facts:", err));
+}
+
+// ---- Probability Calculator (Canadian) ----
+// Two linked tables, both fixed to 2025 rosters, both clickable to drill
+// into the underlying player list below:
+//   1) "By Province" -- province x {Prov Camp, Prov Team} grid.
+//   2) "National level" -- a 2-row mini table for U18 Natl Camp / WNT,
+//      aggregated across ALL provinces rather than broken out by province
+//      (that's the whole point of it living below the province grid).
+// % committed = players who reached that level in 2025 AND have a college
+// on file (COMMITS_BY_PERSONKEY, falling back to MASTER_COLLEGE_BY_PERSONKEY)
+// over all players who reached that level in 2025. "Reached that level"
+// reuses PROV_APPEARANCES.LEVELS, which is already additive (Prov Camp ->
+// Prov Team -> U18 Natl Camp -> WNT).
+//
+// A handful of 2025 players are entered under more than one province (e.g.
+// played up with a neighboring province's camp) -- harmless for the
+// by-province grid (each province's own numbers are correct on their own
+// terms), but would double-count that player in the province-agnostic
+// National table, so National stats/detail dedupe by personkey first.
+const PROBCA_PROVINCES = ["Ontario","Quebec","British Columbia","Atlantic","Saskatchewan","Manitoba"];
+const PROBCA_LEVELS = [
+  { key:"Prov Camp", label:"Prov Camp" },
+  { key:"Prov Team", label:"Prov Team" }
+];
+const PROBCA_NAT_LEVELS = [
+  { key:"U18 Natl Camp", label:"U18 National Camp" },
+  { key:"WNT",           label:"WNT" }
+];
+const PROBCA_YEAR = "2025";
+
+function probCaDedupe(rows){
+  const seen = new Set(), out = [];
+  rows.forEach(r=>{ if(seen.has(r.personkey)) return; seen.add(r.personkey); out.push(r); });
+  return out;
+}
+function probCaCommitted(r){ return COMMITS_BY_PERSONKEY[r.personkey] || MASTER_COLLEGE_BY_PERSONKEY[r.personkey] || ""; }
+
+// province === null means National (all provinces, deduped by personkey).
+function probCaMatchingRows(province, levelKey){
+  const rows = PROV_APPEARANCES.filter(r=>
+    r.YEAR === PROBCA_YEAR && r.LEVELS.includes(levelKey) && (province === null || r.PROVINCE === province));
+  return province === null ? probCaDedupe(rows) : rows;
+}
+function probCaCellStats(province, levelKey){
+  const rows = probCaMatchingRows(province, levelKey);
+  return { total: rows.length, committed: rows.filter(r=>!!probCaCommitted(r)).length };
+}
+
+// Builds one clickable <td> from already-computed stats (so sortable tables
+// only compute each cell's stats once, both for the sort key and the cell).
+function probCaCellHtml(province, levelKey, levelLabel, stats){
+  const { total, committed } = stats;
+  if(!total) return '<td class="probca-cell probca-empty">&mdash;</td>';
+  const pct = Math.round(committed / total * 100);
+  const provArg = province === null ? "null" : "'" + esc(province).replace(/'/g,"\\'") + "'";
+  return '<td class="probca-cell"><div class="probca-clickable" id="probca-cell-' + probCaCellId(province, levelKey) + '" ' +
+    'onclick="probCaShowDetail(' + provArg + ',\'' + levelKey + '\',\'' + esc(levelLabel).replace(/'/g,"\\'") + '\')">' +
+    '<div class="probca-pct">' + pct + '%</div>' +
+    '<div class="probca-frac">' + committed + '/' + total + '</div></div></td>';
+}
+function probCaCellId(province, levelKey){
+  return (province === null ? "nat" : province).replace(/\s+/g,"") + "-" + levelKey.replace(/\s+/g,"");
+}
+
+// "By Province" is sortable: click the province header to sort alpha, click
+// a level header to sort by that level's commit percentage. Stats are
+// computed once per (province, level) up front so both the sort key and
+// the rendered cell reuse the same numbers.
+const PROBCA_SORT = { col:null, dir:1 };
+function probCaSortBy(key){ sortToggle(PROBCA_SORT, key, probCaRender); }
+
+function probCaRender(){
+  const wrap = document.getElementById("probCaTableWrap");
+  if(!wrap) return;
+  let rows = PROBCA_PROVINCES.map(prov=>{
+    const cells = {};
+    PROBCA_LEVELS.forEach(lvl=>{ cells[lvl.key] = probCaCellStats(prov, lvl.key); });
+    return { province: prov, cells };
+  });
+  const sortCols = [
+    { key:"province", label:"By Province", get:r=>r.province },
+    ...PROBCA_LEVELS.map(lvl=>({ key:lvl.key, label:lvl.label,
+      get:r=> r.cells[lvl.key].total ? r.cells[lvl.key].committed / r.cells[lvl.key].total : -1 }))
+  ];
+  rows = sortRowsBy(rows, sortCols, PROBCA_SORT);
+
+  const rowsHtml = rows.map(r=>
+    '<tr><td class="probca-row-label">' + esc(r.province) + '</td>' +
+      PROBCA_LEVELS.map(lvl => probCaCellHtml(r.province, lvl.key, lvl.label, r.cells[lvl.key])).join("") +
+    '</tr>'
+  ).join("");
+  wrap.innerHTML =
+    '<div class="probca-table-wrap"><table class="cb-table probca-table probca-province"><thead><tr>' +
+      sortHeaderHtml(sortCols, PROBCA_SORT, "probCaSortBy") +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+  probCaMarkActiveCell();
+}
+
+function probCaRenderNat(){
+  const wrap = document.getElementById("probCaNatWrap");
+  if(!wrap) return;
+  const rowsHtml = PROBCA_NAT_LEVELS.map(lvl=>{
+    const stats = probCaCellStats(null, lvl.key);
+    return '<tr><td class="probca-row-label">' + esc(lvl.label) + '</td>' +
+      probCaCellHtml(null, lvl.key, lvl.label, stats) +
+    '</tr>';
+  }).join("");
+  wrap.innerHTML =
+    '<div class="probca-table-wrap"><table class="cb-table probca-table probca-nat"><thead><tr><th>National level</th>' +
+      '<th>D1 Probability</th>' +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+  probCaMarkActiveCell();
+}
+
+let PROBCA_ACTIVE = null; // { province, levelKey } of the currently open detail table, or null
+function probCaMarkActiveCell(){
+  document.querySelectorAll(".probca-clickable.probca-active").forEach(el=>el.classList.remove("probca-active"));
+  if(!PROBCA_ACTIVE) return;
+  const el = document.getElementById("probca-cell-" + probCaCellId(PROBCA_ACTIVE.province, PROBCA_ACTIVE.levelKey));
+  if(el) el.classList.add("probca-active");
+}
+
+// 2-letter province abbreviation for the detail table's mobile column --
+// distinct from PROV_TEAM_SHORT above, which abbreviates "Prov Team" values
+// (including the Ontario Blue/Red split) rather than the plain Province field.
+const PROBCA_PROV_ABBR = { "Ontario":"ON", "Quebec":"QC", "British Columbia":"BC", "Atlantic":"AT", "Newfoundland":"NL", "Yukon":"YT", "Saskatchewan":"SK", "Manitoba":"MB", "Alberta":"AB" };
+
+// Sort state for the drill-down detail table. Defaults to Name ascending
+// (matching the previous fixed sort); persists across re-renders of the
+// same table (e.g. toggling a column) but is not tied to any one
+// province/level, same as PROV_SORT/CB_SORT above.
+const PROBCA_DETAIL_SORT = {col:"name", dir:1};
+function probCaDetailSortBy(key){
+  sortToggle(PROBCA_DETAIL_SORT, key, ()=>{
+    if(PROBCA_ACTIVE) probCaShowDetail(PROBCA_ACTIVE.province, PROBCA_ACTIVE.levelKey, PROBCA_ACTIVE.levelLabel);
+  });
+}
+// The checkmark column is constant (every row in a detail table matched
+// that level), so it's left out of this list -- nothing to sort by.
+const PROBCA_DETAIL_COLS = [
+  { key:"name",     label:"Name", get:r=>r.name },
+  { key:"province", label:"Prov", get:r=>PROBCA_PROV_ABBR[r.province] || r.province || "" },
+  { key:"college",  label:"Commit College", shortLabel:"Commit", get:r=>r.college||"" }
+];
+function probCaDetailHeaderTh(col){
+  const active = PROBCA_DETAIL_SORT.col === col.key;
+  const arrow = active ? (PROBCA_DETAIL_SORT.dir === 1 ? " &#9650;" : " &#9660;") : "";
+  const labelHtml = col.shortLabel
+    ? '<span class="probca-commit-full">' + esc(col.label) + '</span><span class="probca-commit-short">' + esc(col.shortLabel) + '</span>'
+    : esc(col.label);
+  return '<th class="sortable' + (active?' sort-active':'') + '" onclick="probCaDetailSortBy(\'' + col.key + '\')">' + labelHtml + arrow + '</th>';
+}
+
+function probCaShowDetail(province, levelKey, levelLabel){
+  PROBCA_ACTIVE = { province, levelKey, levelLabel };
+  probCaMarkActiveCell();
+
+  let rows = probCaDedupe(probCaMatchingRows(province, levelKey))
+    .map(r=>({ name:r.NAME, personkey:r.personkey, province:r.PROVINCE, college: probCaCommitted(r) }));
+  rows = sortRowsBy(rows, PROBCA_DETAIL_COLS, PROBCA_DETAIL_SORT);
+
+  const scopeLabel = province === null ? "National" : province;
+  const wrap = document.getElementById("probCaDetailWrap");
+  if(!wrap) return;
+  wrap.innerHTML =
+    '<div class="probca-detail-title">' + esc(scopeLabel) + ' &mdash; ' + esc(levelLabel) +
+      ' <span>(2025, ' + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ')</span></div>' +
+    '<div class="cb-table-wrap"><table class="cb-table probca-detail-table"><thead><tr>' +
+      probCaDetailHeaderTh(PROBCA_DETAIL_COLS[0]) + probCaDetailHeaderTh(PROBCA_DETAIL_COLS[1]) +
+      '<th class="probca-check-col">' + esc(levelLabel) + '</th>' +
+      probCaDetailHeaderTh(PROBCA_DETAIL_COLS[2]) +
+    '</tr></thead><tbody>' +
+    rows.map(r=>
+      '<tr><td>' + nameLink(r.name, r.personkey) + '</td>' +
+      '<td>' + esc(PROBCA_PROV_ABBR[r.province] || r.province || "") + '</td>' +
+      '<td class="probca-check-col">&#10003;</td>' +
+      '<td>' + esc(r.college||"") + '</td></tr>'
+    ).join("") +
+    '</tbody></table></div>';
+}
+
+
+// Re-renders both tables and, if a detail drill-down is currently open,
+// replays it so it picks up newly-arrived commit data too -- otherwise a
+// detail table opened before commits.json/master.json resolved would keep
+// showing stale (blank) Commit College values indefinitely.
+function probCaRefreshAll(){
+  probCaRender();
+  probCaRenderNat();
+  if(PROBCA_ACTIVE) probCaShowDetail(PROBCA_ACTIVE.province, PROBCA_ACTIVE.levelKey, PROBCA_ACTIVE.levelLabel);
+}
+
+// ---- Follow a Birth Year / Snapshot of a Given Year ----
+// These were one combined card with a mode toggle; now split back into two
+// fully independent sections (their own sub-tabs), so each gets its own
+// filter state rather than sharing one.
+const STATE_CODES = ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA",
+  "KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND",
+  "OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+const FBY_FILTER_CONFIG = [
+  { key:"grad",     label:"Grad Year", options: range(2022,2030) },
+  { key:"state",    label:"State",     options: STATE_CODES },
+  { key:"district", label:"District",  options: DISTRICT_ORDER },
+  { key:"pos",      label:"Position",  options: ["F","D","G"] }
+];
+
+// Generic filter-dropdown-bar builder, reused for both sub-tabs via a prefix
+// so their state/DOM ids never collide.
+const FBY_ONCHANGE = {};
+let fbyOpenDrop = {};
+function fbyBuildFilterBar(prefix, containerId, selected, onChange){
+  document.getElementById(containerId).innerHTML = FBY_FILTER_CONFIG.map(c=>
+    '<div class="drop-wrap">' +
+      '<div class="filter-btn" id="' + prefix + '-btn-' + c.key + '" onclick="fbyToggleDrop(\'' + prefix + '\',\'' + c.key + '\')">' +
+        '<span id="' + prefix + '-label-' + c.key + '">' + esc(c.label) + '</span><span class="chevron">&#9662;</span>' +
+      '</div>' +
+      '<div class="dropdown" id="' + prefix + '-drop-' + c.key + '">' +
+        c.options.map(opt=>
+          '<label class="drop-item"><input type="checkbox" onchange="fbyToggle(\'' + prefix + '\',\'' + c.key + '\',\'' +
+            esc(opt).replace(/'/g,"\\'") + '\',this.checked)"> ' + esc(opt) + '</label>'
+        ).join("") +
+      '</div>' +
+    '</div>'
+  ).join("");
+  FBY_ONCHANGE[prefix] = onChange;
+}
+
+function fbyToggleDrop(prefix, key){
+  const el = document.getElementById(prefix + "-drop-" + key);
+  const openKey = fbyOpenDrop[prefix];
+  if(openKey && openKey !== key) document.getElementById(prefix + "-drop-" + openKey).classList.remove("open");
+  el.classList.toggle("open");
+  fbyOpenDrop[prefix] = el.classList.contains("open") ? key : null;
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".drop-wrap")){
+    ["fbyb","fbyc"].forEach(prefix=>{
+      const openKey = fbyOpenDrop[prefix];
+      if(openKey){ const el = document.getElementById(prefix + "-drop-" + openKey); if(el) el.classList.remove("open"); }
+      fbyOpenDrop[prefix] = null;
+    });
+  }
+});
+
+const FBYB_SELECTED = {}; FBY_FILTER_CONFIG.forEach(c => FBYB_SELECTED[c.key] = new Set());
+const FBYC_SELECTED = {}; FBY_FILTER_CONFIG.forEach(c => FBYC_SELECTED[c.key] = new Set());
+function fbyToggle(prefix, key, value, checked){
+  const selected = prefix === "fbyb" ? FBYB_SELECTED : FBYC_SELECTED;
+  if(checked) selected[key].add(value); else selected[key].delete(value);
+  const set = selected[key];
+  const cfg = FBY_FILTER_CONFIG.find(c=>c.key===key);
+  document.getElementById(prefix + "-label-" + key).textContent =
+    set.size ? (set.size === 1 ? [...set][0] : set.size + " selected") : cfg.label;
+  document.getElementById(prefix + "-btn-" + key).classList.toggle("active", set.size > 0);
+  FBY_ONCHANGE[prefix]();
+}
+
+function fbyFilteredRows(selected){
+  return NDC_STATIC.filter(r=>{
+    if(selected.grad.size && !selected.grad.has(r.GRAD)) return false;
+    if(selected.state.size && !selected.state.has(r.STATE)) return false;
+    if(selected.pos.size && !selected.pos.has(r.Pos)) return false;
+    if(selected.district.size){
+      const nd = normDistrict(r.DISTRICT);
+      if(!nd || !selected.district.has(nd)) return false;
+    }
+    return true;
+  });
+}
+
+// Per-row tier classification (NOT collapsed across a player's other rows
+// that same year -- validated against real reference numbers on both
+// pivots). U15/U1617 rows count toward their own tier; U18 rows split into
+// "U18" or "WNT" based on that same row's own WNT flag.
+function fbyComputeForBirthyr(rows, birthyr){
+  const by = parseInt(birthyr, 10);
+  const years = [by+15, by+16, by+17];
+  return years.map(y=>{
+    const yr = rows.filter(r => r.BIRTHYR === birthyr && r.YEAR === String(y));
+    const low = yr.filter(r => r.CAMP === "U15" || r.CAMP === "U1617").length;
+    const u18 = yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() !== "1").length;
+    const wnt = yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() === "1").length;
+    return { low, u18, wnt, total: low + u18 + wnt };
+  });
+}
+
+// Camp-year pivot: for a single calendar year, slice by AGE (15/16/17,
+// i.e. birthyr = campYear - age) instead of by eligibility-year-index.
+// U15 and U1617 get their own separate rows here (they didn't in the
+// birth-year pivot) since a single snapshot year needs to show which ages
+// were even eligible for which camp.
+function fbyComputeForCampYear(rows, campYear){
+  const y = parseInt(campYear, 10);
+  return [15,16,17].map(age=>{
+    const birthyr = String(y - age);
+    const yr = rows.filter(r => r.BIRTHYR === birthyr && r.YEAR === String(y));
+    return {
+      u15:   yr.filter(r => r.CAMP === "U15").length,
+      u1617: yr.filter(r => r.CAMP === "U1617").length,
+      u18:   yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() !== "1").length,
+      wnt:   yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() === "1").length
+    };
+  });
+}
+
+// ---- Follow a Birth Year ----
+const FBYB_CHECKED = new Set();
+function fbybBuildCohortList(){
+  document.getElementById("fbybCohortList").innerHTML = range(2006,2011).map(y=>
+    '<label class="fby-byr-item"><input type="checkbox" onchange="fbybToggleYear(\'' + y + '\',this.checked)"> ' + y + '</label>'
+  ).join("");
+}
+function fbybToggleYear(y, checked){
+  if(checked) FBYB_CHECKED.add(y); else FBYB_CHECKED.delete(y);
+  renderFbyb();
+}
+function renderFbyb(){
+  const wrap = document.getElementById("fbybTableWrap");
+  const byrs = [...FBYB_CHECKED];
+  if(!byrs.length){
+    wrap.innerHTML = '<p class="cb-hint">Check at least one birth year.</p>';
+    return;
+  }
+  const rows = fbyFilteredRows(FBYB_SELECTED);
+  const perByr = byrs.map(by => fbyComputeForBirthyr(rows, by));
+  const agg = document.getElementById("fbybAgg").value;
+
+  const combined = [0,1,2].map(i=>{
+    const vals = perByr.map(p => p[i]);
+    const n = vals.length;
+    const sumLow = vals.reduce((a,b)=>a+b.low,0);
+    const sumU18 = vals.reduce((a,b)=>a+b.u18,0);
+    const sumWnt = vals.reduce((a,b)=>a+b.wnt,0);
+    if(agg === "avg") return { low: sumLow/n, u18: sumU18/n, wnt: sumWnt/n, total: (sumLow+sumU18+sumWnt)/n };
+    return { low: sumLow, u18: sumU18, wnt: sumWnt, total: sumLow+sumU18+sumWnt };
+  });
+  const fmt = v => Math.round(v);
+
+  wrap.innerHTML =
+    '<table class="fby-table"><thead>' +
+    '<tr class="fby-caption-row"><th></th><th colspan="3">Eligibility year:</th></tr>' +
+    '<tr><th></th>' +
+      '<th><div class="fby-th-main">Year 1</div><div class="fby-th-sub">(15s)</div></th>' +
+      '<th><div class="fby-th-main">Year 2</div><div class="fby-th-sub">(16s)</div></th>' +
+      '<th><div class="fby-th-main">Year 3</div><div class="fby-th-sub">(17s)</div></th>' +
+    '</tr></thead><tbody>' +
+    '<tr><td>' + rowLabel('U15/U16-17 camp','U15/U1617') + '</td>' + combined.map(c=>'<td>'+fmt(c.low)+'</td>').join("") + '</tr>' +
+    '<tr><td>' + rowLabel('U18 Camp','U18') + '</td>' + combined.map(c=>'<td>'+fmt(c.u18)+'</td>').join("") + '</tr>' +
+    '<tr><td>WNT</td>' + combined.map(c=>'<td>'+fmt(c.wnt)+'</td>').join("") + '</tr>' +
+    '<tr class="fby-total-row"><td>Total</td>' + combined.map(c=>'<td>'+fmt(c.total)+'</td>').join("") + '</tr>' +
+    '</tbody></table>';
+}
+
+// Mobile only: rather than shrinking font/padding until the table is barely
+// legible, render it at its normal readable size and scale the whole thing
+// down uniformly (like a photo, not squeezed) so it still fits the card
+// width. transform doesn't affect layout flow, so the wrapper's own height
+// is set explicitly to the table's scaled height to avoid leftover blank
+// space below it.
+function fbyAutoScale(wrap, centered){
+  const table = wrap.querySelector("table");
+  if(!table) return;
+  table.style.transform = "none";
+  table.style.transformOrigin = "";
+  wrap.style.height = "";
+  if(window.innerWidth > 600) return;
+  const containerWidth = wrap.clientWidth;
+  const tableWidth = table.scrollWidth;
+  if(tableWidth > containerWidth && containerWidth > 0){
+    const scale = containerWidth / tableWidth;
+    table.style.transformOrigin = centered ? "top center" : "top left";
+    table.style.transform = "scale(" + scale + ")";
+    wrap.style.height = (table.offsetHeight * scale) + "px";
+  }
+}
+window.addEventListener("resize", ()=>{
+  fbyAutoScale(document.getElementById("distByYearTable"), true);
+  fbyAutoScale(document.getElementById("distDetailTable"), true);
+});
+
+// ---- Snapshot of a Given Year ----
+const FBYC_CHECKED = new Set();
+function fbycBuildCohortList(){
+  document.getElementById("fbycCohortList").innerHTML = range(2021,2026).map(y=>
+    '<label class="fby-byr-item"><input type="checkbox" onchange="fbycToggleYear(\'' + y + '\',this.checked)"> ' + y + '</label>'
+  ).join("");
+}
+function fbycToggleYear(y, checked){
+  if(checked) FBYC_CHECKED.add(y); else FBYC_CHECKED.delete(y);
+  renderFbyc();
+}
+function renderFbyc(){
+  const wrap = document.getElementById("fbycTableWrap");
+  const camps = [...FBYC_CHECKED];
+  if(!camps.length){
+    wrap.innerHTML = '<p class="cb-hint">Check at least one camp year.</p>';
+    return;
+  }
+  const rows = fbyFilteredRows(FBYC_SELECTED);
+  const perYear = camps.map(y => fbyComputeForCampYear(rows, y));
+  const agg = document.getElementById("fbycAgg").value;
+
+  const combined = [0,1,2].map(i=>{
+    const vals = perYear.map(p => p[i]);
+    const n = vals.length;
+    const s = { u15:0, u1617:0, u18:0, wnt:0 };
+    vals.forEach(v=>{ s.u15+=v.u15; s.u1617+=v.u1617; s.u18+=v.u18; s.wnt+=v.wnt; });
+    if(agg === "avg") return { u15:s.u15/n, u1617:s.u1617/n, u18:s.u18/n, wnt:s.wnt/n };
+    return s;
+  });
+  const fmt = v => Math.round(v);
+  const cell = v => v ? fmt(v) : ""; // blank, not 0, for structurally-impossible combos (e.g. 17s at U15 camp)
+  const rowTotal = key => fmt(combined.reduce((sum,c)=>sum+c[key],0));
+  const colTotal = c => c.u15 + c.u1617 + c.u18 + c.wnt;
+  const grandTotal = fmt(combined.reduce((sum,c)=>sum+colTotal(c),0));
+
+  wrap.innerHTML =
+    '<table class="fby-table"><thead>' +
+    '<tr class="fby-caption-row"><th></th><th colspan="4">Eligibility year:</th></tr>' +
+    '<tr><th></th>' +
+      '<th><div class="fby-th-main">15s</div></th>' +
+      '<th><div class="fby-th-main">16s</div></th>' +
+      '<th><div class="fby-th-main">17s</div></th>' +
+      '<th><div class="fby-th-main">Total</div></th>' +
+    '</tr></thead><tbody>' +
+    '<tr><td>' + rowLabel('U15 Camp','U15') + '</td>' + combined.map(c=>'<td>'+cell(c.u15)+'</td>').join("") + '<td>'+rowTotal("u15")+'</td></tr>' +
+    '<tr><td>' + rowLabel('U16-17 Camp','U1617') + '</td>' + combined.map(c=>'<td>'+cell(c.u1617)+'</td>').join("") + '<td>'+rowTotal("u1617")+'</td></tr>' +
+    '<tr><td>' + rowLabel('U18 Camp','U18') + '</td>' + combined.map(c=>'<td>'+cell(c.u18)+'</td>').join("") + '<td>'+rowTotal("u18")+'</td></tr>' +
+    '<tr><td>WNT</td>' + combined.map(c=>'<td>'+cell(c.wnt)+'</td>').join("") + '<td>'+rowTotal("wnt")+'</td></tr>' +
+    '<tr class="fby-total-row"><td>Total</td>' + combined.map(c=>'<td>'+fmt(colTotal(c))+'</td>').join("") + '<td>'+grandTotal+'</td></tr>' +
+    '</tbody></table>';
+}
+
+
+
+// ---- Attendance by District ----
+// Alphabetical order for this card specifically (matches the reference
+// layout given) -- derived from the same canonical DISTRICT_ORDER used
+// elsewhere so there's only one source of truth for the district names.
+const DISTRICT_ORDER_ALPHA = [...DISTRICT_ORDER].sort();
+
+function distBuildPickers(){
+  const years = range(2021,2026);
+  document.getElementById("distYearSel").innerHTML = years.map(y=>
+    '<option value="' + y + '"' + (y === "2025" ? " selected" : "") + '>' + y + '</option>'
+  ).join("");
+  document.getElementById("distDetailSel").innerHTML = DISTRICT_ORDER_ALPHA.map(d=>
+    '<option value="' + esc(d) + '"' + (d === "Minnesota" ? " selected" : "") + '>' + esc(d) + '</option>'
+  ).join("");
+}
+
+// Only the genuinely long names get an abbreviation -- the rest are already
+// short enough that the mobile column-squish handles them fine.
+const DISTRICT_ABBR = {
+  "Massachusetts": "MA",
+  "Mid-American": "Mid-Am",
+  "New England": "N England",
+  "Northern Plains": "N Plains",
+  "Rocky Mountain": "Rocky Mtn"
+};
+
+function renderDistByYear(){
+  const year = document.getElementById("distYearSel").value;
+  const rows = NDC_STATIC.filter(r => r.YEAR === year);
+  const counts = {};
+  DISTRICT_ORDER_ALPHA.forEach(d => counts[d] = { U15:0, U1617:0, U18:0 });
+  rows.forEach(r=>{
+    const nd = normDistrict(r.DISTRICT);
+    if(nd && counts[nd][r.CAMP] !== undefined) counts[nd][r.CAMP]++;
+  });
+  const totals = { U15:0, U1617:0, U18:0 };
+  DISTRICT_ORDER_ALPHA.forEach(d=>{ totals.U15 += counts[d].U15; totals.U1617 += counts[d].U1617; totals.U18 += counts[d].U18; });
+
+  document.getElementById("distByYearTable").innerHTML =
+    '<table class="fby-table"><thead><tr><th></th><th><div class="fby-th-main">U15</div></th>' +
+      '<th><div class="fby-th-main">U1617</div></th><th><div class="fby-th-main">U18</div></th></tr></thead><tbody>' +
+    DISTRICT_ORDER_ALPHA.map(d=>
+      '<tr><td>' + rowLabel(d, DISTRICT_ABBR[d] || d) + '</td><td>' + counts[d].U15 + '</td><td>' + counts[d].U1617 + '</td><td>' + counts[d].U18 + '</td></tr>'
+    ).join("") +
+    '<tr class="fby-total-row"><td>TOTAL</td><td>' + totals.U15 + '</td><td>' + totals.U1617 + '</td><td>' + totals.U18 + '</td></tr>' +
+    '</tbody></table>';
+  fbyAutoScale(document.getElementById("distByYearTable"), true);
+}
+
+// District Detail: one age group (15s/16s/17s) shown at a time via tabs,
+// rather than one wide 13-column table -- much friendlier at any width,
+// not just mobile.
+let DIST_DETAIL_AGE = 0;
+function distDetailSetAge(i){
+  DIST_DETAIL_AGE = i;
+  renderDistDetail();
+}
+
+function renderDistDetail(){
+  const dist = document.getElementById("distDetailSel").value;
+  const byrs = range(2006,2011);
+  const ageLabels = ["15s","16s","17s"];
+
+  document.getElementById("distDetailTabs").innerHTML = ageLabels.map((lbl,i)=>
+    '<button class="dist-tab-btn' + (i === DIST_DETAIL_AGE ? ' active' : '') + '" onclick="distDetailSetAge(' + i + ')">' + lbl + '</button>'
+  ).join("");
+
+  const rowsHtml = byrs.map(byr=>{
+    const by = parseInt(byr, 10);
+    const y = by + 15 + DIST_DETAIL_AGE;
+    const yr = NDC_STATIC.filter(r =>
+      r.BIRTHYR === byr && r.YEAR === String(y) && normDistrict(r.DISTRICT) === dist);
+    // Distinct players per (birthyr, age-year, district) -- NOT raw rows,
+    // since a player attending multiple camps the same year would
+    // otherwise be double-counted by position (validated against real
+    // reference numbers; row-level counting overcounted goalies/totals
+    // specifically wherever a player had more than one camp that year).
+    const seen = {};
+    yr.forEach(r=>{ if(!(r.personkey in seen)) seen[r.personkey] = r.Pos; });
+    const vals = Object.values(seen);
+    const f = vals.filter(p=>p==="F").length;
+    const d = vals.filter(p=>p==="D").length;
+    const g = vals.filter(p=>p==="G").length;
+    return '<tr><td>' + byr + '</td><td>' + f + '</td><td>' + d + '</td><td>' + g + '</td><td class="dist-sub-total">' + (f+d+g) + '</td></tr>';
+  }).join("");
+
+  document.getElementById("distDetailTable").innerHTML =
+    '<table class="fby-table"><thead><tr><th></th>' +
+      '<th><div class="fby-th-main">F</div></th><th><div class="fby-th-main">D</div></th>' +
+      '<th><div class="fby-th-main">G</div></th><th><div class="fby-th-main">Total</div></th>' +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+  fbyAutoScale(document.getElementById("distDetailTable"), true);
+}
+
+
+// ---- Probability Calculator ----
+// Camp options offered per eligibility-year row -- 15s can only ever reach
+// U15 as its own tier, but a precocious player can already be pulled up to
+// U18/WNT that same year, hence all three options on every row.
+const PROB_CAMP_OPTS = {
+  0: ["U15","U18","WNT"],
+  1: ["U1617","U18","WNT"],
+  2: ["U1617","U18","WNT"]
+};
+const PROB_AGE_LABEL = ["15s","16s","17s"];
+const PROB_STATE = [
+  { status:"", camps:new Set() },
+  { status:"", camps:new Set() },
+  { status:"", camps:new Set() }
+];
+
+function probBuildRows(){
+  document.getElementById("probRows").innerHTML = [0,1,2].map(i=>
+    '<div class="prob-row">' +
+      '<div class="prob-row-label">' + PROB_AGE_LABEL[i] + '</div>' +
+      '<select class="prob-status-sel" onchange="probStatusChange(' + i + ',this.value)">' +
+        '<option value="">&ndash;</option>' +
+        '<option value="made">Made camp</option>' +
+        '<option value="not">Didn&rsquo;t make</option>' +
+      '</select>' +
+      '<div class="prob-camp-opts disabled" id="probCamps' + i + '">' +
+        PROB_CAMP_OPTS[i].map(c=>
+          '<label class="prob-camp-chip"><input type="checkbox" value="' + c + '" onchange="probCampToggle(' + i + ',\'' + c + '\',this.checked)"> ' + c + '</label>'
+        ).join("") +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+function probStatusChange(i, val){
+  PROB_STATE[i].camps.clear();
+  const optsEl = document.getElementById("probCamps" + i);
+  const checkboxes = optsEl.querySelectorAll('input[type=checkbox]');
+  if(val === "made"){
+    // Default to "any camp" by pre-checking all three -- the user can then
+    // uncheck the ones they don't want, rather than starting from a blank
+    // state that silently means "any" until they touch it.
+    checkboxes.forEach(cb=>{ cb.checked = true; PROB_STATE[i].camps.add(cb.value); });
+  } else {
+    checkboxes.forEach(cb => cb.checked = false);
+  }
+  PROB_STATE[i].status = val;
+  optsEl.classList.toggle("disabled", val !== "made");
+  probRender();
+}
+function probCampToggle(i, camp, checked){
+  if(checked) PROB_STATE[i].camps.add(camp); else PROB_STATE[i].camps.delete(camp);
+  probRender();
+}
+
+// One-time precompute: for every player, the highest camp they reached in
+// each of their own 15s/16s/17s eligibility years (derived from BIRTHYR,
+// same hierarchy as Player Finder -- WNT > U18 > U1617 > U15). Keeps each
+// query a cheap filter over ~1,600 players instead of re-scanning raw NDC
+// rows every time a dropdown changes.
+let PROB_PLAYERS = [];
+function probBuildPlayers(){
+  const byPerson = {};
+  NDC_STATIC.forEach(r=>{
+    const pk = r.personkey;
+    if(!pk) return;
+    if(!byPerson[pk]) byPerson[pk] = { name:r.NAME, birthyr: parseInt(r.BIRTHYR,10), rows: [] };
+    byPerson[pk].rows.push(r);
+  });
+  PROB_PLAYERS = Object.keys(byPerson).map(pk=>{
+    const p = byPerson[pk];
+    const by = p.birthyr;
+    const detail = [0,1,2].map(i=>{
+      if(isNaN(by)) return null;
+      const y = String(by + 15 + i);
+      const yr = p.rows.filter(r => r.YEAR === y);
+      if(!yr.length) return null;
+      let camp;
+      if(yr.some(r => String(r.WNT).trim() === "1")) camp = "WNT";
+      else if(yr.some(r => r.CAMP === "U18")) camp = "U18";
+      else if(yr.some(r => r.CAMP === "U1617")) camp = "U1617";
+      else if(yr.some(r => r.CAMP === "U15")) camp = "U15";
+      else return null;
+      return { year: y, camp };
+    });
+    // Grad year is used for the "% graduated" hint next to each birth-year
+    // checkbox below -- pulled from whichever row actually has it set,
+    // since it should be consistent across a player's rows.
+    const gradRaw = p.rows.map(r => r.GRAD).find(g => g);
+    const grad = gradRaw ? parseInt(gradRaw, 10) : NaN;
+    return { personkey: pk, name: p.name, birthyr: by, grad, detail };
+  }).filter(p => !isNaN(p.birthyr));
+}
+
+// Basis for the calculation is fixed to the 2007 birth year -- that class
+// is fully graduated (commit outcomes are locked in) and its full 15/16/17s
+// history is inside this dataset. 2006s are excluded because that class may
+// have started before this dataset's coverage begins, which would make
+// their "didn't make" numbers unreliable (missing early rows would look
+// identical to genuinely not attending).
+const PROB_BASIS_BIRTHYR = 2007;
+
+// Tier color scale (darkest = Tier 1 down to lightest = Tier 4), display
+// labels, and average NPI rank range per tier for the D1 probability
+// breakdown visualization.
+const PROB_TIER_META = [
+  { tier: "1", label: "Elite D1", color: "#0b2e6b", rankRange: "1-4" },
+  { tier: "2", label: "High D1", color: "#1d4ed8", rankRange: "5-20" },
+  { tier: "3", label: "Mid D1", color: "#5b8def", rankRange: "21-35" },
+  { tier: "4", label: "Lower D1", color: "#b3d1fa", rankRange: "36-45" },
+];
+
+// Full list of schools in a tier, sorted by NPIRank ascending -- used to
+// build each segment's tooltip. Derived live from D1_DATA (fetched from
+// d1.json) rather than hand-typed, so it can't drift out of sync if
+// tiers get redrawn. D1_DATA defaults to {} until the fetch resolves, so
+// this degrades gracefully to an empty list rather than needing a guard.
+function probTierSchools(tier){
+  return Object.values(D1_DATA)
+    .filter(s => s.tier === tier)
+    .sort((a,b)=> (parseInt(a.npiRank,10) || 999) - (parseInt(b.npiRank,10) || 999))
+    .map(s => s.college);
+}
+
+// Toggle a segment's tooltip open on tap (for touch devices, where :hover
+// doesn't reliably apply) -- closes any other open tooltip first, and a
+// document-level listener (below) closes it again on an outside tap.
+function probToggleTooltip(el, ev){
+  ev.stopPropagation();
+  document.querySelectorAll(".prob-viz-seg.tt-open").forEach(s => { if(s !== el) s.classList.remove("tt-open"); });
+  el.classList.toggle("tt-open");
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest(".prob-viz-seg")) document.querySelectorAll(".prob-viz-seg.tt-open").forEach(s => s.classList.remove("tt-open"));
+});
+
+// Measures actual rendered label widths (percentage-based positions alone
+// can't predict text-width collisions) and drops any label that overlaps
+// the previous one down to a second row. Desktop only -- on mobile the
+// label row is hidden entirely in favor of in-segment labels, so this is a
+// no-op there (the wrap has zero size and nothing visibly changes).
+function probFixLabelOverlap(){
+  const wrap = document.querySelector(".prob-viz-labels");
+  if(!wrap || wrap.offsetParent === null) return;
+  const labels = Array.from(wrap.querySelectorAll(".prob-viz-seg-label"));
+  labels.forEach(l => l.classList.remove("row2"));
+  let lastRow0Right = -Infinity;
+  labels.forEach(l=>{
+    const r = l.getBoundingClientRect();
+    if(r.left < lastRow0Right + 6){
+      l.classList.add("row2");
+    } else {
+      lastRow0Right = r.right;
+    }
+  });
+}
+
+// Classifies one matched player's post-NDC outcome for the bar breakdown.
+// College comes from commits.json (this season's live feed) first, falling
+// back to Master's College field (the full historical record -- see
+// loadMasterForCrossRef above) since that's what actually has older
+// grad-year commitments. A recognized D1_DATA college is "d1" (with its
+// tier); any other non-blank college is "d3"; blank is "none" (genuinely
+// uncommitted).
+function probClassify(p){
+  const college = COMMITS_BY_PERSONKEY[p.personkey] || MASTER_COLLEGE_BY_PERSONKEY[p.personkey] || "";
+  if(!college) return { type: "none", college: "" };
+  const rec = D1_DATA[college];
+  if(rec && rec.tier) return { type: "d1", tier: rec.tier, college };
+  return { type: "d3", college };
+}
+
+// Builds the segment-labels row + stacked bar + D1%-bracket markup.
+// matched is the full population the current query matched (committed to
+// D1, committed to D3, or uncommitted) -- the bar's 100%.
+function probTierVizHTML(matched){
+  if(!matched.length) return "";
+  const tierCounts = { "1": 0, "2": 0, "3": 0, "4": 0 };
+  let d3Count = 0, uncommittedCount = 0, d1Count = 0;
+  matched.forEach(p=>{
+    const c = probClassify(p);
+    if(c.type === "d1"){ tierCounts[c.tier]++; d1Count++; }
+    else if(c.type === "d3") d3Count++;
+    else uncommittedCount++;
+  });
+  const totalMatched = matched.length;
+
+  const segs = PROB_TIER_META
+    .map(m => ({ tier: m.tier, label: m.label, color: m.color, rankRange: m.rankRange, count: tierCounts[m.tier] }))
+    .filter(s => s.count > 0);
+  if(d3Count > 0) segs.push({ tier: null, label: "D3", color: null, count: d3Count, d3: true });
+  if(uncommittedCount > 0) segs.push({ tier: null, label: "Uncommitted", color: null, count: uncommittedCount, nonD1: true });
+  if(!segs.length) return "";
+
+  // Labels row: one per segment, positioned above its own segment's
+  // horizontal center and colored to match it. Edge segments align to the
+  // bar's left/right edge instead of centering, so their label text can't
+  // run past the bar's own boundary.
+  let cum = 0;
+  const labels = segs.map((s, idx)=>{
+    const widthPct = s.count / totalMatched * 100;
+    const centerPct = cum + widthPct / 2;
+    cum += widthPct;
+    let align = "center", transform = "translateX(-50%)";
+    if(idx === 0){ align = "left"; transform = "translateX(0)"; }
+    else if(idx === segs.length - 1){ align = "right"; transform = "translateX(-100%)"; }
+    const color = s.nonD1 ? "var(--muted)" : s.d3 ? "#8a6a12" : s.color;
+    return '<span class="prob-viz-seg-label" style="left:' + centerPct + '%; transform:' + transform + '; color:' + color + '">' + esc(s.label) + '</span>';
+  }).join("");
+
+  const bar = segs.map(s=>{
+    const pct = s.count / totalMatched * 100;
+    const pctLabel = pct >= 5 ? Math.round(pct) + "%" : "";
+    const style = "--pct:" + pct + ";" + (s.color ? "background:" + s.color : "");
+    const mobileLabel = '<span class="prob-viz-seg-mobile-label">' + esc(s.label) + '</span>';
+    if(s.nonD1 || s.d3){
+      return '<div class="prob-viz-seg ' + (s.d3 ? "d3" : "non-d1") + '" style="' + style + '">' + mobileLabel + pctLabel + '</div>';
+    }
+    const schools = probTierSchools(s.tier);
+    const tooltip =
+      '<div class="prob-viz-tooltip">' +
+        '<div class="ptt-title">' + esc(s.label) + '</div>' +
+        '<div class="ptt-rank">avg rank: ' + esc(s.rankRange) + '</div>' +
+        '<ul class="ptt-schools">' + schools.map(sc => '<li>' + esc(sc) + '</li>').join("") + '</ul>' +
+      '</div>';
+    return '<div class="prob-viz-seg" style="' + style + '" onclick="probToggleTooltip(this, event)">' + mobileLabel + pctLabel + tooltip + '</div>';
+  }).join("");
+
+  let bracket = "";
+  let bracketVert = "";
+  if(d1Count){
+    const d1Pct = Math.round(d1Count / totalMatched * 100);
+    const bracketWidthPct = d1Count / totalMatched * 100;
+    bracket = '<div class="prob-viz-bracket-wrap" style="width:' + bracketWidthPct + '%">' +
+      '<div class="prob-viz-bracket"><svg viewBox="0 0 200 26" preserveAspectRatio="none">' +
+      '<path d="M2,2 C2,12 8,12 20,12 L85,12 C92,12 92,20 98,20 C104,20 104,12 111,12 L176,12 C188,12 194,12 194,2" ' +
+      'fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div class="prob-viz-bracket-label">' + d1Pct + '%</div></div>';
+    // Mobile-only: same bracket rotated 90deg, sitting to the right of the
+    // vertical bar and spanning just the D1 portion at the top (D1 tier
+    // segments render before the D3/Uncommitted segment, so D1 always
+    // occupies the top of the stacked bar).
+    bracketVert = '<div class="prob-viz-bracket-vert-wrap" style="height:' + bracketWidthPct + '%">' +
+      '<div class="prob-viz-bracket-vert"><svg viewBox="0 0 26 200" preserveAspectRatio="none">' +
+      '<path d="M2,2 C12,2 12,8 12,20 L12,85 C12,92 20,92 20,98 C20,104 12,104 12,111 L12,176 C12,188 12,194 2,194" ' +
+      'fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div class="prob-viz-bracket-vert-label">' + d1Pct + '%</div></div>';
+  }
+
+  return '<div class="prob-viz-labels">' + labels + '</div>' +
+    '<div class="prob-viz-mobile-row"><div class="prob-viz-bar">' + bar + '</div>' + bracketVert + '</div>' + bracket;
+}
+
+// Players who committed to a D1 program but never appear in NDC_STATIC at
+// all -- invisible to the normal player-build pass above since it only
+// ever sees personkeys that show up in NDC rows. Injected here, once
+// commits.json has loaded, as "ghost" entries with all three eligibility
+// years set to null so they flow through the exact same row-matching logic
+// as everyone else: a "didn't make" row matches them naturally (all null),
+// a "made camp" row naturally excludes them. Restricted to Country==="USA"
+// since NDC only recruits US-eligible players -- a Canadian or
+// international commit was never eligible to "make" a camp in the first
+// place, so including them here would conflate two different populations.
+function probAddGhostCommits(rows){
+  if(!Array.isArray(rows) || typeof PROB_PLAYERS === "undefined") return;
+  const existing = new Set(PROB_PLAYERS.map(p => p.personkey));
+  rows.forEach(c=>{
+    if(c.BirthYr !== PROB_BASIS_BIRTHYR) return;
+    if(c.Country !== "USA") return;
+    if(!c.personkey || existing.has(c.personkey)) return;
+    existing.add(c.personkey);
+    PROB_PLAYERS.push({ personkey: c.personkey, name: c.NAME, birthyr: PROB_BASIS_BIRTHYR, grad: NaN, detail: [null,null,null] });
+  });
+}
+
+function probRowMatches(p, i){
+  const st = PROB_STATE[i];
+  if(!st.status) return true; // blank row -- no constraint
+  const d = p.detail[i];
+  if(st.status === "not") return d === null;
+  // "made camp"
+  if(!d) return false;
+  if(!st.camps.size) return true; // made camp at any level that year
+  return st.camps.has(d.camp);
+}
+
+function probAnyActive(){ return PROB_STATE.some(s => s.status); }
+
+function probRender(){
+  const summaryEl = document.getElementById("probSummary");
+  const tableEl = document.getElementById("probTableWrap");
+  if(!probAnyActive()){
+    summaryEl.innerHTML = "";
+    tableEl.innerHTML = '<p class="cb-hint">Set at least one row above to see results.</p>';
+    return;
+  }
+  const base = PROB_PLAYERS.filter(p => p.birthyr === PROB_BASIS_BIRTHYR);
+  const matched = base.filter(p => [0,1,2].every(i => probRowMatches(p, i)));
+  // "Playing D1" is specifically the D1_DATA-recognized subset -- a D3
+  // commit (see probClassify) is a real outcome but not this one.
+  const d1Players = matched.filter(p => probClassify(p).type === "d1");
+  const pct = matched.length ? Math.round(d1Players.length / matched.length * 100) : 0;
+
+  // When every row is "didn't make," the matched pool is -- by how ghost
+  // commits get built -- specifically the "never made any camp" group, so
+  // a generic "X matched, Y% committed" framing reads as if we sampled a
+  // cohort and then measured its D1 rate. Say what it actually is instead.
+  const allDidntMake = PROB_STATE.every(s => s.status === "not");
+  const headline =
+    allDidntMake ?
+      '<b>' + d1Players.length + '</b> player' + (d1Players.length === 1 ? '' : 's') + ' never made any camp but committed to a D1 program' :
+      'Probability of playing D1: <b>' + pct + '%</b>';
+  summaryEl.innerHTML = !matched.length ? "" :
+    '<div class="prob-viz"><div class="prob-viz-title">' + headline + '</div>' +
+    probTierVizHTML(matched) + '</div>';
+  if(matched.length) requestAnimationFrame(probFixLabelOverlap);
+
+  if(!matched.length){
+    tableEl.innerHTML = '<p class="cb-hint">No matching players.</p>';
+    return;
+  }
+
+  // In the "all didn't make" case the caption above is specifically about
+  // the D1-committed subset -- keep the table showing the same population
+  // rather than a possibly-larger "matched" set that would disagree with
+  // the number just stated.
+  const tableRows = allDidntMake ? d1Players : matched;
+
+// Short forms for the mobile table's College column (name column drops the
+// Year column on mobile, so there's more room but each cell is still
+// narrow) -- only schools whose full D1_DATA name is long enough to
+// matter get an entry; anything absent just falls back to its full name.
+const PROB_COLLEGE_SHORT = {
+  "Bemidji State": "Bemidji St",
+  "Boston College": "BC",
+  "Boston University": "BU",
+  "Franklin Pierce": "F. Pierce",
+  "Long Island": "LIU",
+  "Minnesota -Duluth": "Duluth",
+  "Minnesota State": "MN State",
+  "New Hampshire": "UNH",
+  "Northeastern": "NEU",
+  "Ohio State": "OSU",
+  "Penn State": "PSU",
+  "Robert Morris": "RMU",
+  "Saint Anselm": "St. Anselm",
+  "Saint Michael's": "St. Michael's",
+  "St. Cloud State": "St. Cloud St",
+};
+function probCollegeShort(college){
+  return PROB_COLLEGE_SHORT[college] || college;
+}
+
+// One table line per player, no matter how many rows are set to "made
+  // camp" -- multiple matched years/camps combine into the same cell so a
+  // player never appears twice (this used to split into one line per
+  // matched row, which read as duplicate entries for anyone matching more
+  // than one row).
+  const madeRows = [0,1,2].filter(i => PROB_STATE[i].status === "made");
+  const lines = tableRows.map(p=>{
+    const college = probClassify(p).college;
+    const years = [], camps = [];
+    madeRows.forEach(i=>{
+      const d = p.detail[i];
+      if(!d) return;
+      years.push(d.year);
+      camps.push(d.camp === "WNT" ? "U18 + WNT" : d.camp);
+    });
+    return { name:p.name, personkey:p.personkey, year:years.join(", "), camp:camps.join(", "), college };
+  });
+  lines.sort((a,b)=> a.name.localeCompare(b.name));
+
+  tableEl.innerHTML =
+    '<div class="prob-list-toggle" onclick="probToggleList()"><span>Based on 2007 birth year,' +
+      '<span class="prob-footnote-full"> fully graduated and in data set.</span> ' +
+      d1Players.length + ' of ' + matched.length + ' player' + (matched.length === 1 ? '' : 's') +
+      '</span><span class="collapse-chevron prob-list-chevron' + (PROB_LIST_OPEN ? ' open' : '') + '">&#9662;</span></div>' +
+    (PROB_LIST_OPEN ?
+      '<div class="cb-table-wrap"><table class="cb-table" id="probResultsTable"><thead><tr><th>Name</th><th class="prob-col-year">Year</th><th>Camp</th><th>College</th></tr></thead><tbody>' +
+      lines.map(l=> '<tr><td>' + nameLink(l.name, l.personkey) + '</td><td class="prob-col-year">' + esc(l.year) + '</td><td>' + esc(l.camp) + '</td><td>' +
+        '<span class="prob-college-full">' + esc(l.college) + '</span><span class="prob-college-short">' + esc(probCollegeShort(l.college)) + '</span>' +
+        '</td></tr>').join("") +
+      '</tbody></table></div>' : "");
+}
+
+let PROB_LIST_OPEN = false;
+function probToggleList(){
+  PROB_LIST_OPEN = !PROB_LIST_OPEN;
+  probRender();
+}
+
+
+
+// ---------------- BOOT ----------------
+// All NDC/ProvRosters-dependent widgets were built eagerly and scattered
+// throughout this file; consolidated here (Sept 2026, NDC live-JSON
+// migration) into one function so the whole page can be built exactly
+// once, after ndc.json has had a chance to replace the bundled
+// avoids re-running any builder twice (several
+// of them push onto accumulator arrays without clearing first, so calling
+// them twice would duplicate entries).
+function bootCamps(){
+  pfBuildPlayerList();
+  pfCaBuildPlayerList();
+  provBuildAppearances();
+  provBuildDynamicOptions();
+  provBuildFilterBar();
+  cbBuildDynamicOptions();
+  cbBuildFilterBar();
+  cbRenderResults();
+  loadCommitsForCrossRef();
+  loadMasterForCrossRef();
+  loadD1ForCrossRef();
+  probCaRender();
+  probCaRenderNat();
+  fbyBuildFilterBar("fbyb", "fbybFilters", FBYB_SELECTED, renderFbyb);
+  fbybBuildCohortList();
+  renderFbyb();
+  fbyBuildFilterBar("fbyc", "fbycFilters", FBYC_SELECTED, renderFbyc);
+  fbycBuildCohortList();
+  renderFbyc();
+  distBuildPickers();
+  renderDistByYear();
+  renderDistDetail();
+  probBuildRows();
+  probBuildPlayers();
+  probRender();
+}
+Promise.all([
+  (typeof loadNDC === "function" ? loadNDC() : Promise.resolve(null))
+    .catch(err=>{ console.error("ndc.json fetch failed (keeping current NDC_STATIC):", err); return null; }),
+  (typeof loadProvRosters === "function" ? loadProvRosters() : Promise.resolve(null))
+    .catch(err=>{ console.error("provrosters.json fetch failed (keeping current PROVROSTERS_STATIC):", err); return null; })
+]).then(([ndcRows, provRows])=>{
+    if(Array.isArray(ndcRows) && ndcRows.length && Array.isArray(NDC_STATIC)){
+      NDC_STATIC.length = 0;
+      NDC_STATIC.push(...ndcRows);
+    }
+    if(Array.isArray(provRows) && provRows.length && Array.isArray(PROVROSTERS_STATIC)){
+      PROVROSTERS_STATIC.length = 0;
+      PROVROSTERS_STATIC.push(...provRows);
+    }
+    bootCamps();
+  });
+</script>
