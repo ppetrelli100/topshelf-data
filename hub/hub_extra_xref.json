@@ -1613,6 +1613,42 @@
    "status": "active"
   },
   {
+   "tpe_id": 178463,
+   "gid": "467dab42-8bcc-5870-9141-72cda42e1307",
+   "batch": "2026-12-06 Loomis (N&G, Worcester) and Dexter (BB&N, Middlesex) December games",
+   "game_date": "2026-12-05",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Noble and Greenough School Bulldogs W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178960,
+   "gid": "481ad440-075d-5e97-892a-70c5c025bbc8",
+   "batch": "2026-12-06 Loomis (N&G, Worcester) and Dexter (BB&N, Middlesex) December games",
+   "game_date": "2026-12-04",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Worcester Academy Hilltoppers W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178379,
+   "gid": "25b1da65-a556-533a-b0ed-502f856f4795",
+   "batch": "2026-12-06 Loomis (N&G, Worcester) and Dexter (BB&N, Middlesex) December games",
+   "game_date": "2026-12-04",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178488,
+   "gid": "c8be21fd-79c5-512d-8c93-3f7416310db0",
+   "batch": "2026-12-06 Loomis (N&G, Worcester) and Dexter (BB&N, Middlesex) December games",
+   "game_date": "2026-12-05",
+   "tracked_team": "Middlesex School Zebras W",
+   "opponent": "Dexter Southfield School W",
+   "status": "active"
+  },
+  {
    "tpe_id": 178387,
    "gid": "fece6445-24d3-5499-b503-b5f66436668e",
    "batch": "2026-12-06 Loomis Chaffee vs Williston Northampton (single game, first cloud-inbox capture)",
