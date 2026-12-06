@@ -3,6 +3,7 @@
  "source": "portal.tpeteam.com, captured 2026-12-06 via hub_extras/inbox",
  "team_ids": {"Loomis Chaffee School Pelicans W": 14090, "Williston Northampton School Wildcats W": 12206},
  "alias": {},
+ "roster_school": {"Loomis Chaffee School Pelicans W": "Loomis", "Williston Northampton School Wildcats W": "Williston"},
  "defaults": {},
  "games": [
   {"tpe_id": 178387, "date": "2026-12-02", "home": "Loomis Chaffee School Pelicans W", "away": "Williston Northampton School Wildcats W", "home_score": 1, "away_score": 1, "competition": "NE Prep W"}

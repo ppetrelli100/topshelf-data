@@ -60,7 +60,7 @@ def convert(path):
     mj=json.loads([e for e in F[mk] if 'strengths' not in e['b']][0]['t'])
     poss={r['playerId']:r for r in (_feed(F,'possession/players') or [])}
     ex=_feed_all(F,'extract-players-by-game-ids',lambda e:(str(e.get('gameId'))==str(d['gid'])) if 'gid' in d else True)
-    g2p={e['id']:e['playerId'] for e in ex}; pos={e['playerId']:e.get('playerPosition') for e in ex}
+    g2p={e['id']:e['playerId'] for e in ex}; pos={e['playerId']:e.get('playerPosition') for e in ex}; jers={e['playerId']:e.get('jersey') for e in ex}
     score={}
     for s in (_feed(F,'score/players') or []):
         if s['gamePlayerId'] in g2p: score[g2p[s['gamePlayerId']]]=s
@@ -81,5 +81,5 @@ def convert(path):
                 for c in G_ZERO: r[c]=0
             pr=prof.get(pid,{})
             fn=pr.get('firstNameEn') or pr.get('firstname') or ''; ln=pr.get('lastNameEn') or pr.get('lastname') or ''
-            rows.append(dict(player_id=pid, team_id=t['teamId'], position=pos.get(pid), first=fn, last=ln, **r))
+            rows.append(dict(player_id=pid, team_id=t['teamId'], position=pos.get(pid), jersey=jers.get(pid), first=fn, last=ln, **r))
     return rows
