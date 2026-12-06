@@ -1611,6 +1611,15 @@
    "tracked_team": "Team Illinois U16",
    "opponent": "Philadelphia Jr. Flyers U16 T1",
    "status": "active"
+  },
+  {
+   "tpe_id": 178387,
+   "gid": "fece6445-24d3-5499-b503-b5f66436668e",
+   "batch": "2026-12-06 Loomis Chaffee vs Williston Northampton (single game, first cloud-inbox capture)",
+   "game_date": "2026-12-02",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Williston Northampton School Wildcats W",
+   "status": "active"
   }
  ],
  "absorbed": []
