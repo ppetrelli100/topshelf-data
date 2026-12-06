@@ -41434,7 +41434,7 @@
         "pos": "F",
         "ht": "5-3",
         "home": "Cesky Krumlov",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "15",
         "prevSchool": "RINK Hockey Academy Kelowna"
@@ -53743,7 +53743,7 @@
         "pos": "F",
         "ht": "5-4",
         "home": "Beroun",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "26",
         "sh": "L",
@@ -54242,7 +54242,7 @@
         "pos": "F",
         "ht": "5-3",
         "home": "Cesky Krumlov",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "15",
         "prevSchool": "RINK Hockey Academy Kelowna"
@@ -57009,7 +57009,7 @@
         "pos": "F",
         "ht": "5-4",
         "home": "Prague",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "15",
         "prevSchool": "Shattuck St Mary's"
@@ -57164,8 +57164,8 @@
         "y": "Fr",
         "pos": "F",
         "ht": "5-4",
-        "home": "Saddle Lake, AB",
-        "st": "",
+        "home": "Saddle Lake",
+        "st": "AB",
         "ctry": "Canada",
         "no": "37",
         "prevSchool": "Mississauga Hurricanes"
@@ -57203,7 +57203,7 @@
         "pos": "F",
         "ht": "5-5",
         "home": "Saskatoon",
-        "st": "",
+        "st": "SK",
         "ctry": "Canada",
         "no": "3",
         "prevSchool": "Saskatoon Stars (SFAAAHL) / Team Saskatchewan"
@@ -57214,8 +57214,8 @@
         "y": "Fr",
         "pos": "D",
         "ht": "5-8",
-        "home": "Alberta",
-        "st": "",
+        "home": "",
+        "st": "AB",
         "ctry": "Canada",
         "no": "4",
         "prevSchool": "Southern Alberta Hockey Academy (CSSHL)"
@@ -57346,7 +57346,7 @@
         "pos": "F",
         "ht": "5-5",
         "home": "Carman",
-        "st": "",
+        "st": "MB",
         "ctry": "Canada",
         "no": "20",
         "prevSchool": "Shawnigan Lake School (CSSHL) / Team Manitoba"
@@ -57587,8 +57587,8 @@
         "pos": "F",
         "ht": "5-10",
         "home": "Ahtahkakoop Cree Nation",
-        "st": "",
-        "ctry": "",
+        "st": "SK",
+        "ctry": "Canada",
         "no": "17",
         "prevSchool": "John Paul II Collegiate and Miller Comprehensive / U18AAA Battleford WPD Ambulance Sharks"
       },
@@ -57917,8 +57917,8 @@
         "pos": "F",
         "ht": "5-7",
         "home": "Pointe-Claire",
-        "st": "Quebec City",
-        "ctry": "__UNKNOWN__",
+        "st": "QC",
+        "ctry": "Canada",
         "no": "14"
       },
       {
@@ -57962,9 +57962,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-10",
-        "home": "Czech Republic",
-        "st": "",
-        "ctry": "",
+        "home": "",
+        "st": "Czech Republic",
+        "ctry": "Europe",
         "no": "22",
         "prevSchool": "Djurgårdens IF"
       },
@@ -58330,9 +58330,9 @@
         "y": "Fr",
         "pos": "D",
         "ht": "5-7",
-        "home": "Barrie. Ontario. Canada",
-        "st": "",
-        "ctry": "",
+        "home": "Barrie",
+        "st": "ON",
+        "ctry": "Canada",
         "no": "28",
         "prevSchool": "Durham West Jr. Lightning (OWHL)"
       },
@@ -60020,9 +60020,9 @@
         "y": "Fr",
         "pos": "D",
         "ht": "5-6",
-        "home": "Carlisle Ontario",
-        "st": "",
-        "ctry": "",
+        "home": "Carlisle",
+        "st": "ON",
+        "ctry": "Canada",
         "no": "17",
         "prevSchool": "Northwood School Huskies (JWHL)"
       },
@@ -60092,8 +60092,8 @@
         "y": "Fr",
         "pos": "F",
         "ht": "5-9",
-        "home": "Ontario",
-        "st": "",
+        "home": "",
+        "st": "ON",
         "ctry": "Canada",
         "no": "24",
         "prevSchool": "Crystal Beach Academy (NAPHL)"
@@ -61712,9 +61712,9 @@
         "y": "Gr",
         "pos": "G",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": "",
+        "home": "Nashua",
+        "st": "NH",
+        "ctry": "US",
         "prevSchool": "Merrimack"
       },
       {
@@ -61723,9 +61723,9 @@
         "y": "Jr",
         "pos": "F",
         "ht": "5-6",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Belmar",
+        "st": "NJ",
+        "ctry": "US"
       },
       {
         "name": "Emma Gnade",
@@ -61733,9 +61733,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-3",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Fenton",
+        "st": "MO",
+        "ctry": "US"
       },
       {
         "name": "Jamison Hirsh",
@@ -61743,9 +61743,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-4",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Bensalem",
+        "st": "PA",
+        "ctry": "US"
       },
       {
         "name": "Nina Geric",
@@ -61753,9 +61753,9 @@
         "y": "Fr",
         "pos": "F",
         "ht": "5-8",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Macomb",
+        "st": "MI",
+        "ctry": "US"
       },
       {
         "name": "Kendra Raypholtz",
@@ -61763,9 +61763,9 @@
         "y": "Fr",
         "pos": "F",
         "ht": "5-3",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Chagrin Falls",
+        "st": "OH",
+        "ctry": "US"
       },
       {
         "name": "Jocelyn Fiala",
@@ -61773,9 +61773,9 @@
         "y": "Sr",
         "pos": "D",
         "ht": "5-8",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Clavet",
+        "st": "SK",
+        "ctry": "Canada"
       },
       {
         "name": "Celia Wiegand",
@@ -61783,9 +61783,9 @@
         "y": "Jr",
         "pos": "D",
         "ht": "5-8",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Jeffersonville",
+        "st": "VT",
+        "ctry": "US"
       },
       {
         "name": "Jessica Cheung",
@@ -61793,9 +61793,9 @@
         "y": "Jr",
         "pos": "D",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Ottawa",
+        "st": "ON",
+        "ctry": "Canada"
       },
       {
         "name": "Alara Murphy",
@@ -61803,9 +61803,9 @@
         "y": "Fr",
         "pos": "D",
         "ht": "5-8",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Musquodobit Harbor",
+        "st": "NS",
+        "ctry": "Canada"
       },
       {
         "name": "Jordan Blouin",
@@ -61813,9 +61813,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Calgary",
+        "st": "AB",
+        "ctry": "Canada"
       },
       {
         "name": "Jackson Kinsler",
@@ -61823,9 +61823,9 @@
         "y": "Sr",
         "pos": "F",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Madison",
+        "st": "WI",
+        "ctry": "US"
       },
       {
         "name": "Haley Trudeau",
@@ -61833,9 +61833,9 @@
         "y": "Sr",
         "pos": "F",
         "ht": "5-4",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Sherwood Park",
+        "st": "AB",
+        "ctry": "Canada"
       },
       {
         "name": "Maryn Broderick",
@@ -61843,9 +61843,9 @@
         "y": "Fr",
         "pos": "D",
         "ht": "6-1",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Waterloo",
+        "st": "ON",
+        "ctry": "Canada"
       },
       {
         "name": "Rylee McLeod",
@@ -61853,9 +61853,9 @@
         "y": "Jr",
         "pos": "F",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Grande Prairie",
+        "st": "AB",
+        "ctry": "Canada"
       },
       {
         "name": "Laura Leitner",
@@ -61863,9 +61863,9 @@
         "y": "Jr",
         "pos": "D",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Krumpendorf",
+        "st": "Austria",
+        "ctry": "Europe"
       },
       {
         "name": "Nea Tervonen",
@@ -61873,9 +61873,9 @@
         "y": "Sr",
         "pos": "F",
         "ht": "5-3",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Tampere",
+        "st": "Finland",
+        "ctry": "Europe"
       },
       {
         "name": "Kerttu Lehmus",
@@ -61883,9 +61883,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-3",
-        "home": "",
-        "st": "",
-        "ctry": "",
+        "home": "Orivesi",
+        "st": "Finland",
+        "ctry": "Europe",
         "prevSchool": "Merrimack"
       },
       {
@@ -61894,9 +61894,9 @@
         "y": "So",
         "pos": "D",
         "ht": "5-7",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Hammonds Plains",
+        "st": "NS",
+        "ctry": "Canada"
       },
       {
         "name": "Makenna Williment",
@@ -61904,9 +61904,9 @@
         "y": "So",
         "pos": "F",
         "ht": "5-10",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Winnipeg",
+        "st": "MB",
+        "ctry": "Canada"
       },
       {
         "name": "Peyton Armstrong",
@@ -61914,9 +61914,9 @@
         "y": "Jr",
         "pos": "F",
         "ht": "5-3",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Bancroft",
+        "st": "ON",
+        "ctry": "Canada"
       },
       {
         "name": "Mia Ng",
@@ -61924,9 +61924,9 @@
         "y": "Jr",
         "pos": "F",
         "ht": "5-5",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Braintree",
+        "st": "MA",
+        "ctry": "US"
       },
       {
         "name": "Cicely Harnum",
@@ -61934,9 +61934,9 @@
         "y": "Fr",
         "pos": "G",
         "ht": "5-11",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Beaver Bank",
+        "st": "NS",
+        "ctry": "Canada"
       },
       {
         "name": "Ava Drabyk",
@@ -61944,9 +61944,9 @@
         "y": "So",
         "pos": "G",
         "ht": "5-5",
-        "home": "",
-        "st": "",
-        "ctry": ""
+        "home": "Saskatoon",
+        "st": "SK",
+        "ctry": "Canada"
       }
     ],
     "UCONN": [
@@ -63688,7 +63688,7 @@
         "pos": "F",
         "ht": "",
         "home": "Cernosice",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "14"
       },
@@ -65924,7 +65924,7 @@
         "pos": "F",
         "ht": "",
         "home": "Toronto",
-        "st": "",
+        "st": "ON",
         "ctry": "Canada",
         "no": "7"
       },
@@ -66028,9 +66028,9 @@
         "y": "Fr",
         "pos": "F",
         "ht": "",
-        "home": "Airdrie. Alberta",
-        "st": "",
-        "ctry": "",
+        "home": "Airdrie",
+        "st": "AB",
+        "ctry": "Canada",
         "no": "21"
       },
       {
@@ -66745,7 +66745,7 @@
         "pos": "F",
         "ht": "5-4",
         "home": "Beroun",
-        "st": "Czechia",
+        "st": "Czech Republic",
         "ctry": "Europe",
         "no": "26",
         "sh": "L",
