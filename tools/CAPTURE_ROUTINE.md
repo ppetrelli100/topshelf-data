@@ -16,3 +16,12 @@ Needs the user's Chrome (Claude in Chrome) signed in to TPE and GitHub. No token
 5. NEPSAC (clone ppetrelli100/nepsac): python3 -I tools/import_hub_capture.py /path/to/topshelf-data <id> ; python3 tools/build_toi.py ; python3 tools/build_counts.py ; python3 tools/build_scout.py /path/to/topshelf-data/hub/hub_toi.json ; commit data/*.json + teams.html + push (auto-deploys). Skips games where both teams are not NEPSAC schools.
 6. Verify: fetch https://topshelf.pages.dev/data/hub/hub_meta.json (built date) and a player's rows in hub_d1_ps.json from a signed-in Chrome tab; for NEPSAC check data/tpe_games.json on origin/main.
 Known gaps: TPE team-name placeholder players are only named when the team is in roster_school (jersey -> roster name); period scores are blank; playoff games are typed "Regular season".
+
+
+## Hudl Instat capture (browser, Chrome signed in to Hudl)
+Needs only: Hudl signed in in Chrome + the match id (app.hudl.com/instat/hockey/matches/<id>). No tokens.
+1. Open /matches/<id>/skaters, gear icon -> BOX SCORE picker -> Select all -> OK (133 columns).
+2. In page JS read `[class*="Table__TableRow"]`: header row per team (cell 1 contains "POS"), then player rows. Do the same on /goalies (rows with TOI "mm:ss").
+3. Save {match, meta{date,competition,home,away,hs,as,periods}, skaters:[{team,headers,rows}], goalies:[...]} in window.name, paste into GitHub new-file `hub_extras/inbox/hudl_game_<id>.json`, commit.
+4. Cloud: `git pull`, move the file to hub_extras/captures/, run `python3 tools/hudl_capture_to_txt.py <name> hub_extras/captures/hudl_game_<id>.json` (columns found by header name), then rerun build_hub_json.py, build_hub_hudl.py, build_hub_d1.py, commit, push.
+NEPSAC schools: import_hudl.py still expects a Hudl .db; a capture-json path for NEPSAC is not built yet.
