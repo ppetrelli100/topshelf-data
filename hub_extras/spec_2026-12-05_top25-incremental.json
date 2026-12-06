@@ -1,5 +1,5 @@
 {
- "batch": "2026-12-05 top-25 subscriber teams, incremental (56 games)",
+ "batch": "2026-12-05 top-25 subscriber teams, incremental (54 games)",
  "source": "portal.tpeteam.com, captured 2026-12-05",
  "team_ids": {
   "Chicago Mission U16 W": 5024,
@@ -7,9 +7,6 @@
   "NAHA Winter Hawks U19 White W": 4309,
   "Northwood School Huskies U19 W": 5853,
   "Mount Academy Saints U19 W": 8329,
-  "Fox Motors U16": 4875,
-  "Belle Tire U16": 5185,
-  "Compuware U16": 4935,
   "Chicago Mission U14 W": 5002,
   "Philadelphia Jr. Flyers U14 T1 W": 4989,
   "Toronto Leaside Wildcats U15 AA W": 1960,
@@ -119,32 +116,6 @@
    "away_score": 4,
    "competition": "JWHL U19 26/27",
    "age_bracket": "19U",
-   "league_family": "Other / unclassified",
-   "country_guess": "US",
-   "event_type": "League / season"
-  },
-  {
-   "tpe_id": 176914,
-   "date": "2026-11-22",
-   "home": "Fox Motors U16",
-   "away": "Belle Tire U16",
-   "home_score": 6,
-   "away_score": 1,
-   "competition": "MAHA U16 26/27",
-   "age_bracket": "16U / U16",
-   "league_family": "Other / unclassified",
-   "country_guess": "US",
-   "event_type": "League / season"
-  },
-  {
-   "tpe_id": 176913,
-   "date": "2026-11-21",
-   "home": "Compuware U16",
-   "away": "Fox Motors U16",
-   "home_score": 2,
-   "away_score": 5,
-   "competition": "MAHA U16 26/27",
-   "age_bracket": "16U / U16",
    "league_family": "Other / unclassified",
    "country_guess": "US",
    "event_type": "League / season"
