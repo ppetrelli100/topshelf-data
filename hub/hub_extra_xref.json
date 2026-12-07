@@ -1656,6 +1656,1104 @@
    "tracked_team": "Loomis Chaffee School Pelicans W",
    "opponent": "Williston Northampton School Wildcats W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178867,
+   "gid": "5eea3217-b4dd-5feb-86b2-2cf2ec2c66ee",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Stoney Creek Sabres U22",
+   "opponent": "Rink Hockey Academy Kelowna U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179038,
+   "gid": "d4dce992-c3d4-5cb9-b436-5833d47113e5",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Swift Current Wildcats U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178903,
+   "gid": "1c66feae-d0bc-55d5-bfee-3ceafb34220a",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "London Devilettes U18 AA",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178872,
+   "gid": "95051120-190d-58bd-8b18-e4c8fd2da481",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Chicago Mission U19",
+   "opponent": "Fort Erie International Academy Falcons U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179062,
+   "gid": "b0a07a7a-feca-5c7a-89fa-10be0aedc490",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Swift Current Wildcats U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177523,
+   "gid": "13aae965-ae2b-51dd-bc30-491a3af16937",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Stanstead College Spartans",
+   "opponent": "Cegep Limoilou Titans W (Col D1)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179082,
+   "gid": "34e795f5-cc03-50e7-bcde-a30a137afac2",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Dallas Stars Elite U16 T1",
+   "opponent": "Ohio Blue Jackets U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172500,
+   "gid": "9323d365-070b-5188-b76e-d149d8908844",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Warman Wildcats U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172503,
+   "gid": "1c43ed46-f534-530d-99e4-43a26e386706",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Regina Rebels U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179105,
+   "gid": "170f5be3-dd62-57fa-941c-8dba800015ef",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Chicago Mission U14",
+   "opponent": "Windy City Storm U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179107,
+   "gid": "520b1510-beed-566d-9d87-78e45cfa9f05",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Ohio Blue Jackets U16",
+   "opponent": "St. Louis Blues U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178887,
+   "gid": "5533da74-0c7c-5dd4-b280-717df9877a63",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Stoney Creek Sabres U22",
+   "opponent": "Shawnigan Lake School U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178914,
+   "gid": "9a7a4a92-f797-5b54-bc3b-b6d2d4dafe53",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Mississauga Hurricanes U18 AA",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179131,
+   "gid": "b89371a0-afaa-5bcf-8aad-9319af4a2e3e",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Oakville Jr. Hornets U22",
+   "opponent": "Chicago Mission U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177036,
+   "gid": "8981ed15-5bd8-541d-b7ad-03a59ca585a8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Regina Rebels U15 (Black) AA",
+   "opponent": "Regina Rebels U15 (White) AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177052,
+   "gid": "848e2b72-651b-50fd-8a70-d40347aeb6e6",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "BioSteel Sports Academy U22",
+   "opponent": "Fox Motors U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178917,
+   "gid": "ab7fecee-37b5-5d23-a63f-846107ff696f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Stoney Creek Sabres U18 AA",
+   "opponent": "Fraser Valley Rush U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179124,
+   "gid": "17fb9a71-ab02-5bd0-a4a1-98c42654829c",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Chicago Mission U16",
+   "opponent": "Toronto Leaside Wildcats U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167617,
+   "gid": "979adb81-5f61-581e-b4cc-a0e07d9ca4e1",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "London Devilettes U22",
+   "opponent": "Windsor Southwest Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177057,
+   "gid": "7e1f90cd-fac2-5acc-b084-1111e720b0d0",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Winnipeg Ice U18",
+   "opponent": "Westman Wildcats U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179132,
+   "gid": "a98682d7-37ef-5567-a233-b1f10e01926d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Rink Hockey Academy Kelowna U18 Prep",
+   "opponent": "Toronto Leaside Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178871,
+   "gid": "fa58add9-8b97-5e53-804d-e5b2b2661aca",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "Nepean Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178899,
+   "gid": "dae7379a-fd7f-5209-b8ef-d65ba7871742",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Cambridge Roadrunners U18 AA",
+   "opponent": "Fraser Valley Rush U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177947,
+   "gid": "58ad81fd-b4ac-5855-bd80-56427731d764",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-26",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Regina Rebels U15 (White) AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179126,
+   "gid": "817e6c2b-5322-5377-ad3b-70d8ef77438d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Stanstead College Spartans U16 (Prep)",
+   "opponent": "Stoney Creek Sabres U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177059,
+   "gid": "e3e77320-2409-54c8-a299-d9abe931aba8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "St. Louis Blues U16",
+   "opponent": "Ohio Blue Jackets U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179127,
+   "gid": "05bfec58-29f7-55e1-b152-cc32dad029a3",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Central York Panthers U18 AA",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179137,
+   "gid": "ad5fd40d-8eff-5cf2-8c41-45dff96d510f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Stoney Creek Sabres U22",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179138,
+   "gid": "4e5f0808-3da7-5761-a301-9d5c2a275a2b",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "North York Storm U22",
+   "opponent": "Balmoral Hall Blazers (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176016,
+   "gid": "d877332b-be66-54ef-88b2-bf0a20318021",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Swift Current Wildcats U15 AA",
+   "opponent": "Regina Rebels U15 (White) AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178120,
+   "gid": "6d4448b1-d710-5629-a92c-34344496b9a5",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Prince Albert Foxes U15 AA",
+   "opponent": "Swift Current Wildcats U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166641,
+   "gid": "e9960466-d6f4-5d8b-bf6a-0e7f06e7dac8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Etobicoke Jr. Dolphins U22",
+   "opponent": "London Devilettes U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166642,
+   "gid": "108e4e53-bf35-554b-b9cf-f27f6edd2e67",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Waterloo Ravens U22",
+   "opponent": "Etobicoke Jr. Dolphins U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178128,
+   "gid": "88b640e7-fc78-5f21-bb51-45cf2559c521",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Saskatoon Comet Impact U15 AA",
+   "opponent": "Warman Wildcats U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167900,
+   "gid": "f52293ad-a350-5143-88c0-9049c4c1039e",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Richelieu Remparts M18",
+   "opponent": "Mauricie CDQ Stars 55 M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177142,
+   "gid": "00d35908-cdf7-5a64-937d-6b38896e159b",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Prince Albert Foxes U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178148,
+   "gid": "9372139f-410e-5af7-86d8-03e354553f13",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Kings-Edgehill School Highlanders (Prep)",
+   "opponent": "Greenfoot Capitals U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178208,
+   "gid": "0e07432d-95a3-50cc-a770-4e15d16b2700",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "North East Aces U15 AA",
+   "opponent": "Swift Current Wildcats U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161721,
+   "gid": "be3c3eab-07e0-59c0-a198-d2f10ae27ec9",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Saskatoon Stars U18",
+   "opponent": "Swift Current Wildcats U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172499,
+   "gid": "21daffcf-a2b2-5265-b3e0-070fbf44bb7f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "North East Aces U18 AA",
+   "opponent": "Warman Wildcats U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177143,
+   "gid": "0aa1c7b7-ae8c-53e0-88ac-13159befac1d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Prince Albert Foxes U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178267,
+   "gid": "a97c22c8-8a2b-5b00-ad79-440785a9dc85",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Eastman Selects U18",
+   "opponent": "Winnipeg Ice U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178270,
+   "gid": "61940eda-654f-57e2-9004-191137784ce7",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Durham West Lightning U18 AA",
+   "opponent": "Notre Dame Hounds U19 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178285,
+   "gid": "8b90cc67-3722-55be-997b-a8776d603b49",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Southeast Gold Wings U15 AA",
+   "opponent": "Lumsden Bethune Lynx U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176746,
+   "gid": "14af08b4-e1da-581d-bb7b-dd0ea71ff1a4",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Masters Academy International U19",
+   "opponent": "Northwood School Huskies U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177030,
+   "gid": "b3d08ad0-1a98-53ed-80f3-a84503bac247",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "St. Louis Blues U16",
+   "opponent": "Ohio Blue Jackets U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168055,
+   "gid": "5f6fbd92-7ddb-581f-b77d-f0904924f7e4",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Oakville Jr. Hornets U22",
+   "opponent": "Burlington Jr. Barracudas U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168054,
+   "gid": "c6f03f15-b103-5fd2-9f6d-f2793ed6b96c",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-25",
+   "tracked_team": "Burlington Jr. Barracudas U22",
+   "opponent": "Stoney Creek Sabres U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168056,
+   "gid": "fcc6deb6-3937-5957-b09e-46d2f644d3e9",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Burlington Jr. Barracudas U22",
+   "opponent": "Whitby Wolves U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178336,
+   "gid": "12aea97c-4a26-5f70-913b-a7ed72cc6ca7",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Saskatoon Comet Impact U15 AA",
+   "opponent": "Western Prairie Thunder U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178341,
+   "gid": "78ba51bd-4351-5855-afa7-c79200a28773",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Cegep Andre-Laurendeau Boomerang W (Col D1)",
+   "opponent": "LHEQ All-Stars M18 (Pro. Enrichi)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176923,
+   "gid": "2a2b5edb-b833-5b95-ac5b-fa60592909ef",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Laval-Montreal Amazones M18",
+   "opponent": "Quebec As M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178484,
+   "gid": "de37157d-7b25-5f0c-9e89-bbb36870e7da",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "St. Louis Blues U14",
+   "opponent": "Ohio Blue Jackets U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178485,
+   "gid": "25545389-d2d7-5854-ac90-1aa5626da635",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "St. Louis Blues U14",
+   "opponent": "Ohio Blue Jackets U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178487,
+   "gid": "8a412fc9-2d37-58f4-82da-1caa5d0a3648",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "St. Louis Blues U14",
+   "opponent": "Ohio Blue Jackets U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160619,
+   "gid": "1e62bf09-1d2d-565d-b211-df1b8af7b668",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "New Jersey Colonials U16 T1",
+   "opponent": "Philadelphia Jr. Flyers U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167899,
+   "gid": "0603faf0-c358-5290-a74c-c80b5637c381",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Quebec As M18",
+   "opponent": "Lac St-Louis Warriors M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160629,
+   "gid": "f4376ab4-5d81-529b-b01e-ac7f1bbe31c8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "New Jersey Colonials U19 T1",
+   "opponent": "Philadelphia Jr. Flyers U19 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176944,
+   "gid": "cdb01b35-2a92-5a5a-8272-35215b489ebf",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Southeast Gold Wings U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176070,
+   "gid": "787da0bc-cebf-51b7-ad0d-15eac353fd57",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Warman Wildcats U15 AA",
+   "opponent": "North East Aces U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161719,
+   "gid": "14d54a8e-ed3e-5698-a333-0150da5de227",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-18",
+   "tracked_team": "Weyburn Gold Wings U18",
+   "opponent": "Regina Rebels U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161726,
+   "gid": "905f649b-ae18-570b-b90d-7afb29c8b3ab",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-26",
+   "tracked_team": "Regina Rebels U18",
+   "opponent": "Saskatoon Stars U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161723,
+   "gid": "607be003-0fe1-5d07-99c8-e77f008c3f9c",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Saskatoon Stars U18",
+   "opponent": "Swift Current Wildcats U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161728,
+   "gid": "f020b90f-0408-59ca-a084-1a07302a6e36",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Prince Albert Northern Bears U18",
+   "opponent": "Regina Rebels U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161727,
+   "gid": "043d4f8f-49a2-50bd-854c-02335e2b8a8c",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Weyburn Gold Wings U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161733,
+   "gid": "edf43938-cf31-5581-b55d-f32d79ea7001",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Saskatoon Stars U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161731,
+   "gid": "b1c64d56-8b0a-58b1-ba67-66359718b710",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Prince Albert Northern Bears U18",
+   "opponent": "Regina Rebels U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161730,
+   "gid": "48dd7ff9-b149-50d7-8ef7-cf469bbfaeb8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Weyburn Gold Wings U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161729,
+   "gid": "bece69c0-ae99-5168-b36b-6208bf7db3c3",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Swift Current Wildcats U18",
+   "opponent": "Notre Dame Hounds U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161732,
+   "gid": "f3054a6d-ca8a-58ad-accb-4147108e48eb",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Swift Current Wildcats U18",
+   "opponent": "Notre Dame Hounds U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161734,
+   "gid": "f9f2ac6b-abe9-5bdc-baea-2e8b9ae9d3e3",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-02",
+   "tracked_team": "Notre Dame Hounds U18",
+   "opponent": "Regina Rebels U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161736,
+   "gid": "60a9ab7a-f3d5-53c7-8bad-205a7c84d7d6",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Swift Current Wildcats U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176069,
+   "gid": "5d933eac-1a3a-55a4-9b07-c46a1be298cb",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Warman Wildcats U15 AA",
+   "opponent": "Western Prairie Thunder U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178782,
+   "gid": "e2873d49-36a5-53ac-9d02-8da31da07aef",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Madison Capitols U19",
+   "opponent": "Shattuck St. Marys U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178769,
+   "gid": "c8e48462-8ff7-5ab4-90b9-612d59fec0ae",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Shattuck St. Marys U16",
+   "opponent": "Lovell Academy Lions U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178771,
+   "gid": "6c1dc373-aab6-5742-b953-65402c3d5c4a",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Shattuck St. Marys U19 (Prep)",
+   "opponent": "Lovell Academy Lions U19 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178775,
+   "gid": "bbec161c-a6fd-51ac-be1b-cc86f6537f75",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Shattuck St. Marys U19 (Prep)",
+   "opponent": "Lovell Academy Lions U19 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178778,
+   "gid": "497d027a-5663-51a1-8f6d-6d8bf6691bab",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Shattuck St. Marys U19 (Prep)",
+   "opponent": "Lovell Academy Lions U19 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178781,
+   "gid": "66471c85-a551-5eb3-a2a7-1b3fa44df50d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Madison Capitols U19",
+   "opponent": "Shattuck St. Marys U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167612,
+   "gid": "6fadc16c-954e-569f-b503-0a265e356814",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Windsor Southwest Wildcats U22",
+   "opponent": "Durham West Lightning U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176975,
+   "gid": "3c532574-fbca-5c39-b1d7-5bcb34783cfd",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "St. Louis Blues U16",
+   "opponent": "Ohio Blue Jackets U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167615,
+   "gid": "608e2c58-3ebc-5cd8-81db-821a1290d77d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Gloucester Cumberland East Ottawa Stars U22",
+   "opponent": "Windsor Southwest Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167613,
+   "gid": "0d1bb965-8949-55c1-9c59-5cc0bb316e83",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Windsor Southwest Wildcats U22",
+   "opponent": "Mississauga Hurricanes U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167616,
+   "gid": "1a481582-dc49-5584-bb0d-e7a1f08b5cde",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Nepean Wildcats U22",
+   "opponent": "Windsor Southwest Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178860,
+   "gid": "bd850157-f121-5c79-b076-87f99a0135cc",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Shawnigan Lake School U18 Prep",
+   "opponent": "Brampton Jr. Canadettes U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178870,
+   "gid": "7691b1df-ec80-58a5-a241-eb95d38041e8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Waterloo Ravens U22",
+   "opponent": "OHA Penticton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178862,
+   "gid": "eed93868-e59d-59df-a275-4d46a7943620",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Cambridge Rivulettes U22",
+   "opponent": "Balmoral Hall Blazers (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178877,
+   "gid": "94f1515f-3377-5705-b8a7-3403a88cf160",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Shawnigan Lake School U18 Prep",
+   "opponent": "Waterloo Ravens U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178886,
+   "gid": "b4453ac9-4ad0-5cd7-90f8-869250ecd401",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Waterloo Ravens U22",
+   "opponent": "Little Caesars U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178881,
+   "gid": "36c62b7e-25b2-5cca-9db9-2786a122d236",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Whitby Wolves U22",
+   "opponent": "Rink Hockey Academy Winnipeg U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178879,
+   "gid": "eb0f8243-5ba5-59fa-81d4-e127c848c962",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "OHA Edmonton U18 Prep",
+   "opponent": "Oakville Jr. Hornets U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178878,
+   "gid": "f92b8669-e564-5244-8a9b-6604c77ce3f0",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "OHA Penticton U18 Prep",
+   "opponent": "Stoney Creek Sabres U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178882,
+   "gid": "2adc5294-b02d-54bd-bafa-cff3b120a38f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Nepean Wildcats U22",
+   "opponent": "Chicago Mission U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178883,
+   "gid": "d3cef7fb-59ab-53fc-b280-36efcec39e93",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Cambridge Rivulettes U22",
+   "opponent": "Stanstead College Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178889,
+   "gid": "2089e508-dab5-5e1a-8643-0d1f0048216f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "North York Storm U22",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178888,
+   "gid": "8ebddf96-33fd-5ccb-b043-8ae6f289968f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Brampton Jr. Canadettes U22",
+   "opponent": "Rink Hockey Academy Kelowna U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178884,
+   "gid": "a0719047-49dc-5299-88b4-47c87929a9cd",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Gloucester Cumberland East Ottawa Stars U22",
+   "opponent": "Balmoral Hall Blazers (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178901,
+   "gid": "b93b3cfc-27b3-5404-a60b-c327bd68496c",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Durham West Lightning U18 AA",
+   "opponent": "Delta Hockey Academy Black U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178892,
+   "gid": "1a5b9ff3-f291-556c-986b-75020e531527",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Fraser Valley Rush U18",
+   "opponent": "Oakville Hornets U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178896,
+   "gid": "6407e82d-f945-5b9c-9f43-222d4e918220",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Greater Vancouver Comets U18",
+   "opponent": "Mississauga Hurricanes U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178902,
+   "gid": "e7a48566-8df8-5372-817b-c29a2ea2adfc",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Burlington Barracudas U18 AA",
+   "opponent": "Greater Vancouver Comets U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178916,
+   "gid": "8417346d-a881-52d7-b560-bab9a3d6293d",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Waterloo Ravens U18 AA",
+   "opponent": "Little Caesars U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178906,
+   "gid": "ecfd58c5-fb00-52d0-a8a3-6e9674dd2225",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Chicago Mission U16",
+   "opponent": "Mississauga Hurricanes U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178912,
+   "gid": "0a8e9194-e5f2-51b3-8be8-4295d3b9ffec",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "London Devilettes U18 AA",
+   "opponent": "Greater Vancouver Comets U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178915,
+   "gid": "3dd4324c-30fd-5a0f-a5c1-dc61ad73f288",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Cambridge Roadrunners U18 AA",
+   "opponent": "Delta Hockey Academy Black U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178913,
+   "gid": "40ac4197-5d6d-5193-a713-c725d14bcef8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Burlington Barracudas U18 AA",
+   "opponent": "Chicago Mission U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178925,
+   "gid": "725a7acf-63dd-5e38-9a03-4b9c536dee89",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Etobicoke Dolphins U18 AA",
+   "opponent": "Quebec As M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178919,
+   "gid": "f3d3a0d3-5588-5fa7-8087-3aabe6227770",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Quebec As M18",
+   "opponent": "Peterborough Ice Kats U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178938,
+   "gid": "edb2f057-006a-5596-a290-163499510011",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Quebec As M18",
+   "opponent": "Toronto Aeros U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178969,
+   "gid": "689ac521-95f8-56cb-970c-66e6f68449a8",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Chicago Mission U14",
+   "opponent": "Sno-king Jr. Thunderbirds U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178971,
+   "gid": "59e3205b-b831-54d8-910f-67f8b45533d2",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Carolina Jr. Hurricanes U14 T1",
+   "opponent": "Chicago Mission U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178974,
+   "gid": "ada831d3-d317-570a-b833-9d65368cca94",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Chicago Mission U14",
+   "opponent": "Los Angeles Lions U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178993,
+   "gid": "5e62b88d-c929-530c-aa96-4fab93fd0745",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Fraser Valley Rush U18",
+   "opponent": "Waterloo Ravens U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178891,
+   "gid": "a91e7644-1fc7-54f5-aa69-9325a01830df",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Stanstead College Spartans U16 (Prep)",
+   "opponent": "Gloucester Cumberland East Ottawa Stars U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178851,
+   "gid": "81d53cd6-a7cf-5223-92bf-51be2d28a83f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Stanstead College Spartans",
+   "opponent": "Gloucester Cumberland East Ottawa Stars U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178894,
+   "gid": "a98663f0-fbc2-556c-91f0-4b07ae28b820",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Delta Hockey Academy Black U18 Prep",
+   "opponent": "Stoney Creek Sabres U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178855,
+   "gid": "0c7d4e2f-82ff-5dc1-8acd-0220b4a88f4f",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Northwood School Huskies U19",
+   "opponent": "North York Storm U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178859,
+   "gid": "58340c0c-6f14-5e6d-9895-a3a02cbab290",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Rink Hockey Academy Kelowna U18 Prep",
+   "opponent": "Waterloo Ravens U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176747,
+   "gid": "bbfe555e-209a-54e5-94d5-4bea9fb50c46",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Northwood School Huskies U19",
+   "opponent": "Bishop Kearney Selects U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176990,
+   "gid": "453fd2c1-a113-58fb-9e91-69429e9feffe",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-16",
+   "tracked_team": "Lumsden Bethune Lynx U15 AA",
+   "opponent": "Regina Rebels U15 (Black) AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172816,
+   "gid": "dc4adf7b-bead-5400-ad97-93b52a0f88fe",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Regina Rebels U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166644,
+   "gid": "f5f60f70-f5e4-572f-ab49-431da6d43af6",
+   "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Nepean Wildcats U22",
+   "opponent": "Etobicoke Jr. Dolphins U22",
+   "status": "active"
   }
  ],
  "absorbed": []
