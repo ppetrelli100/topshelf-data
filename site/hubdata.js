@@ -41,7 +41,7 @@
 
   function rowsFor(team, pos){
     var master = getM();
-    return (D.bySeason.get(team.si) || []).filter(function(r){ return r.ti === team.ti && (pos === 'A' ? A.posOf(r, master) !== 'G' : A.posOf(r, master) === pos); });
+    return (S.rowsOv || D.bySeason.get(team.si) || []).filter(function(r){ return r.ti === team.ti && (pos === 'A' ? A.posOf(r, master) !== 'G' : A.posOf(r, master) === pos); });
   }
   function fmt(c, v){
     if(v == null || isNaN(v)) return '–';
@@ -286,14 +286,15 @@
       }
     },
     // Card mode (teamview.html, Team TPE data card): same presentation for one already-matched Hub team.
-    // o = { team: {si, ti, name, games}, getMaster: fn }. Safe to call again on every re-render of the host card.
+    // o = { team: {si, ti, name, games}, getMaster: fn, rows: [row objects] | null, lead: html placed first in the controls row }. Safe to call again on every re-render of the host card.
     mountCard: function(box, o){
       A = window.HubTeam && window.HubTeam.api;
       if(!A || !box) return null;
       getMasterFn = o.getMaster || null; jerseyFn = o.jersey || null;
       return A.load().then(function(d){
         D = d; S.el = box; S.team = o.team; S.ready = true; S.noData = null;
-        box.innerHTML = '<div class="hd-controls"><span class="ht-seg" id="hdVars"><button type="button" data-v="1">1 variable</button><button type="button" data-v="2">2 variables</button></span>' +
+        S.rowsOv = o.rows || null;      // card mode: rows rebuilt from a chosen set of games (same shape as hub_player_seasons rows); null = the season sums
+        box.innerHTML = '<div class="hd-controls">' + (o.lead || '') + '<span class="ht-seg" id="hdVars"><button type="button" data-v="1">1 variable</button><button type="button" data-v="2">2 variables</button></span>' +
           '<span class="ht-seg" id="hdPos"><button type="button" data-p="A">All</button><button type="button" data-p="F">F</button><button type="button" data-p="D">D</button><button type="button" data-p="G">G</button></span></div>' +
           '<div class="hd-warn" id="hdWarn"></div><div id="hdContent"></div>';
         box.addEventListener('click', function(e){

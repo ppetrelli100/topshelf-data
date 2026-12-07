@@ -211,3 +211,19 @@
   .sc-tbl th:nth-child(2),.sc-tbl td:nth-child(2){left:20px;width:112px;min-width:112px;max-width:112px;box-sizing:border-box;padding-left:6px}
   .sc-tbl thead th:nth-child(1),.sc-tbl thead th:nth-child(2){background:#fbfbfc}
 }
+
+/* game picker: checkbox dropdown listing a team's games (Scouting report + Game data cards), same look as NEPSAC's */
+.gd49-dd{position:relative;display:inline-block}
+.gd49-ddb{border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);padding:5px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--ink,#15181d);cursor:pointer}
+.gd49-ddb:hover{border-color:var(--accent)}
+.gd49-ddn{font-weight:500;color:var(--ink-soft)}
+.gd49-ddp{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:260px;max-height:300px;overflow-y:auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 10px}
+.gd49-ddp label{display:flex;align-items:center;gap:7px;font-size:12px;padding:4px 0;cursor:pointer;white-space:nowrap}
+.gd49-ddp label.gd49-all{font-weight:700;border-bottom:1px solid var(--line);margin-bottom:3px;padding-bottom:6px}
+.gd49-ddp input{accent-color:var(--accent);margin:0}
+.hd-controls .gd49-dd{align-self:center}
+@media (max-width:700px){
+  .gd49-ddp{max-width:calc(100vw - 72px);min-width:0;width:max-content}
+  .gd49-ddp label{white-space:normal;align-items:flex-start}
+  .gd49-ddp input{margin-top:2px}
+}

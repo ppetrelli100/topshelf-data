@@ -8,6 +8,10 @@ Outputs (topshelf-data/hub/):
                  => one source per game, never summed across sources.  Seconds.  Goalies excluded.
                  'games' = {"ti|si": [tpe, hudl]} team-games per source (for the checkbox counts).
   hub_hudl.json  full Hudl data per player-team-season (all Hudl games, duplicates between two Hudl accounts removed).
+                 'glist' = {"ti|si": [[game id, date, opponent, home 1/0/None, our score, their score, mask], ...]} -- every team-game behind those
+                 rows, for the "pick games" checkbox dropdown on the Teams page cards (hubice.js).
+  hub_tg_<season>.json  per-game rows behind hub_toi.json (skaters + goalies, same sources/masks), loaded only when a game is unticked.
+  hub_hg_<season>.json  per-game Hudl rows (the full hub_hudl.json column set), for the Hudl panel of the Game data card.
 Hudl and TPE stats are never added together; paired games (hudl_game_pair) are one real game with two sources.
 Usage: python3 build_hub_hudl.py [EXPORT_DIR] [TOPSHELF_DATA_DIR]
 """
@@ -40,10 +44,22 @@ for fn in sorted(glob.glob(os.path.join(OUT, 'hub_pgs_*.json'))):
                                                           r[h['goals']] or 0, r[h['assists']] or 0, r[h['shots_on_goal']] or 0,
                                                           r[h['on_ice_xg_for']], r[h['on_ice_xg_against']]))
 tpe_season = {i: r[2] for i, r in enumerate(GROW)}        # hub_games col 2 = season index
+_HOME = {}                                                 # export game uuid -> was the tracked team the home side (portal extras: the tracked team is the home side)
+def _tpe_meta(gi, tn):
+    """[date, opponent, home 1/0, our score, their score] of TPE hub game gi from team tn's side."""
+    r = GROW[gi]; trk, opp_, sf, sa = r[3], r[4], r[5], r[6]; ih = _HOME.get(r[0], True)
+    if tn == opp_ and tn != trk: return [r[1], trk, 0 if ih else 1, sa, sf]
+    return [r[1], opp_, 1 if ih else 0, sf, sa]
+PGM = {}                                                   # (ti, si, game id) -> {'m': mask, 'meta': [...], 'r': skater rows, 'g': goalie rows}
+def _pg(ti, si, gid, m, meta):
+    k = (ti, si, gid); e = PGM.get(k)
+    if e is None: e = PGM[k] = {'m': m, 'meta': meta, 'r': [], 'g': []}
+    return e
 
 # ---------- Hudl games ----------
 season = rd('season.csv'); SEASON = dict(zip(season.id, season.name)); SI = {s: i for i, s in enumerate(SEAS)}
-game = rd('game.csv', usecols=['id', 'game_date', 'season_id', 'source_system', 'source_record_id'])
+game = rd('game.csv', usecols=['id', 'game_date', 'season_id', 'source_system', 'source_record_id', 'team_id', 'is_home', 'score_for', 'score_against'])
+_HOME.update({i: bool(h) for i, h in zip(game.id, game.is_home) if h == h})
 hg = game[game.source_system == 'hudl'].copy()
 HAVE_H = set(hg.source_record_id.astype(str))          # Hudl match ids the export already holds
 _xp = os.path.join(OUT, 'hub_game_exclusions.json')
@@ -54,6 +70,8 @@ _n0 = len(hg); hg = hg[[(str(d)[:10] >= WSTART.get(SEASON.get(sid), "0000")) for
 print('season window: dropped %d Hudl game(s) dated before their season start' % (_n0 - len(hg)))
 team = rd('team.csv'); ident = rd('team_identity.csv'); IDN = dict(zip(ident.id, ident.name))
 TEAM = {i: (IDN[idn] if isinstance(idn, str) and idn in IDN else nm) for i, idn, nm in zip(team.id, team.identity_id, team.name)}
+HGM = {i: (TEAM.get(t), None if h != h else bool(h), None if sf != sf else int(sf), None if sa != sa else int(sa))   # Hudl game id -> (tracked team, home?, score for, score against)
+       for i, t, h, sf, sa in zip(game.id, game.team_id, game.is_home, game.score_for, game.score_against)}
 pair = rd('hudl_game_pair.csv'); PAIR = dict(zip(pair.hudl_game_id, pair.tpe_game_id))
 
 PGS = ['id', 'game_id', 'player_id', 'team_id', 'toi_seconds', 'shifts', 'shots_on_goal', 'shot_attempts', 'shots_missed_net', 'blocked_shots', 'plus_minus']
@@ -197,13 +215,17 @@ def ti_of(tn):
 for (gi, tn), lst in tpe_rows.items():
     si = tpe_season[gi]; m = cov[(('t', gi), tn)]; ti = ti_of(tn)
     counts[(ti, si)][0] += 1
+    _e = _pg(ti, si, 't%d' % gi, m, _tpe_meta(gi, tn))
     for pk, pos, toi, sh, pp, pkk, gl, asst, sog, xf, xa in lst:
+        _e['r'].append([pk, pos, 0, toi, sh, pp, pkk, gl, asst, sog, None if xf is None else round(float(xf), 2), None if xa is None else round(float(xa), 2)])
         a = agg[(ti, si, pk, 0, m, pos)]; a[0] += 1; a[1] += toi; a[2] += sh; a[3] += pp; a[4] += pkk; a[5] += gl; a[6] += asst; a[7] += sog
         if xf is not None and xa is not None: a[8] += xf; a[9] += xa; a[10] += 1      # on-ice expected goals for/against (TPE model); a[10] = games that carry it
         name_of.setdefault(pk, PNAME.get(pk))
 for (gi, tn), lst in tpe_g.items():       # TPE goalies: [gp, toi, shots against, goals against, toi in games that carry shot data]
     si = tpe_season[gi]; m = cov.get((('t', gi), tn), 1); ti = ti_of(tn)
+    _e = _pg(ti, si, 't%d' % gi, m, _tpe_meta(gi, tn))
     for pk, toi, sa, ga in lst:
+        _e['g'].append([pk, 0, toi, sa if sa > 0 else 0, ga if sa > 0 else 0, toi if sa > 0 else 0])
         a = gagg[(ti, si, pk, 0, m)]; a[0] += 1; a[1] += toi
         if sa > 0: a[2] += sa; a[3] += ga; a[4] += toi
         name_of.setdefault(pk, PNAME.get(pk))
@@ -213,12 +235,16 @@ sk = pgs[pgs.pos != 'G']
 tg = sk.groupby(['real', 'team_name'])
 for (r, tn), grp in tg:
     m = cov[(r, XMAP.get((r, tn), tn))]; ti = ti_of(tn); si = int(grp.si.iloc[0])
+    _e = _pg(ti, si, ('t%d' % r[1]) if r[0] == 't' else 'h' + str(grp.game_id.iloc[0]), m, None); _e['hid'] = grp.game_id.iloc[0]; _e['real'] = r
     for row in grp.itertuples(index=False):
         a = agg[(ti, si, row.pk, 1, m, row.pos)]; a[0] += 1; a[1] += int(row.toi_seconds); a[2] += int(row.shifts or 0)
         a[3] += int(row.pp_toi_seconds or 0); a[4] += int(row.pk_toi_seconds or 0)
         _gl = _n(row.goals_hudl); _pt = _n(row.points_hudl); a[5] += _gl; a[6] += max(0, _pt - _gl); a[7] += _n(row.shots_on_goal)
         _xf = getattr(row, 'xg_on_ice_for', None); _xa = getattr(row, 'xg_on_ice_against', None)      # Hudl's own on-ice xG
-        if _xf == _xf and _xa == _xa and _xf is not None and _xa is not None: a[8] += float(_xf); a[9] += float(_xa); a[10] += 1
+        _ok = _xf == _xf and _xa == _xa and _xf is not None and _xa is not None
+        if _ok: a[8] += float(_xf); a[9] += float(_xa); a[10] += 1      # Hudl's own on-ice xG
+        _e['r'].append([row.pk, row.pos, 1, int(row.toi_seconds), int(row.shifts or 0), int(row.pp_toi_seconds or 0), int(row.pk_toi_seconds or 0), _gl, max(0, _pt - _gl), _n(row.shots_on_goal),
+                        round(float(_xf), 2) if _ok else None, round(float(_xa), 2) if _ok else None])
         name_of.setdefault(row.pk, row.hname)
 _opp = collections.defaultdict(lambda: [0, 0])          # (real game, team) -> [shots on goal, goals] by that side's skaters
 for row in sk.itertuples(index=False):
@@ -230,6 +256,8 @@ for row in pgs[pgs.pos == 'G'].itertuples(index=False):
     sa = ga = 0
     for ot in _sides[row.real]:
         if ot != tn: sa += _opp[(row.real, ot)][0]; ga += _opp[(row.real, ot)][1]
+    _r = row.real; _e = _pg(ti, si, ('t%d' % _r[1]) if _r[0] == 't' else 'h' + str(row.game_id), m, None); _e.setdefault('hid', row.game_id); _e.setdefault('real', _r)
+    _e['g'].append([row.pk, 1, int(row.toi_seconds), sa if sa > 0 else 0, ga if sa > 0 else 0, int(row.toi_seconds) if sa > 0 else 0])
     a = gagg[(ti, si, row.pk, 1, m)]; a[0] += 1; a[1] += int(row.toi_seconds)
     if sa > 0: a[2] += sa; a[3] += ga; a[4] += int(row.toi_seconds)
     name_of.setdefault(row.pk, row.hname)
@@ -239,9 +267,39 @@ for r, tn, si in hud_tg.itertuples(index=False): counts[(ti_of(tn), int(si))][1]
 master = json.load(open(os.path.join(TSD, 'master.json'))); M = {x['PersonKey']: x for x in master}
 rows = [[ti, si, pk, (M[pk]['Name'] if pk in M else name_of.get(pk) or pk), pos, src, m, *(a[:8] + [round(a[8], 2), round(a[9], 2), a[10]])] for (ti, si, pk, src, m, pos), a in sorted(agg.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2], kv[0][3], kv[0][4]))]
 grows = [[ti, si, pk, (M[pk]['Name'] if pk in M else name_of.get(pk) or pk), src, m, *a] for (ti, si, pk, src, m), a in sorted(gagg.items(), key=lambda kv: kv[0])]
+# ---------- per-game list (glist) + per-game rows ----------
+def _hmeta(e, tn):
+    """[date, opponent, home 1/0/None, our score, their score] of a Hudl-side entry."""
+    hid, real = e.get('hid'), e.get('real')
+    opp = next((t for t in _sides.get(real, []) if t != tn), '')
+    us, them, home = _opp[(real, tn)][1], (_opp[(real, opp)][1] if opp else 0), None
+    trk, ih, sf, sa = HGM.get(hid, (None, None, None, None)); trk = ALIAS.get(trk, trk) if trk else None
+    if trk is not None and sf is not None and sa is not None:
+        if trk == tn: us, them, home = sf, sa, (None if ih is None else int(ih))
+        elif trk == opp: us, them, home = sa, sf, (None if ih is None else int(not ih))
+    return [gdate.get(hid, ''), opp, home, us, them]
+glist = collections.defaultdict(list); _tgp = collections.defaultdict(lambda: ([], {}))
+_TNAMES = TEAMS + extra_teams
+for (ti, si, gid), e in sorted(PGM.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
+    if not (e['r'] or e['g']): continue
+    if e['meta'] is None: e['meta'] = _hmeta(e, _TNAMES[ti])
+    d_, opp_, home_, us_, them_ = e['meta']
+    glist['%d|%d' % (ti, si)].append([gid, d_, opp_, None if home_ is None else int(home_), us_, them_, e['m']])
+    pks_, idx_ = _tgp[si]
+    def _ix(pk):
+        j = idx_.get(pk)
+        if j is None: j = idx_[pk] = len(pks_); pks_.append(pk)
+        return j
+    _tgp[si][1].setdefault('games', {}).setdefault('%d|%d' % (ti, si), {})[gid] = {'m': e['m'], 'r': [[_ix(x[0])] + x[1:] for x in e['r']], 'g': [[_ix(x[0])] + x[1:] for x in e['g']]}
+for k_ in glist: glist[k_].sort(key=lambda x: (x[1], x[0]))
+for si, (pks_, o_) in _tgp.items():
+    p_ = os.path.join(OUT, 'hub_tg_%s.json' % SEAS[si].replace('–', '-'))
+    json.dump({'pks': pks_, 'rheader': ['pk', 'pos', 'src', 'toi', 'shifts', 'pp', 'pk_', 'goals', 'assists', 'sog', 'xgf', 'xga'], 'gheader': ['pk', 'src', 'toi', 'sa', 'ga', 'toi_d'], 'games': o_['games']},
+              open(p_, 'w'), separators=(',', ':'))
+    print('%s: %.2f MiB' % (os.path.basename(p_), os.path.getsize(p_) / 1048576))
 obj = {'header': ['ti', 'si', 'pk', 'name', 'pos', 'src', 'mask', 'gp', 'toi', 'shifts', 'pp', 'pk_', 'goals', 'assists', 'sog', 'xgf', 'xga', 'xgn'], 'sources': ['tpe', 'hudl'],
        'goalie_header': ['ti', 'si', 'pk', 'name', 'src', 'mask', 'gp', 'toi', 'sa', 'ga', 'toi_d'], 'goalies': grows,
-       'teams': TEAMS + extra_teams, 'seasons': SEAS, 'games': {'%d|%d' % k: v for k, v in counts.items()}, 'rows': rows}
+       'teams': TEAMS + extra_teams, 'seasons': SEAS, 'games': {'%d|%d' % k: v for k, v in counts.items()}, 'glist': glist, 'rows': rows}
 p = os.path.join(OUT, 'hub_toi.json'); json.dump(obj, open(p, 'w'), separators=(',', ':'))
 # small per-team Hudl team-game counts for the Teams > TPE "Data Available" view (TPE / Hudl): {"si|TPE team name": n}.
 # A Hudl team name is linked to the TPE team (same season) sharing the most skaters (>=5 and >=half of the Hudl side's skaters), so the
@@ -280,3 +338,14 @@ hr = [[r.pk, (M[r.pk]['Name'] if r.pk in M else r.hname), int(r.si), int(r.ti), 
 hobj = {'header': ['pk', 'name', 'si', 'ti', 'pos', 'gp'] + S, 'teams': TEAMS + extra_teams, 'seasons': SEAS, 'rows': hr}
 p = os.path.join(OUT, 'hub_hudl.json'); json.dump(hobj, open(p, 'w'), separators=(',', ':'))
 print('hub_hudl.json: %d rows, %.2f MiB' % (len(hr), os.path.getsize(p) / 1048576))
+
+# ---------- per-game Hudl rows (the same columns as hub_hudl.json), one file per season ----------
+_hrows = collections.defaultdict(list); _hpk = collections.defaultdict(dict)
+for r in ps[ps.pos != 'G'].itertuples(index=False):
+    _r = r.real; gid = ('t%d' % _r[1]) if _r[0] == 't' else 'h' + str(r.game_id); si_ = int(r.si)
+    ix = _hpk[si_]; j = ix.setdefault(r.pk, len(ix))
+    _hrows[si_].append([gid, int(r.ti), j, r.pos] + [cl(getattr(r, c)) for c in S])
+for si_, rr in _hrows.items():
+    p = os.path.join(OUT, 'hub_hg_%s.json' % SEAS[si_].replace('–', '-'))
+    json.dump({'header': ['gid', 'ti', 'pk', 'pos'] + S, 'pks': [k for k, _ in sorted(_hpk[si_].items(), key=lambda kv: kv[1])], 'rows': rr}, open(p, 'w'), separators=(',', ':'))
+    print('%s: %d rows, %.2f MiB' % (os.path.basename(p), len(rr), os.path.getsize(p) / 1048576))
