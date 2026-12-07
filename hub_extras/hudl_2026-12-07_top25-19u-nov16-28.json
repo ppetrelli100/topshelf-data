@@ -1,0 +1,212 @@
+{
+ "batch": "hudl_2026-12-07_top25-19u-nov16-28",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-07 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2296694": {
+   "date": "2026-11-20",
+   "competition": "USA Hockey 19U",
+   "home": "Chicago Mission 19U AAA",
+   "away": "Bishop Kearney Selects 19U AAA",
+   "hs": 1,
+   "as": 2
+  },
+  "2296853": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Gilmour Academy Lancers",
+   "away": "Pittsburgh Penguins Elite 19U Girls",
+   "hs": 2,
+   "as": 7
+  },
+  "2296893": {
+   "date": "2026-11-20",
+   "competition": "NAHA Labor Day Tournament U19",
+   "home": "Bishop Kearney Selects 19U AAA",
+   "away": "HS Northwood School Huskies",
+   "hs": 1,
+   "as": 5
+  },
+  "2296979": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Gilmour Academy Lancers",
+   "away": "Pittsburgh Penguins Elite 19U Girls",
+   "hs": 2,
+   "as": 3
+  },
+  "2297162": {
+   "date": "2026-11-20",
+   "competition": "USA Hockey 19U",
+   "home": "Philadelphia Jr. Flyers 19U AAA",
+   "away": "Team Illinois 19U AAA",
+   "hs": 0,
+   "as": 3
+  },
+  "2297164": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "London Devilettes",
+   "away": "Team Illinois 19U AAA",
+   "hs": 1,
+   "as": 1
+  },
+  "2297166": {
+   "date": "2026-11-20",
+   "competition": "USA Hockey 19U",
+   "home": "Team Illinois 19U AAA",
+   "away": "Belle Tire 19U AAA",
+   "hs": 2,
+   "as": 1
+  },
+  "2297179": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 19U",
+   "home": "NAHA White 19U AAA",
+   "away": "Bishop Kearney Selects 19U AAA",
+   "hs": 1,
+   "as": 2
+  },
+  "2297343": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 19U",
+   "home": "Little Caesars 19U AAA",
+   "away": "Milwaukee Jr. Admirals 19U Girls",
+   "hs": 3,
+   "as": 1
+  },
+  "2297357": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 19U",
+   "home": "Milwaukee Jr. Admirals 19U Girls",
+   "away": "Philadelphia Jr. Flyers 19U AAA",
+   "hs": 4,
+   "as": 5
+  },
+  "2297397": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Shattuck-St. Marys 19U Prep",
+   "away": "Bishop Kearney Selects 19U AAA",
+   "hs": 6,
+   "as": 0
+  },
+  "2297523": {
+   "date": "2026-11-22",
+   "competition": "NEGHL (W)",
+   "home": "East Coast Wizards 19U AAA",
+   "away": "Assabet Valley 19U AAA",
+   "hs": 3,
+   "as": 4
+  },
+  "2297647": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 19U",
+   "home": "Bishop Kearney Selects 19U AAA",
+   "away": "Connecticut Polar Bears 19U Major",
+   "hs": 2,
+   "as": 4
+  },
+  "2297649": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 19U",
+   "home": "Connecticut Polar Bears 19U Major",
+   "away": "Boston Americans 19U",
+   "hs": 1,
+   "as": 3
+  },
+  "2297903": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Little Caesars 19U AAA",
+   "away": "London Devilettes",
+   "hs": 4,
+   "as": 0
+  },
+  "2298650": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "OHA Mavericks Gold U22 AA",
+   "away": "Lovell Academy 19U AAA",
+   "hs": 0,
+   "as": 7
+  },
+  "2298656": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Lovell Academy Lions (Yellow) 19U",
+   "away": "OHA Mavericks Gold U22 AA",
+   "hs": 1,
+   "as": 3
+  },
+  "2300153": {
+   "date": "2026-11-28",
+   "competition": "Mass State Tournament",
+   "home": "Master's Academy International 19U",
+   "away": "East Coast Wizards 19U AAA",
+   "hs": 2,
+   "as": 3
+  },
+  "2300154": {
+   "date": "2026-11-27",
+   "competition": "Mass State Tournament",
+   "home": "East Coast Wizards 19U AAA",
+   "away": "NAHA White 19U AAA",
+   "hs": 3,
+   "as": 5
+  },
+  "2300999": {
+   "date": "2026-11-24",
+   "competition": "MAHA League Play",
+   "home": "Belle Tire 19U AAA",
+   "away": "HB Detroit 19U AAA",
+   "hs": 5,
+   "as": 0
+  }
+ }
+}
