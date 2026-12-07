@@ -1,0 +1,236 @@
+{
+ "batch": "hudl_2026-12-07_top25-16u-nov16-28",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-07 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2296703": {
+   "date": "2026-11-19",
+   "competition": "Friendly match",
+   "home": "Dallas Stars Elite Girls 16U T1",
+   "away": "Team Dallas 13U AAA",
+   "hs": 4,
+   "as": 5
+  },
+  "2296891": {
+   "date": "2026-11-20",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Chicago Mission 16U AAA",
+   "away": "Bishop Kearney Selects 16U",
+   "hs": 0,
+   "as": 1
+  },
+  "2296892": {
+   "date": "2026-11-21",
+   "competition": "NAHA Labor Day Tournament U16",
+   "home": "Bishop Kearney Selects 16U",
+   "away": "Shattuck St. Mary's 16U",
+   "hs": 6,
+   "as": 0
+  },
+  "2296928": {
+   "date": "2026-11-21",
+   "competition": "NAHA Labor Day Tournament U16",
+   "home": "Bishop Kearney Selects 16U",
+   "away": "NAHA Red 16U",
+   "hs": 3,
+   "as": 0
+  },
+  "2297175": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Bishop Kearney Selects 16U",
+   "away": "Connecticut Polar Bears 16U Major",
+   "hs": 3,
+   "as": 1
+  },
+  "2297433": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Milwaukee Jr. Admirals 16U Girls",
+   "away": "Little Caesars 16U AAA",
+   "hs": 0,
+   "as": 4
+  },
+  "2297545": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Boston Americans 16U AAA",
+   "away": "Bishop Kearney Selects 16U",
+   "hs": 0,
+   "as": 3
+  },
+  "2297637": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Shattuck St. Mary's 16U",
+   "away": "Connecticut Polar Bears 16U Major",
+   "hs": 3,
+   "as": 2
+  },
+  "2297638": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Chicago Mission 16U AAA",
+   "away": "Connecticut Polar Bears 16U Major",
+   "hs": 1,
+   "as": 2
+  },
+  "2297678": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Lovell Academy 16U AAA",
+   "away": "Nepean Wildcats U18 AA",
+   "hs": 9,
+   "as": 2
+  },
+  "2297680": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Lovell Academy 16U AAA",
+   "away": "Nepean Wildcats U18 AA",
+   "hs": 7,
+   "as": 0
+  },
+  "2297692": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Lovell Academy 16U AAA",
+   "away": "Nepean Wildcats U18 AA",
+   "hs": 7,
+   "as": 0
+  },
+  "2298268": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Dallas Stars Elite Girls 16U T1",
+   "away": "Texas Jr. Brahmas 16U A",
+   "hs": 2,
+   "as": 4
+  },
+  "2298269": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Dallas Stars Elite Girls 16U T1",
+   "away": "Texas Jr. Brahmas 16U A",
+   "hs": 1,
+   "as": 6
+  },
+  "2298685": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Team Illinois 16U AAA",
+   "away": "Fox Motors 16U AAA",
+   "hs": 2,
+   "as": 1
+  },
+  "2298688": {
+   "date": "2026-11-21",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Team Illinois 16U AAA",
+   "away": "Philadelphia Jr. Flyers 16U",
+   "hs": 2,
+   "as": 1
+  },
+  "2298700": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Team Illinois 16U AAA",
+   "away": "Toronto Leaside Wildcats U18 AA",
+   "hs": 4,
+   "as": 0
+  },
+  "2298701": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Durham West Lightning U18 AA",
+   "away": "Team Illinois 16U AAA",
+   "hs": 2,
+   "as": 5
+  },
+  "2298988": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Durham West Lightning U18 AA",
+   "away": "Philadelphia Jr. Flyers 16U",
+   "hs": 0,
+   "as": 1
+  },
+  "2298992": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Durham West Lightning U18 AA",
+   "away": "Fox Motors 16U AAA",
+   "hs": 0,
+   "as": 1
+  },
+  "2298993": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Fox Motors 16U AAA",
+   "away": "Durham West Lightning U18 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2299427": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Little Caesars 16U AAA",
+   "away": "Toronto Leaside Wildcats U18 AA",
+   "hs": 3,
+   "as": 0
+  },
+  "2302063": {
+   "date": "2026-11-22",
+   "competition": "PIP Roc City Girls Fest",
+   "home": "Boston Americans 16U AAA",
+   "away": "Connecticut Polar Bears 16U Prep",
+   "hs": 4,
+   "as": 3
+  }
+ }
+}
