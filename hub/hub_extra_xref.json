@@ -1658,6 +1658,33 @@
    "status": "active"
   },
   {
+   "tpe_id": 178302,
+   "gid": "c3f51cd0-402c-5abd-a714-5235e4a0d451",
+   "batch": "2026-12-07 NEPSAC TPE games (Millbrook x2, Kent)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Millbrook School Mustangs (Prep) W",
+   "opponent": "Pomfret School Griffins W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178386,
+   "gid": "ed68a7d2-7ece-594f-be94-a715fdee2261",
+   "batch": "2026-12-07 NEPSAC TPE games (Millbrook x2, Kent)",
+   "game_date": "2026-12-02",
+   "tracked_team": "Millbrook School Mustangs (Prep) W",
+   "opponent": "Taft School Rhinos W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178414,
+   "gid": "21cfddda-da21-53ff-a56a-64206867257a",
+   "batch": "2026-12-07 NEPSAC TPE games (Millbrook x2, Kent)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Berkshire School Bears W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
    "tpe_id": 176808,
    "gid": "6d6f890f-1629-514c-b4c5-952720713088",
    "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
