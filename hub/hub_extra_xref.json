@@ -1658,6 +1658,2562 @@
    "status": "active"
   },
   {
+   "tpe_id": 176808,
+   "gid": "6d6f890f-1629-514c-b4c5-952720713088",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Central Rockets (Kelowna) U15 A",
+   "opponent": "North Novas Salmon Arm U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175514,
+   "gid": "65ef6ba0-03c7-5e78-8733-bbc7f1385f16",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Rosemount High School Irish",
+   "opponent": "Farmington High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176327,
+   "gid": "c6115a19-b69d-56e7-8efc-e53fcd27ff21",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Edge School Mountaineers U18 Prep",
+   "opponent": "Delta Hockey Academy Black U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158964,
+   "gid": "33c4f907-c594-5959-8dd8-ce51785f8375",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Northern Capitals U18",
+   "opponent": "Greater Vancouver Comets U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167896,
+   "gid": "eb4cc740-aef9-5a0c-a53a-5c692fb9bb03",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Laval-Montreal Amazones M18",
+   "opponent": "Mauricie CDQ Stars 55 M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175484,
+   "gid": "71261849-afd7-5c10-ab2a-13025e822d33",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-16",
+   "tracked_team": "Northfield High School Raiders",
+   "opponent": "Lakeville North High School Panthers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177518,
+   "gid": "a92f7638-38cc-5920-815a-9c675f72e3fe",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Vermont Catamounts",
+   "opponent": "St. Cloud State Huskies",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177519,
+   "gid": "64f88c52-8c51-508d-95ce-4095cbc266d1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Vermont Catamounts",
+   "opponent": "St. Cloud State Huskies",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175546,
+   "gid": "7bfb9785-45f9-5fe9-99e0-25cc97593ccd",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Lakeville North High School Panthers",
+   "opponent": "Shakopee High School Sabres",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175499,
+   "gid": "ad7e133f-628e-5b5e-9df5-f5a25f61d3eb",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Lakeville North High School Panthers",
+   "opponent": "Woodbury High School Royals",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177449,
+   "gid": "51157de1-8c8a-551a-b88c-d3f194719d6e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Roseville-Mahtomedi HS Marauders",
+   "opponent": "East Ridge High School Raptors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179061,
+   "gid": "6480f4bd-6a47-577d-8007-24294f77b501",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Saskatoon Comet Chargers U15 AA",
+   "opponent": "North West Sharks U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172501,
+   "gid": "0d3a309e-165d-517c-8df1-43cfd95e406e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Notre Dame Hounds U18 AA",
+   "opponent": "Lumsden Bethune Lynx U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179125,
+   "gid": "d6176ef4-2648-5a49-8139-e7916d4b0934",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Fraser Valley Rush U18",
+   "opponent": "Barrie Sharks U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179134,
+   "gid": "1c4b2dbd-864e-5ea8-a2eb-42b399c10077",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Etobicoke Jr. Dolphins U22",
+   "opponent": "Stanstead College Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177038,
+   "gid": "7cb2a347-44b3-5ab9-91d1-fdd0625e3bc4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "West Kootenay (Greater Trail) Wildcats U18 A",
+   "opponent": "Prince George Capitals U18 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177042,
+   "gid": "2c9863b3-77e5-5b08-b733-29e150424afe",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Parkland Phoenix U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177563,
+   "gid": "494f2d4a-7933-5d94-bc28-45060790d13c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "West Dundee Leafs U19",
+   "opponent": "Notre Dame Hounds U19 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172496,
+   "gid": "7c20c501-59bd-59c5-bf18-9f2c0614ffb6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Parkland Phoenix U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163227,
+   "gid": "a3eed5ea-b966-523f-b14b-a7bc842929a2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "SAHA U18 Prep",
+   "opponent": "Edge School Mountaineers U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163226,
+   "gid": "a3c70046-2064-55dd-a368-b5f6c07d20d4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Shawnigan Lake School U18 Prep",
+   "opponent": "North Shore Warriors U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163229,
+   "gid": "7bb732ff-8f5f-55b5-a906-f80cc7df7c0b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Balmoral Hall Blazers (Prep)",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163231,
+   "gid": "59cd79ed-7e36-5857-9d29-1a86f58adc0f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163233,
+   "gid": "ebfd51fd-d54f-513e-83e5-0138971294f3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Edge School Mountaineers U18 Prep",
+   "opponent": "SAHA U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163234,
+   "gid": "40cae655-5520-57d5-8dd3-32ed335002a1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "OHA Penticton U18 Prep",
+   "opponent": "Rink Hockey Academy Kelowna U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177070,
+   "gid": "d4365632-d68d-5a54-bdfd-7a74af85d82c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Glenview Stars U19 (Red)",
+   "opponent": "Minnesota Ice Cougars U19 (Willys)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163235,
+   "gid": "94d03979-1388-5ce1-b92f-d2ca210cef3d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Edge School Mountaineers U18 Prep",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163230,
+   "gid": "94c3bbab-dda3-550e-be72-69e6f387e27a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163237,
+   "gid": "58badcac-774a-5081-95e3-c6964ed0edef",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "SAHA U18 Prep",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175549,
+   "gid": "4f47a343-c140-5fa3-bbd1-217a3293cf8f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Edina High School Hornets",
+   "opponent": "Farmington High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175553,
+   "gid": "2b369ab3-2fb3-5076-b8f3-8541240bd5c1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Orono High School Spartans",
+   "opponent": "Proctor-Hermantown HS Mirage",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177060,
+   "gid": "35e22cb3-0b16-5020-992b-18f5c0343d0b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Richelieu (CCL) Remparts M15",
+   "opponent": "Laurentides-Lanaudiere Etoiles M15",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177077,
+   "gid": "31625314-5f21-5c6b-a2cc-bf56068b39d5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "North West Sharks U15 AA",
+   "opponent": "North East Aces U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163236,
+   "gid": "280caf19-c24d-5924-b0d4-c864188d832a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Calgary IHA U18 Prep",
+   "opponent": "Edge School Mountaineers U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177068,
+   "gid": "497a9749-2aee-5cb3-b80d-9c70ba222e78",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Aurora Hockey Club U19",
+   "opponent": "Minnesota Ice Cougars U19 (Willys)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177488,
+   "gid": "fe7f028a-16a4-5720-957d-07cb4a2063b2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Roseville-Mahtomedi HS Marauders",
+   "opponent": "Cretin-Derham Hall HS Raiders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178079,
+   "gid": "2d4ddb7e-4cac-5717-a452-ff632c0256cc",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Edina Hornets U15 A (Green)",
+   "opponent": "Wayzata Trojans U15 A (Blue)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178082,
+   "gid": "9ba8db3a-aa1e-5c46-9c25-898ba1f68a29",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Stillwater Ponies U15 A",
+   "opponent": "Moorhead Spuds U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179133,
+   "gid": "4ac3e1da-1907-51f4-a356-cf06bc6e56af",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "OHA Penticton U18 Prep",
+   "opponent": "Fort Erie International Academy Falcons U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178025,
+   "gid": "691e1bb7-f5be-50a9-bc32-34d969796480",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-25",
+   "tracked_team": "Edina Hornets U15 A (Green)",
+   "opponent": "Centennial-Spring Lake Park Cougars U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176329,
+   "gid": "06bcf8ab-be8a-5277-8710-63acc806c6db",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "OHA Edmonton U18 Prep",
+   "opponent": "Shawnigan Lake School U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177058,
+   "gid": "1c3a63a0-d7da-5144-8b8d-c48eb477672a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Western Prairie Klippers U22",
+   "opponent": "Outlook Mainline Ice Hawks U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173414,
+   "gid": "8303c36d-2816-5fb8-954d-0896413cec9f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Maine Black Bears",
+   "opponent": "New Hampshire Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173413,
+   "gid": "7406568a-048f-59b0-a951-d47c488f89d9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "New Hampshire Wildcats",
+   "opponent": "Holy Cross Crusaders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173415,
+   "gid": "1a05077c-765a-5595-b5af-98fe386a8b8b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Maine Black Bears",
+   "opponent": "New Hampshire Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177067,
+   "gid": "4a5cb9ce-ffe4-5340-a47b-6f75f240b206",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Minnesota Ice Cougars U19 (Willys)",
+   "opponent": "Glenview Stars U16 (Red)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178081,
+   "gid": "742aacf3-8e99-5e2a-bb0e-52e57980fd35",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Minnetonka Skippers U15 A",
+   "opponent": "Moorhead Spuds U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177560,
+   "gid": "3aa59f9b-7a1e-53e8-a53e-3c8351d012ab",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Notre Dame Hounds U19 (Prep)",
+   "opponent": "Badger City U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177522,
+   "gid": "1ab70c6b-f8a0-589c-8d25-81b51172b793",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Stanstead College Spartans",
+   "opponent": "LHEQ All-Stars M18 (Pro. Enrichi)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166643,
+   "gid": "b73ac116-49d5-5a85-ba05-53aa3e5f3603",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Kingston Jr. Ice Wolves U22",
+   "opponent": "Etobicoke Jr. Dolphins U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166645,
+   "gid": "348293b8-29a0-5a52-a678-f97c00a41619",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Ontario Hockey Academy U22 (Tardiff)",
+   "opponent": "Etobicoke Jr. Dolphins U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163222,
+   "gid": "6c7490eb-3705-593f-a0b4-f7c10237f34d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Rink Hockey Academy Kelowna U18 Prep",
+   "opponent": "North Shore Warriors Orange U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177179,
+   "gid": "3fa73aae-7e30-5098-a54e-c82ca950757b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-16",
+   "tracked_team": "Osseo Maple Grove U15 A (Black)",
+   "opponent": "Edina Hornets U15 A (Green)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163221,
+   "gid": "5c3aafb6-c3ea-58aa-b196-c1c2a6b2ee59",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "North Shore Warriors U18 Prep",
+   "opponent": "Delta Hockey Academy Black U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177182,
+   "gid": "eae562b0-419f-53e2-bec6-16b01ce2dfb9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Cretin-Derham Hall HS Raiders",
+   "opponent": "Roseville-Mahtomedi HS Marauders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177184,
+   "gid": "09b6592c-24d1-510e-981b-166258f43f5b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "White Bear Lake Area HS Bears",
+   "opponent": "Roseville-Mahtomedi HS Marauders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178125,
+   "gid": "fb5cea3e-a31e-5ba0-b862-2dc3603dc501",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "College Charles-Lemoyne Dynamiques M15 D1 R",
+   "opponent": "Ecole Riviere-du-Loup Sphinx M15 D1 R",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177183,
+   "gid": "8b34c740-cf8b-50c0-8288-30715745c126",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "North Wright County HS River Hawks",
+   "opponent": "Roseville-Mahtomedi HS Marauders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163223,
+   "gid": "5f0896fd-89bc-5501-89cd-8283d4f52559",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172497,
+   "gid": "e080499f-dc66-52b5-b9ec-b62d63e21130",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Notre Dame Hounds U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163224,
+   "gid": "f2913844-5448-5c61-b97b-f6e4d2db6e56",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Balmoral Hall Blazers (Prep)",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175486,
+   "gid": "ff49f999-700b-5aa1-aee6-47a809196199",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Prior Lake High School Lakers",
+   "opponent": "Eden Prairie High School Eagles",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175489,
+   "gid": "97f354dc-794b-514d-a057-ef96bfa0c882",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "New Ulm High School Eagles",
+   "opponent": "Litchfield Dassel-Cokato HS Dragons",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178080,
+   "gid": "c12611b1-6a9a-5e91-adcd-a66557373fe6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Edina Hornets U15 A (Green)",
+   "opponent": "Alexandria Cardinals U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178083,
+   "gid": "27d2ec4c-e10f-57c6-8b8f-251805d568f9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Osseo Maple Grove U15 A (Black)",
+   "opponent": "Moorhead Spuds U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176167,
+   "gid": "badaa013-3887-5a39-ba38-6df3ef1a8ad1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Rogers-Blaine U15 A",
+   "opponent": "Andover Huskies U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177562,
+   "gid": "3effda52-a973-5383-a543-6d784cebd41b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Notre Dame Hounds U19 (Prep)",
+   "opponent": "Nashville Jr. Predators U19 T2",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178164,
+   "gid": "1d189c34-d1b9-57d6-bd90-f10d74d61f2d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Lumsden Bethune Lynx U15 AA",
+   "opponent": "Notre Dame Hounds U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173298,
+   "gid": "7e99195c-e6d1-5efd-bfad-d87ac111042f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Penticton South Zone Knights U15 A",
+   "opponent": "North Novas Salmon Arm U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178158,
+   "gid": "5a934323-d83c-5913-9d88-c58f678d35bb",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "North West Sharks U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176325,
+   "gid": "ab59563c-9ac0-5414-87ac-a4d6d526a5d9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Balmoral Hall Blazers (Prep)",
+   "opponent": "North Shore Warriors Orange U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176343,
+   "gid": "0a8dde41-84b5-5b6f-968c-356b83847082",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep",
+   "opponent": "OHA Penticton U18 Prep Black",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176344,
+   "gid": "ed04236d-a3bc-5aa8-91ed-0cd62f26658d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Balmoral Hall Blazers (Prep)",
+   "opponent": "Delta Hockey Academy Black U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176346,
+   "gid": "891b4cad-39b0-5291-ac99-b4e6661bb292",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Northern Alberta Xtreme U18 Prep",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176341,
+   "gid": "7e87c5c7-e0f7-5db2-b8c2-a64a45b67dcd",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Shawnigan Lake School U18 Prep",
+   "opponent": "Fairmont Prep Warriors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176342,
+   "gid": "c7794a7c-64c1-509d-95ce-8d2bfbe9eca6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "OHA Penticton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176345,
+   "gid": "ede83e2f-ec71-526f-a18a-079a51c6ab60",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "SAHA U18 Prep",
+   "opponent": "Delta Hockey Academy Green U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176347,
+   "gid": "80e30547-2943-5f9f-a61c-0472d5aec876",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "OHA Edmonton U18 Prep",
+   "opponent": "Rink Hockey Academy Kelowna U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176155,
+   "gid": "fc30cd8b-e5a9-5b1a-8db3-d7556db54cec",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-16",
+   "tracked_team": "Andover Huskies U15 A",
+   "opponent": "Buffalo Bison U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178178,
+   "gid": "ac2c2c51-0cab-5785-9d56-326fe98a4e2b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Osseo Maple Grove U15 A (Black)",
+   "opponent": "Edina Hornets U15 A (Green)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176166,
+   "gid": "7023f4fd-9db9-5e79-9608-3766f2010b98",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Buffalo Bison U15 A",
+   "opponent": "Andover Huskies U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177200,
+   "gid": "393acc6d-641e-5316-a4e6-f641c3cb02f7",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "Duluth HS Northern Stars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172498,
+   "gid": "45f681ae-adb8-5dcf-b7bd-050a9cf0a80a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Notre Dame Hounds U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176338,
+   "gid": "c28320cc-fc62-51c3-b12a-0bab76404d4e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "OHA Penticton U18 Prep",
+   "opponent": "Calgary IHA U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176328,
+   "gid": "af933182-7798-5457-bbbc-9892cb3da2c8",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Northern Alberta Xtreme U18 Prep",
+   "opponent": "OHA Penticton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163228,
+   "gid": "0542d745-ca15-5854-a05d-4a25431ba374",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "opponent": "North Shore Warriors Orange U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163225,
+   "gid": "8c2e86f5-0295-5d77-90b2-13620b3066c6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176407,
+   "gid": "22891454-9afa-5404-9196-21b09fc3d806",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Edmonton Jr. Ooks U19",
+   "opponent": "Cegep Granby Indigo",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173299,
+   "gid": "116060c4-3cfd-5688-8f9a-ff1fc11e1e7d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Williams Lake Timberwolves U15 A",
+   "opponent": "Penticton South Zone Knights U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177521,
+   "gid": "34d070e1-f0b5-506f-9267-87d06ac1c6e8",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Providence Friars",
+   "opponent": "Brown University Bears",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176987,
+   "gid": "bb5aec27-479e-5fb5-9a69-47423b833322",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "West Kootenay (Greater Trail) Wildcats U18 A",
+   "opponent": "Prince George Capitals U18 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172817,
+   "gid": "832f5e82-50a7-532f-b6d3-6fb5f3beb2ff",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Parkland Fire U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173297,
+   "gid": "19a6659f-a57c-5e0a-b1c8-f46eb5e176b5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Penticton South Zone Knights U15 A",
+   "opponent": "North Novas Salmon Arm U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163232,
+   "gid": "06b9ca5e-f4c7-55f3-85ca-037761a6d6ed",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "opponent": "North Shore Warriors Orange U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158967,
+   "gid": "780ca6f3-d5d9-5af2-82b7-d61e164f9cb4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Fraser Valley Rush U18",
+   "opponent": "Northern Capitals U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158963,
+   "gid": "e18e882b-463b-5e3d-82db-25018a7c4c0c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Vancouver Island Seals U18",
+   "opponent": "Fraser Valley Rush U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158966,
+   "gid": "238df690-e709-5b5e-a770-11349eea8317",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Vancouver Island Seals U18",
+   "opponent": "Fraser Valley Rush U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158969,
+   "gid": "f7d90ad0-307d-5c9f-8e57-24a7ee97e817",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Fraser Valley Rush U18",
+   "opponent": "Northern Capitals U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158970,
+   "gid": "f68c4f6d-b675-5732-992b-5bdc43cd54ce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Vancouver Island Seals U18",
+   "opponent": "Greater Vancouver Comets U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158972,
+   "gid": "2e2f6739-c25c-555a-8353-41517dd43971",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Northern Capitals U18",
+   "opponent": "Thompson-Okanagan Lakers U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178280,
+   "gid": "ca1953dc-b058-5b77-80cd-1c480d061d9f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Team Alaska U16",
+   "opponent": "Anchorage North Stars U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176680,
+   "gid": "d02dc514-6336-5dd8-9eef-a4870a2cf315",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Stanstead College Spartans U16 (Prep)",
+   "opponent": "College Bourget Voltigeurs U16 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159940,
+   "gid": "6ef8308b-d60b-56ec-a82c-9f176125c591",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Langley Leafs U14",
+   "opponent": "Cowichan Valley Ravens U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159942,
+   "gid": "b41d19d5-e4ce-5a29-865a-f60fa53bf891",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Edmonton Jr. Ooks U14",
+   "opponent": "Calgary Glaciers U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159939,
+   "gid": "fcdedb00-e988-5c53-a0fa-eb0c2f4925a0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Peace Country North Stars U14",
+   "opponent": "Lloydminster Jr. Rustlers U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159941,
+   "gid": "40f293bf-67c4-5068-affb-4aebe4d10a7b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Peace Country North Stars U14",
+   "opponent": "Bow Valley Nationals U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159943,
+   "gid": "ce147a9c-c047-5244-be8b-c720dca8a8e2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Calgary Glaciers U14",
+   "opponent": "Bow Valley Nationals U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159947,
+   "gid": "d8c678f2-5747-5136-84f8-96791dad55a7",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Vancouver Aeros U14",
+   "opponent": "Cowichan Valley Ravens U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159944,
+   "gid": "19d0b7e2-53f7-5aa7-89e8-93922df18f1a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Cowichan Valley Ravens U14",
+   "opponent": "Langley Leafs U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159946,
+   "gid": "ae240ae3-41c1-527d-b99c-e48c6c065762",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Calgary Glaciers U14",
+   "opponent": "Peace Country North Stars U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159945,
+   "gid": "87967202-88b6-5be2-b6ae-33c3940881ae",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Bow Valley Nationals U14",
+   "opponent": "Edmonton Jr. Ooks U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175509,
+   "gid": "b57ee88a-c171-504b-8c56-fb09197fb503",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Blaine HS Bengals",
+   "opponent": "Dodge County High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176323,
+   "gid": "ef7a8444-87f9-5bb9-a74b-a09aeef2becc",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "Delta Hockey Academy Green U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160126,
+   "gid": "0039be12-802c-57b8-a9db-1d79ca69058c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Edmonton Jr. Ooks U16",
+   "opponent": "Calgary Glaciers U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160123,
+   "gid": "056baee4-b63f-5431-896f-596cdefe047d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Lloydminster Jr. Rustlers U16",
+   "opponent": "Calgary Glaciers U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160125,
+   "gid": "35297a8c-f08d-5b09-b00a-61e30c85b7e7",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Calgary Glaciers U16",
+   "opponent": "Edmonton Jr. Ooks U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160124,
+   "gid": "3ddb063b-87c4-58e9-a1f9-950ecc8128a9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Tri-City Express HC U16",
+   "opponent": "Langley Leafs U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160127,
+   "gid": "9f96e189-86cc-5388-9856-80f7d4d4598f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Vancouver Aeros U16",
+   "opponent": "Langley Leafs U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160128,
+   "gid": "056104e4-dc7f-5529-b5ef-d532723d42b0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Lloydminster Jr. Rustlers U16",
+   "opponent": "Angels Pro Hockey U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160131,
+   "gid": "6b39c4ab-7f6b-541e-b44c-3fdb767c56b0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Sask Phantoms Hockey U16",
+   "opponent": "Angels Pro Hockey U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160130,
+   "gid": "ebf144a1-3e62-5292-9e9a-a1955871e73e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Purcell Hockey Academy U16",
+   "opponent": "Langley Leafs U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160129,
+   "gid": "a8e42b41-97f7-54d9-a48c-9785a7c312ed",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Aurora Hockey Club U16",
+   "opponent": "Sask Phantoms Hockey U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160134,
+   "gid": "d8d967bf-f4a6-524d-b7e3-51d3b990820d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Lloydminster Jr. Rustlers U16",
+   "opponent": "Aurora Hockey Club U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160135,
+   "gid": "2fa3e6a1-8d8f-5f5e-9de8-1148e9968169",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Vancouver Aeros U16",
+   "opponent": "Tri-City Express HC U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160136,
+   "gid": "847f5f4e-042b-5828-a089-1fe9e6571cb6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Langley Leafs U16",
+   "opponent": "Purcell Hockey Academy U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160133,
+   "gid": "e39f2687-c880-5a8e-85be-958c32f6b7a1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Angels Pro Hockey U16",
+   "opponent": "Lloydminster Jr. Rustlers U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160139,
+   "gid": "ef22d947-9484-5534-8115-65b67377060b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Purcell Hockey Academy U16",
+   "opponent": "Langley Leafs U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160191,
+   "gid": "fabdf61c-0613-5079-a142-4536adfbd6d9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Victoria HA U16 AA",
+   "opponent": "Manitoba Mavericks U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160192,
+   "gid": "1edb6a1f-b6ac-5948-b391-41c07ce9e63f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Victoria HA U16 AA",
+   "opponent": "Manitoba Mavericks U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160193,
+   "gid": "484cf88a-15e6-5393-a0d9-9be070b3c68b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Calgary Glaciers U16 AA",
+   "opponent": "Angels Pro Hockey U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160196,
+   "gid": "1397aa03-e62c-5cbf-af10-89773b63dbe0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Manitoba Mavericks U16 AA",
+   "opponent": "Victoria HA U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160247,
+   "gid": "8c8938dd-540a-5bfd-92ef-d89908556115",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Purcell Hockey Academy U19 (Green)",
+   "opponent": "Purcell Hockey Academy U19 (Gold)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160248,
+   "gid": "46075e29-2573-5fa5-bbfa-7476ebc01a09",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Bow Valley Nationals U19",
+   "opponent": "Edmonton Jr. Ooks U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160251,
+   "gid": "1a1fc971-ea37-5b65-adfa-ac19346bd8e4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Edmonton Jr. Ooks U19",
+   "opponent": "Bow Valley Nationals U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160246,
+   "gid": "4a54e98d-5df0-5d7a-b3fb-b01c20815b8d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Calgary Glaciers U19",
+   "opponent": "Edmonton Jr. Ooks U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160250,
+   "gid": "312367d9-dd1a-5834-8fc4-882adf584b36",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Aurora Hockey Club U19",
+   "opponent": "Calgary Glaciers U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160253,
+   "gid": "7294675c-edbc-5da7-be6c-a93517f6c6d2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Langley Leafs U19",
+   "opponent": "Purcell Hockey Academy U19 (Green)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160252,
+   "gid": "6a582429-3323-5ce2-b46e-04808d01f33e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Purcell Hockey Academy U19 (Gold)",
+   "opponent": "Langley Leafs U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160254,
+   "gid": "17226975-d12a-5523-9185-2661733e041a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Langley Leafs U19",
+   "opponent": "Purcell Hockey Academy U19 (Gold)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176326,
+   "gid": "ae45087e-bb96-58e6-a071-04d1b8e850e3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Calgary IHA U18 Prep",
+   "opponent": "OHA Penticton U18 Prep Black",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160319,
+   "gid": "478bfe19-1675-5817-a466-4531cfaf7ab8",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Angels Pro Hockey U14 AA",
+   "opponent": "Calgary Glaciers U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160317,
+   "gid": "3580d621-9ebb-5d4c-8174-73ed67f44fce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Bow Valley Nationals U14 AA",
+   "opponent": "Angels Pro Hockey U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160318,
+   "gid": "f58d4a40-9626-5de8-91de-5447458bed4e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Angels Pro Hockey U14 AA",
+   "opponent": "Calgary Glaciers U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160321,
+   "gid": "448fbb91-3a14-5568-b1d5-52fe406da615",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Vancouver Aeros U14 AA",
+   "opponent": "Langley Leafs U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160320,
+   "gid": "3103d17d-c4d8-50d1-bb5c-7ca2b4d2795a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Bow Valley Nationals U14 AA",
+   "opponent": "Angels Pro Hockey U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160322,
+   "gid": "3a55fbc1-d9e4-50c2-b6f5-ea332c1e172f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Langley Leafs U14 AA",
+   "opponent": "Vancouver Aeros U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160323,
+   "gid": "452c3a4a-0e94-5834-8ebf-ea5d3bfa6f9e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Calgary Glaciers U14 AA",
+   "opponent": "Bow Valley Nationals U14 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176404,
+   "gid": "ff53d7a6-0f58-58d0-9ce6-a94086e7b238",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Vancouver Aeros U14",
+   "opponent": "Langley Leafs U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173412,
+   "gid": "d41f3d22-faa9-5f5b-b5df-bbb9c9e8af83",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Holy Cross Crusaders",
+   "opponent": "New Hampshire Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176826,
+   "gid": "07e6b84c-d0d0-5b0d-b174-2225b20af1ce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Boston University Terriers",
+   "opponent": "Providence Friars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178344,
+   "gid": "731bf4ab-3d03-52e3-98c7-da5295779096",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "North Okanagan Novas U18 A",
+   "opponent": "Williams Lake Timberwolves U18 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175513,
+   "gid": "d7236838-01e4-5861-8576-5e59b7aa4a8e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Centennial-Spring Lake Park HS Cougars",
+   "opponent": "Holy Family Catholic HS Fire",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178355,
+   "gid": "719f624a-17e2-5afe-bf07-731058ec3bed",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Cloquet-Esko-Carlton HS Lumberjacks",
+   "opponent": "Hibbing-Chisholm HS Bluejackets",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175494,
+   "gid": "72aadc93-67a1-5012-b589-7b2f62c58f2f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Orono High School Spartans",
+   "opponent": "Breck High School Mustangs",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175537,
+   "gid": "927357b6-faad-5d4d-b32e-eabd030cba08",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Eden Prairie High School Eagles",
+   "opponent": "Holy Family Catholic HS Fire",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177487,
+   "gid": "6b1128a1-a192-5cb8-a180-4314f63f4260",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Forest Lake HS Rangers",
+   "opponent": "Roseville-Mahtomedi HS Marauders",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175535,
+   "gid": "f20b0994-be2a-5850-8581-bf6a27fdcabf",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Litchfield Dassel-Cokato HS Dragons",
+   "opponent": "Marshall HS Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175532,
+   "gid": "37835000-1a3f-5b6a-8c78-82dec35421fb",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Lakeville North High School Panthers",
+   "opponent": "North Wright County HS River Hawks",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175534,
+   "gid": "1ca09af7-281f-50e7-a486-7d7ae34a8cf3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Centennial-Spring Lake Park HS Cougars",
+   "opponent": "Elk River-Zimmerman HS Elks",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175505,
+   "gid": "0396c3d7-2b30-5832-b5cf-84b59b40b3e9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Minneapolis High School",
+   "opponent": "Blake High School Bears",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175498,
+   "gid": "071dd3e7-96be-5768-a2bb-eeb3a5e704ce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Northfield High School Raiders",
+   "opponent": "Dodge County High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175497,
+   "gid": "cf5781a2-2b10-5309-ae1a-bb866460b925",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Pine City Area HS Dragons",
+   "opponent": "Minneapolis High School",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175485,
+   "gid": "56a894ae-9bfe-5312-ad41-b61374df56ed",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Moorhead High School Spuds",
+   "opponent": "Alexandria Area HS Cardinals",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175504,
+   "gid": "6aea2779-030e-5f91-8de4-0036edf9ca39",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "Eden Prairie High School Eagles",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175487,
+   "gid": "dfe0e47e-f6ba-5df3-8d32-e9c1b7383d2f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "North Shore HS Storm",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175492,
+   "gid": "fbe6abc9-05a6-5bc8-ad99-950f331adb46",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "International Falls HS Broncos",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175495,
+   "gid": "5e168800-5f4b-5025-8d5b-a424e9336516",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Owatonna High School Huskies",
+   "opponent": "Farmington High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175488,
+   "gid": "43563e53-860d-53b1-a7b2-4f008e33e5c0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "North Wright County HS River Hawks",
+   "opponent": "Centennial-Spring Lake Park HS Cougars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175491,
+   "gid": "34c11d90-befa-5e00-a390-02dd51a7243f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Holy Family Catholic HS Fire",
+   "opponent": "Hutchinson High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175490,
+   "gid": "9893b4fc-6ae1-54b7-88df-67326ad5e1c4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Orono High School Spartans",
+   "opponent": "Marshall HS Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175525,
+   "gid": "c570b5d9-b667-53ea-80ea-074ec3b2a5df",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Northfield High School Raiders",
+   "opponent": "Mankato West HS Scarlets",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175519,
+   "gid": "201a24fa-e9e6-5c00-b4f0-cce23fe09133",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Lakeville South High School Cougars",
+   "opponent": "Eagan High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175518,
+   "gid": "50156dbc-c671-54f1-a26d-adb3c382c41d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Eden Prairie High School Eagles",
+   "opponent": "Hill-Murray School Pioneers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175516,
+   "gid": "80550187-6bdc-5221-87d0-da8bade1294c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Prior Lake High School Lakers",
+   "opponent": "Lakeville North High School Panthers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175523,
+   "gid": "cdd9e5aa-445d-5a3c-abab-b722e5398cc3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Farmington High School Tigers",
+   "opponent": "Shakopee High School Sabres",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175526,
+   "gid": "3972d8a8-a12b-5d72-a015-f7df4b2f3f68",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Hastings High School Raiders",
+   "opponent": "Eagan High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175528,
+   "gid": "af1c9ff4-bc67-59da-9f19-20cf420d8336",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "River Cities HS Blades",
+   "opponent": "Maple Grove HS Crimson",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175529,
+   "gid": "cb4df9df-ad37-5366-bb6e-05171f7a604e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Moorhead High School Spuds",
+   "opponent": "Warroad High School Warriors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175520,
+   "gid": "345f3005-8c81-523d-91e5-0f4dfd870770",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Maple Grove HS Crimson",
+   "opponent": "Benilde-St. Margarets School Red Knights",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175524,
+   "gid": "bbb05d12-1fc3-5a6f-b316-6c83653307c9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Holy Family Catholic HS Fire",
+   "opponent": "Rogers High School Royals",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175521,
+   "gid": "19a641d8-072f-5873-9ffc-05954ee6bbff",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Osseo-Park Center HS Co-op",
+   "opponent": "Centennial-Spring Lake Park HS Cougars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175527,
+   "gid": "45d39abb-b76f-5d2f-b524-31b3b39698a0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "Northern Lakes HS Lightning",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175517,
+   "gid": "074bb2a2-10fc-52e8-8084-a15c8bda86ce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Dodge County High School Wildcats",
+   "opponent": "Orono High School Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175515,
+   "gid": "e6a00b32-0d4b-5d5c-b566-7b0bf9a3df1f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Moorhead High School Spuds",
+   "opponent": "Crookston High School Pirates",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175522,
+   "gid": "2c449766-5323-5d74-9497-0171653e3199",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "River Lakes HS Stars",
+   "opponent": "Litchfield Dassel-Cokato HS Dragons",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175538,
+   "gid": "ec9f9aae-c7b2-5c3b-b6a5-d7f2abe15fa3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Lakeville South High School Cougars",
+   "opponent": "Farmington High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175542,
+   "gid": "7853203a-c8c1-56aa-b303-d8edea3f7ab4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Rogers High School Royals",
+   "opponent": "Maple Grove HS Crimson",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175533,
+   "gid": "c46cad1e-43ba-5ce2-acb7-0aa607cf8f9c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Blake High School Bears",
+   "opponent": "Dodge County High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175545,
+   "gid": "606cfec3-fe3e-5d9b-9c53-491438a225fc",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Northfield High School Raiders",
+   "opponent": "Orono High School Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175544,
+   "gid": "c7cd93f6-b745-5a0f-9ec3-5fcb05efe8c5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Waconia HS Wildcats",
+   "opponent": "Litchfield Dassel-Cokato HS Dragons",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175536,
+   "gid": "0d370a04-16d3-5f56-9823-a9d31e58ad87",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Eagan High School Wildcats",
+   "opponent": "Rosemount High School Irish",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175554,
+   "gid": "3f953d6d-6170-5173-ad71-7bb890edc893",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Maple Grove HS Crimson",
+   "opponent": "Hill-Murray School Pioneers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175540,
+   "gid": "9f208828-c3d1-55e5-a2dc-663857d61876",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Northfield High School Raiders",
+   "opponent": "Owatonna High School Huskies",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175539,
+   "gid": "855c4f21-c7ff-5c70-bd15-a10d5abf09d7",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Minneapolis High School",
+   "opponent": "Mounds View-Irondale HS Co-op",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175550,
+   "gid": "9d5563d7-ae05-5aa7-9b13-5406f25ec378",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Alexandria Area HS Cardinals",
+   "opponent": "Minnetonka High School Skippers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175551,
+   "gid": "e1f103b6-4219-50f2-875f-3c529811139b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Eden Prairie High School Eagles",
+   "opponent": "Benilde-St. Margarets School Red Knights",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175530,
+   "gid": "7838ce8c-44de-5cac-b5bc-6d56ae787d5c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Orono High School Spartans",
+   "opponent": "Minnetonka High School Skippers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175531,
+   "gid": "8af9658d-76e8-5fb0-a2a3-7309d4ecae71",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Brainerd-Little Falls HS Warriors",
+   "opponent": "Moorhead High School Spuds",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175552,
+   "gid": "87c98451-fd1f-53c7-8635-1d41a825d8e0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Hibbing-Chisholm HS Bluejackets",
+   "opponent": "Delano-Rockford High School Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175547,
+   "gid": "1bb5025f-bf84-5288-ba01-ef8370e37f77",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Albert Lea HS Tigers",
+   "opponent": "Minneapolis High School",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175555,
+   "gid": "ce9d961f-1946-588b-b9cb-f633bacade57",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Moorhead High School Spuds",
+   "opponent": "Elk River-Zimmerman HS Elks",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175791,
+   "gid": "63fdf4cf-72cd-5111-8972-51f4da480578",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Farmington High School JV Tigers",
+   "opponent": "Shakopee High School JV Sabres",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175800,
+   "gid": "17180ef3-fbbd-5f1b-b9f6-ef5d6606c2b8",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Northfield High School JV Raiders",
+   "opponent": "Orono High School JV Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175779,
+   "gid": "b55c004e-cc9b-5096-89b7-54763e92997b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Prior Lake High School JV Lakers",
+   "opponent": "Eagan High School JV Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175789,
+   "gid": "d486824e-da20-5d55-b560-f9f086fc1b33",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Dodge County High School JV Wildcats",
+   "opponent": "Orono High School JV Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175783,
+   "gid": "92c41c1b-148e-5c7a-8880-f2ca7e02a314",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Northfield High School JV Raiders",
+   "opponent": "Dodge County High School JV Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175778,
+   "gid": "22c72a76-f061-5688-9f07-4702520b2dce",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-17",
+   "tracked_team": "Holy Family Catholic HS JV Fire",
+   "opponent": "Orono High School JV Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175793,
+   "gid": "34474236-204f-5a5c-943b-9f5f4fc2c46c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Orono High School JV Spartans",
+   "opponent": "Minnetonka High School JV Skippers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175781,
+   "gid": "0f85f431-11ee-54a5-8725-c386575cf85a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Owatonna High School JV Huskies",
+   "opponent": "Farmington High School JV Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175787,
+   "gid": "d9ccb242-bb54-556b-9573-66214767cae4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Cloquet-Esko-Carlton HS JV Lumberjacks",
+   "opponent": "Orono High School JV Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175785,
+   "gid": "6dc52cca-0d74-5566-85cd-49378b5bf469",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Blaine High School JV Bengals",
+   "opponent": "Dodge County High School JV Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175788,
+   "gid": "a25bd26f-e140-5ca0-aeda-2e92ce9b52e7",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Rosemount High School JV Irish",
+   "opponent": "Farmington High School JV Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175786,
+   "gid": "44676597-c8e9-5cbb-9874-3078f33e23bd",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shakopee High School JV Sabres",
+   "opponent": "Eagan High School JV Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175790,
+   "gid": "e677b18b-f83b-5bef-b8e9-61a2162f275d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-24",
+   "tracked_team": "Lakeville South High School JV Cougars",
+   "opponent": "Eagan High School JV Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175784,
+   "gid": "223d4b28-7112-5b76-b93e-76289e61d7b0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Minneapolis High School JV",
+   "opponent": "Blake High School JV Bears",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175797,
+   "gid": "87fbb451-4950-5863-9b69-5b76e6bc2306",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-01",
+   "tracked_team": "Minneapolis High School JV",
+   "opponent": "Mounds View-Irondale HS JV Co-op",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175511,
+   "gid": "f7c5a7fa-25da-5ac7-ace6-92c5fd86d52e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shakopee High School Sabres",
+   "opponent": "Eagan High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175506,
+   "gid": "bcfbe98f-4290-5d54-bd51-a1196eac39a0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Pine City Area HS Dragons",
+   "opponent": "Litchfield Dassel-Cokato HS Dragons",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159936,
+   "gid": "9c8d78a8-01c1-5465-9ebf-77f34393590e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Edmonton Jr. Ooks U14",
+   "opponent": "Peace Country North Stars U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176339,
+   "gid": "cfffcd5a-783f-5308-b663-bc911bf048a5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "opponent": "Rink Hockey Academy Winnipeg U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175507,
+   "gid": "7751396a-119d-56f4-aa61-fe97ad6c2e19",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Andover HS Huskies",
+   "opponent": "Edina High School Hornets",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176333,
+   "gid": "dff8c301-8de9-5cfd-b13e-0b6f033fc148",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "OHA Penticton U18 Prep Black",
+   "opponent": "Fairmont Prep Warriors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167898,
+   "gid": "58ab6769-81b0-53a1-9b4e-b756cb3f947a",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Sherbrooke Harfangs M18",
+   "opponent": "Laurentides-Lanaudiere Etoiles M18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175512,
+   "gid": "fac58e3f-0124-5674-86e1-be66918e586e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Cloquet-Esko-Carlton HS Lumberjacks",
+   "opponent": "Orono High School Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176156,
+   "gid": "3540564f-ca8e-5a36-876c-50d312a03c1e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Andover Huskies U15 A",
+   "opponent": "Anoka-Champlin Park-Coon Rapids U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175510,
+   "gid": "f898e850-bdaf-5e44-8793-b4b1625d58d1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Minnetonka High School Skippers",
+   "opponent": "Moorhead High School Spuds",
+   "status": "active"
+  },
+  {
+   "tpe_id": 158965,
+   "gid": "c7b88fd9-6c18-578a-830a-3ad04e9b9e0b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Northern Capitals U18",
+   "opponent": "Greater Vancouver Comets U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175500,
+   "gid": "cd812fa4-21ac-5a9e-88e6-a531b774ded6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Grand Rapids-Greenway HS Lightning",
+   "opponent": "Eden Prairie High School Eagles",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161722,
+   "gid": "76a30078-f19d-5242-857b-485716c500c1",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Prince Albert Northern Bears U18",
+   "opponent": "Notre Dame Hounds U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161725,
+   "gid": "48828df9-df1b-5f58-a820-a7ae45caf53c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-22",
+   "tracked_team": "Prince Albert Northern Bears U18",
+   "opponent": "Notre Dame Hounds U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161735,
+   "gid": "e1b15787-1eac-5ae6-8889-9e5e0478a32b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Notre Dame Hounds U18",
+   "opponent": "Prince Albert Northern Bears U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176991,
+   "gid": "4f4cbad8-12b7-53c8-8801-925c32555e94",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Quad County Whitecaps U15",
+   "opponent": "Metro East Inferno U15",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178783,
+   "gid": "19349f17-57e2-56ec-a24a-0642ce467e28",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-02",
+   "tracked_team": "Mounds View Irondale U15 A",
+   "opponent": "Andover Huskies U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178784,
+   "gid": "f6955fbe-be35-5465-a4ec-4c18c8cb0787",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Grand Rapids-Greenway Lightning U15 A",
+   "opponent": "Andover Huskies U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178785,
+   "gid": "5ece4b33-c533-5ee9-822b-7b57bb1da555",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Andover Huskies U15 A",
+   "opponent": "Rogers-Blaine U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178786,
+   "gid": "cc107399-fef9-5f7d-95b1-8344a1073cdb",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-28",
+   "tracked_team": "Fargo Freeze U15 A",
+   "opponent": "Andover Huskies U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178787,
+   "gid": "d942caa9-aaa3-5f20-b2bb-9bd54d6cbb3c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-29",
+   "tracked_team": "Andover Huskies U15 A",
+   "opponent": "Fargo Angels U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178801,
+   "gid": "b8c03d57-2961-59b5-bcfe-b37ec413c9d9",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Ohio Blue Jackets U16",
+   "opponent": "Team Alaska U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178818,
+   "gid": "22e7b551-53d4-53a2-ac65-42b696d94224",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Holy Cross Crusaders",
+   "opponent": "Vermont Catamounts",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167614,
+   "gid": "09ccf6da-8cc1-59d0-a5af-3c7c965f6901",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-27",
+   "tracked_team": "Kingston Jr. Ice Wolves U22",
+   "opponent": "Windsor Southwest Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176324,
+   "gid": "b84a2e8a-3b04-5321-8660-6b25fcdf8d2f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178820,
+   "gid": "519ba8fe-759a-5d8e-b6a2-167d6d413c8b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Providence Friars",
+   "opponent": "Merrimack Warriors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178819,
+   "gid": "598f3ad1-1cd1-51c4-9cde-1e0e59548b4e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Holy Cross Crusaders",
+   "opponent": "Vermont Catamounts",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178821,
+   "gid": "ebab23c4-627f-55be-9421-3087d47bebc2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Merrimack Warriors",
+   "opponent": "Providence Friars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176824,
+   "gid": "c5de933e-5403-514c-a7f7-b2f9d7ab6522",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Vermont Catamounts",
+   "opponent": "UConn Huskies",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175541,
+   "gid": "0f12734c-760e-54df-af1d-dd19dd03c3d3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Bloomington Jefferson HS Jaguars",
+   "opponent": "Eagan High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175543,
+   "gid": "918cedd9-a0e0-517a-a3ba-12ba3f0a8370",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-03",
+   "tracked_team": "Farmington High School Tigers",
+   "opponent": "Centennial-Spring Lake Park HS Cougars",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178844,
+   "gid": "471f1932-d64d-56a2-85a6-32eadaece76c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Victoria HA U16 AA",
+   "opponent": "Sask Phantoms Hockey U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178845,
+   "gid": "035d4134-d563-56b1-9534-76bc7993be97",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Sask Phantoms Hockey U16 AA",
+   "opponent": "Victoria HA U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176337,
+   "gid": "2e981390-2bb9-5a59-a5f5-31989a025f9c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Delta Hockey Academy Black U18 Prep",
+   "opponent": "SAHA U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175501,
+   "gid": "e1fa5f5b-4fc4-5f76-a827-8746148cd560",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Proctor-Hermantown HS Mirage",
+   "opponent": "Maple Grove HS Crimson",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178846,
+   "gid": "4ea3c1a4-bc07-55e2-a3b0-26569c0ea5b5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Sask Phantoms Hockey U16 AA",
+   "opponent": "Victoria HA U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178852,
+   "gid": "7e951e00-7c6e-50fa-aa85-6076fa67f946",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Balmoral Hall Blazers (Prep)",
+   "opponent": "Kingston Jr. Ice Wolves U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178856,
+   "gid": "b8764340-a184-5aec-b221-cd929e71e1eb",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "OHA Edmonton U18 Prep",
+   "opponent": "Ridley College Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178865,
+   "gid": "dac42729-8a95-589e-a62e-a71005167703",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Ontario Hockey Academy U22 (Tardiff)",
+   "opponent": "Northwood School Huskies U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178864,
+   "gid": "26276287-e3e4-502e-b8ff-564dbabe9bc4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Fort Erie International Academy Falcons U22",
+   "opponent": "Rink Hockey Academy Winnipeg U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178873,
+   "gid": "1b7f9e3e-c2ce-5156-9dd1-5c39b2560a53",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Stanstead College Spartans",
+   "opponent": "Kingston Jr. Ice Wolves U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178876,
+   "gid": "a8439add-f46e-50b0-9ac8-c7344cdfeb09",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Rink Hockey Academy Kelowna U18 Prep",
+   "opponent": "Burlington Jr. Barracudas U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178880,
+   "gid": "00cb8057-99a8-5465-8f13-70a9bb21a5c2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Northwood School Huskies U19",
+   "opponent": "Ridley College Tigers",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178885,
+   "gid": "ac40bcae-542f-5253-b64d-3c7cb3fdee49",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Burlington Jr. Barracudas U22",
+   "opponent": "OHA Penticton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178907,
+   "gid": "e06f295c-7404-563e-a1da-c804cc21b7fd",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Greater Vancouver Comets U18",
+   "opponent": "Bluewater Hawks U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178911,
+   "gid": "4e2cca6d-cc7b-594b-a681-c0e00acd5596",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-05",
+   "tracked_team": "Barrie Sharks U18 AA",
+   "opponent": "Stanstead College Spartans U16 (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176335,
+   "gid": "57f92db7-44c8-5b1f-b2f0-e46a51141d8d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "North Shore Warriors U18 Prep",
+   "opponent": "Balmoral Hall Blazers (Prep)",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178895,
+   "gid": "87bbc2fb-766a-5260-8e2d-0dfd22904037",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Rink Hockey Academy Kelowna Red U18 Prep",
+   "opponent": "Bluewater Hawks U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176336,
+   "gid": "a6da5560-308a-560b-8611-799968efff15",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Delta Hockey Academy Green U18 Prep",
+   "opponent": "OHA Edmonton U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175780,
+   "gid": "de183ca7-9355-5249-9e68-e39f07939c4b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Orono High School JV Spartans",
+   "opponent": "Breck High School JV Mustangs",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176330,
+   "gid": "9dfcff1d-bfa4-5abf-8c96-f309dfcf9d87",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "North Shore Warriors U18 Prep",
+   "opponent": "Fairmont Prep Warriors",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178854,
+   "gid": "536a806a-8dbe-5eb8-874e-f9545669781c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep",
+   "opponent": "Bluewater Hawks U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175493,
+   "gid": "4307c8c6-cbae-509f-9dcc-11115b15501f",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Prior Lake High School Lakers",
+   "opponent": "Eagan High School Wildcats",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179037,
+   "gid": "b8f3a94f-911a-56b0-a812-6b5e274c526d",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Milwaukee Jr. Admirals U16",
+   "opponent": "Ohio Blue Jackets U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178861,
+   "gid": "d5207895-69b3-5352-a926-c37f32574b6c",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-12-04",
+   "tracked_team": "Etobicoke Jr. Dolphins U22",
+   "opponent": "Stanstead College Spartans",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176405,
+   "gid": "876db007-635f-546b-8bc7-3624b1b53c44",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Calgary (Spartan Academy) Phoenix U16 AA",
+   "opponent": "Angels Pro Hockey U16 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 159937,
+   "gid": "5d315034-4a97-503a-9c36-e2bf2d0ab228",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Peace Country North Stars U14",
+   "opponent": "Edmonton Jr. Ooks U14",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176409,
+   "gid": "6454d216-eb7d-501d-89f3-553a45123ca5",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Cegep Granby Indigo",
+   "opponent": "Edmonton Jr. Ooks U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176321,
+   "gid": "861db187-21e8-56bc-ae54-a6988ea7f2f4",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Calgary IHA U18 Prep",
+   "opponent": "North Shore Warriors Orange U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176322,
+   "gid": "7ed4e852-fe0a-5b2e-90bb-1ad2cb3056ae",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Edge School Mountaineers U18 Prep",
+   "opponent": "North Shore Warriors U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176340,
+   "gid": "c33e0bda-262e-56f0-a3f9-bbad782ca4e2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Rink Hockey Academy Kelowna U18 Prep",
+   "opponent": "Edge School Mountaineers U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175508,
+   "gid": "79d7d442-0756-5201-8bc5-d3f79a87daa6",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Duluth HS Northern Stars",
+   "opponent": "Maple Grove HS Crimson",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176334,
+   "gid": "82b47bf5-3581-5058-a495-460c1eaadea3",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Shawnigan Lake School U18 Prep",
+   "opponent": "Northern Alberta Xtreme U18 Prep",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168052,
+   "gid": "08f615b5-4cb4-5c40-89d5-b3e86d801a9b",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Burlington Jr. Barracudas U22",
+   "opponent": "Barrie Sharks U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175496,
+   "gid": "962ee05c-5bc1-5b0e-ac12-f82642c59b8e",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-19",
+   "tracked_team": "Minnetonka High School Skippers",
+   "opponent": "Andover HS Huskies",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176976,
+   "gid": "1074b0b2-b2d4-5c5c-ae94-12d5475d2ac0",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "Notre Dame Hounds U15 AA",
+   "opponent": "Saskatoon Comet Chargers U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 175502,
+   "gid": "ada21389-e652-583c-af26-d56619a976cf",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-20",
+   "tracked_team": "Holy Family Catholic HS Fire",
+   "opponent": "Moorhead High School Spuds",
+   "status": "active"
+  },
+  {
+   "tpe_id": 176332,
+   "gid": "170e34db-ef0f-597e-9fde-593ea3d705b2",
+   "batch": "2026-12-07 TPE broad pass Nov 16-Dec 6 (284 games)",
+   "game_date": "2026-11-21",
+   "tracked_team": "North Shore Warriors Orange U18 Prep",
+   "opponent": "Pilot Mound Hockey Academy U18 Prep",
+   "status": "active"
+  },
+  {
    "tpe_id": 178867,
    "gid": "5eea3217-b4dd-5feb-86b2-2cf2ec2c66ee",
    "batch": "2026-12-07 TPE top-25 pass Dec 4-6 (122 games)",
