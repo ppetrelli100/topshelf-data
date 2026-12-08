@@ -1,0 +1,49 @@
+{
+"batch": "2026-12-07 NEPSAC TPE games (Millbrook x2, Kent)",
+"source": "portal.tpeteam.com, captured 2026-12-07",
+"team_ids": {
+"Millbrook School Mustangs (Prep) W": 1768,
+"Pomfret School Griffins W": 1861,
+"Taft School Rhinos W": 1924,
+"Berkshire School Bears W": 1767,
+"Kent School Lions (Prep) W": 12200
+},
+"alias": {},
+"defaults": {},
+"roster_school": {
+"Millbrook School Mustangs (Prep) W": "Millbrook",
+"Pomfret School Griffins W": "Pomfret",
+"Taft School Rhinos W": "Taft",
+"Berkshire School Bears W": "Berkshire",
+"Kent School Lions (Prep) W": "Kent"
+},
+"games": [
+{
+"tpe_id": 178302,
+"date": "2026-11-20",
+"home": "Millbrook School Mustangs (Prep) W",
+"away": "Pomfret School Griffins W",
+"home_score": 0,
+"away_score": 3,
+"competition": "NE Prep W"
+},
+{
+"tpe_id": 178386,
+"date": "2026-12-02",
+"home": "Millbrook School Mustangs (Prep) W",
+"away": "Taft School Rhinos W",
+"home_score": 0,
+"away_score": 2,
+"competition": "NE Prep W"
+},
+{
+"tpe_id": 178414,
+"date": "2026-12-05",
+"home": "Berkshire School Bears W",
+"away": "Kent School Lions (Prep) W",
+"home_score": 3,
+"away_score": 1,
+"competition": "NE Prep W"
+}
+]
+}

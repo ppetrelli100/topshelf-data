@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T23:12:50.299Z",
+  "generated": "2026-12-06T19:12:44.157Z",
   "applied": [],
   "players": {
     "before": 13606,
@@ -7,63 +7,72 @@
   },
   "removed": [],
   "added": [],
-  "changedPlayers": 3,
-  "changedCells": 7,
+  "changedPlayers": 2,
+  "changedCells": 8,
   "fieldDiffs": {
-    "School": 3,
-    "Team": 2,
+    "Grad": 1,
     "City": 1,
-    "State": 1
+    "School": 1,
+    "Team": 2,
+    "College": 2,
+    "BirthYr": 1
   },
   "examples": [
     {
-      "pk": "hrubeniuk|ava",
-      "name": "Ava Hrubeniuk",
-      "field": "School",
-      "from": "RINK Hockey Academy Winnipeg",
-      "to": "RINK Kelowna"
-    },
-    {
-      "pk": "hrubeniuk|ava",
-      "name": "Ava Hrubeniuk",
-      "field": "Team",
+      "pk": "ermilio|lana",
+      "name": "Lana Ermilio",
+      "field": "Grad",
       "from": "",
-      "to": "RINK Kelowna"
+      "to": 2027
     },
     {
-      "pk": "miller|taylor",
-      "name": "Taylor Miller",
-      "field": "School",
-      "from": "Hill-Murray Varsity",
-      "to": "Hill-Murray HS"
-    },
-    {
-      "pk": "polonyi|petra",
-      "name": "Petra Polonyi",
+      "pk": "ermilio|lana",
+      "name": "Lana Ermilio",
       "field": "City",
-      "from": "Budapest, Hungary",
-      "to": "Budapest"
-    },
-    {
-      "pk": "polonyi|petra",
-      "name": "Petra Polonyi",
-      "field": "State",
       "from": "",
-      "to": "HUN"
+      "to": "Worcester"
     },
     {
-      "pk": "polonyi|petra",
-      "name": "Petra Polonyi",
+      "pk": "ermilio|lana",
+      "name": "Lana Ermilio",
       "field": "School",
       "from": "",
-      "to": "NAHA"
+      "to": "Grafton HS"
     },
     {
-      "pk": "polonyi|petra",
-      "name": "Petra Polonyi",
+      "pk": "ermilio|lana",
+      "name": "Lana Ermilio",
       "field": "Team",
       "from": "",
-      "to": "NAHA"
+      "to": "Minuteman Flames"
+    },
+    {
+      "pk": "ermilio|lana",
+      "name": "Lana Ermilio",
+      "field": "College",
+      "from": "",
+      "to": "Saint Anselm"
+    },
+    {
+      "pk": "helmers|zoe",
+      "name": "Zoe Helmers",
+      "field": "BirthYr",
+      "from": "",
+      "to": 2010
+    },
+    {
+      "pk": "helmers|zoe",
+      "name": "Zoe Helmers",
+      "field": "Team",
+      "from": "",
+      "to": "Midfairfield CT Stars"
+    },
+    {
+      "pk": "helmers|zoe",
+      "name": "Zoe Helmers",
+      "field": "College",
+      "from": "",
+      "to": "Holy Cross"
     }
   ]
 }

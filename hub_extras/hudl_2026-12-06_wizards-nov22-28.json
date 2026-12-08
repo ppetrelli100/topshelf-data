@@ -1,0 +1,84 @@
+{
+ "batch": "hudl_2026-12-06_wizards-nov22-28",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-06 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2297480": {
+   "date": "2026-11-22",
+   "competition": "NEGHL (W)",
+   "home": "East Coast Wizards 16U AAA",
+   "away": "Boston Jr. Eagles 16U AAA",
+   "hs": 3,
+   "as": 4
+  },
+  "2300151": {
+   "date": "2026-11-27",
+   "competition": "Mass State Tournament",
+   "home": "East Coast Wizards 16U AAA",
+   "away": "Assabet Valley 16U AAA",
+   "hs": 6,
+   "as": 0
+  },
+  "2301842": {
+   "date": "2026-11-28",
+   "competition": "Mass State Tournament",
+   "home": "East Coast Wizards 16U AAA",
+   "away": "Boston Americans 16U AAA",
+   "hs": 1,
+   "as": 0
+  },
+  "2301844": {
+   "date": "2026-11-28",
+   "competition": "Mass State Tournament",
+   "home": "Lovell Academy 16U",
+   "away": "East Coast Wizards 16U AAA",
+   "hs": 1,
+   "as": 2
+  }
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "batch": "hudl_2026-12-07_top25-14u-nov16-28",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-07 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2296712": {
+   "date": "2026-11-20",
+   "competition": "USA Hockey 14U (G)",
+   "home": "Team Illinois 14U AAA",
+   "away": "Philadelphia Jr Flyers 14U AAA",
+   "hs": 0,
+   "as": 4
+  },
+  "2297669": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Toronto Leaside Wildcats U15 AA",
+   "away": "Little Caesars 14U AAA",
+   "hs": 3,
+   "as": 2
+  },
+  "2297673": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Toronto Leaside Wildcats U15 AA",
+   "away": "Windy City Storm 14U AAA",
+   "hs": 1,
+   "as": 0
+  },
+  "2297687": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 14U (G)",
+   "home": "Team Illinois 14U AAA",
+   "away": "Windy City Storm 14U AAA",
+   "hs": 1,
+   "as": 0
+  },
+  "2297742": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Buffalo Jr. Sabres 14U AAA",
+   "away": "Guelph Jr. Gryphons U15 AA",
+   "hs": 7,
+   "as": 0
+  },
+  "2298177": {
+   "date": "2026-11-20",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Nepean Wildcats U15 AA",
+   "away": "Lovell Academy 14U AAA",
+   "hs": 1,
+   "as": 4
+  },
+  "2298178": {
+   "date": "2026-11-20",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Lovell Academy 14U AAA",
+   "away": "Nepean Wildcats U15 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2298289": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Chicago Mission 14U AAA",
+   "away": "Milwaukee Jr. Admirals 14U Girls",
+   "hs": 6,
+   "as": 0
+  },
+  "2298314": {
+   "date": "2026-11-20",
+   "competition": "Friendly match",
+   "home": "Little Caesars 14U AAA",
+   "away": "Milwaukee Jr. Admirals 14U Girls",
+   "hs": 3,
+   "as": 2
+  },
+  "2298319": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 14U (G)",
+   "home": "NY Dynamo 14U AAA",
+   "away": "Skaneateles Lakers 14U",
+   "hs": 1,
+   "as": 0
+  },
+  "2298321": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 14U (G)",
+   "home": "NY Dynamo 14U AAA",
+   "away": "Skaneateles Lakers 14U",
+   "hs": 3,
+   "as": 2
+  },
+  "2298351": {
+   "date": "2026-11-22",
+   "competition": "USA Hockey 14U (G)",
+   "home": "East Coast Wizards 14U AAA",
+   "away": "Bay State Breakers (Green) 14U",
+   "hs": 6,
+   "as": 0
+  },
+  "2298958": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Team Illinois 14U AAA",
+   "away": "North York Storm U15 AA",
+   "hs": 2,
+   "as": 0
+  },
+  "2299008": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Little Caesars 14U AAA",
+   "away": "North York Storm U15 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2301024": {
+   "date": "2026-11-21",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Nepean Wildcats U15 AA",
+   "away": "Lovell Academy 14U AAA",
+   "hs": 0,
+   "as": 1
+  }
+ }
+}

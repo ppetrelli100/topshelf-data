@@ -1,0 +1,700 @@
+{
+ "batch": "hudl_2026-12-07_top25-canada-u22-u18-u15-nov16-28",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-07 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2296014": {
+   "date": "2026-11-17",
+   "competition": "Hockey Canada 15U",
+   "home": "Brampton Canadettes U15 A",
+   "away": "Mississauga Hurricanes U15 A",
+   "hs": 0,
+   "as": 3
+  },
+  "2296509": {
+   "date": "2026-11-19",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Scarborough Sharks U15 AA",
+   "away": "Whitby Wolves U15 AA",
+   "hs": 0,
+   "as": 2
+  },
+  "2296553": {
+   "date": "2026-11-19",
+   "competition": "OWHA U18 AA",
+   "home": "North Halton Twisters U18 AA",
+   "away": "Cambridge Roadrunners U18 AA",
+   "hs": 0,
+   "as": 0
+  },
+  "2296732": {
+   "date": "2026-11-20",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Stoney Creek Sabres U15 AA",
+   "away": "Oakville Hornets U15 AA",
+   "hs": 1,
+   "as": 1
+  },
+  "2296742": {
+   "date": "2026-11-20",
+   "competition": "Hockey Canada 18U",
+   "home": "Brampton Canadettes U18 A",
+   "away": "Napanee Crunch U18 A",
+   "hs": 1,
+   "as": 0
+  },
+  "2296808": {
+   "date": "2026-11-20",
+   "competition": "Hockey Canada 18U",
+   "home": "Mississauga Hurricanes U18 A",
+   "away": "Brampton Canadettes U18 A",
+   "hs": 1,
+   "as": 4
+  },
+  "2296885": {
+   "date": "2026-11-20",
+   "competition": "OWHA U18 AA",
+   "home": "Etobicoke Dolphins U18 AA",
+   "away": "North Bay Jr. Lakers U18 AA",
+   "hs": 4,
+   "as": 3
+  },
+  "2296907": {
+   "date": "2026-11-20",
+   "competition": "OWHA U18 AA",
+   "home": "Markham Stouffville Stars U18 AA",
+   "away": "Central York Panthers U18 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2296912": {
+   "date": "2026-11-20",
+   "competition": "OWHA U18 AA",
+   "home": "Stoney Creek Sabres U18 AA",
+   "away": "Buffalo Jr. Sabres 16U AAA",
+   "hs": 4,
+   "as": 1
+  },
+  "2296923": {
+   "date": "2026-11-20",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Ottawa Jr. 67's U15 AA",
+   "away": "Ottawa Senators Womens Hockey Club U15 AA",
+   "hs": 1,
+   "as": 0
+  },
+  "2296975": {
+   "date": "2026-11-21",
+   "competition": "Hockey Canada 18U",
+   "home": "Thunder Bay Queens U18 A",
+   "away": "Etobicoke Dolphins U18 A",
+   "hs": 1,
+   "as": 3
+  },
+  "2297007": {
+   "date": "2026-11-21",
+   "competition": "OWHA U18 AA",
+   "home": "Waterloo Ravens U18 AA",
+   "away": "Guelph Jr. Gryphons U18 AA",
+   "hs": 3,
+   "as": 1
+  },
+  "2297020": {
+   "date": "2026-11-21",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Scarborough Sharks U15 AA",
+   "away": "Durham West Lightning U15 AA",
+   "hs": 0,
+   "as": 3
+  },
+  "2297074": {
+   "date": "2026-11-21",
+   "competition": "Hockey Canada 18U",
+   "home": "Markham-Stouffville Stars U18 A (G)",
+   "away": "Brampton Canadettes U18 A",
+   "hs": 1,
+   "as": 3
+  },
+  "2297076": {
+   "date": "2026-11-21",
+   "competition": "Hockey Canada 18U",
+   "home": "Brampton Canadettes U18 A",
+   "away": "Mississauga Hurricanes U18 A",
+   "hs": 2,
+   "as": 0
+  },
+  "2297178": {
+   "date": "2026-11-21",
+   "competition": "OWHA U18 AA",
+   "home": "North York Storm U18 AA",
+   "away": "Etobicoke Dolphins U18 AA",
+   "hs": 4,
+   "as": 3
+  },
+  "2297223": {
+   "date": "2026-11-21",
+   "competition": "Manitoba Female Hockey League",
+   "home": "Winnipeg Avros U18 AAA",
+   "away": "Westman Wildcats U18 AAA",
+   "hs": 2,
+   "as": 3
+  },
+  "2297225": {
+   "date": "2026-11-20",
+   "competition": "Manitoba Female Hockey League",
+   "home": "Winnipeg Avros U18 AAA",
+   "away": "Pembina Valley Hawks U18 AAA",
+   "hs": 7,
+   "as": 1
+  },
+  "2297328": {
+   "date": "2026-11-21",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Brampton Canadettes U15 AA",
+   "away": "Central York Panthers U15 AA",
+   "hs": 3,
+   "as": 1
+  },
+  "2297437": {
+   "date": "2026-11-22",
+   "competition": "Friendly match",
+   "home": "Durham West Lightning U18 AA",
+   "away": "Milwaukee Jr. Admirals 16U Girls",
+   "hs": 1,
+   "as": 0
+  },
+  "2297517": {
+   "date": "2026-11-22",
+   "competition": "OWHA U18 AA",
+   "home": "Cambridge Roadrunners U18 AA",
+   "away": "Kitchener Lady Rangers U18 AA",
+   "hs": 1,
+   "as": 1
+  },
+  "2297543": {
+   "date": "2026-11-22",
+   "competition": "Manitoba Female Hockey League",
+   "home": "Winnipeg Avros U18 AAA",
+   "away": "Yellowhead Chiefs U18 AAA",
+   "hs": 3,
+   "as": 2
+  },
+  "2297639": {
+   "date": "2026-11-22",
+   "competition": "OWHA U18 AA",
+   "home": "Ottawa Senators U18 AA",
+   "away": "Stittsville Rockets U18 AA",
+   "hs": 1,
+   "as": 0
+  },
+  "2297691": {
+   "date": "2026-11-22",
+   "competition": "Hockey Canada 15U",
+   "home": "Brampton Canadettes U15 A",
+   "away": "Orangeville Tigers U15 A",
+   "hs": 4,
+   "as": 0
+  },
+  "2297711": {
+   "date": "2026-11-22",
+   "competition": "Hockey Canada 18U",
+   "home": "Brampton Canadettes U18 A",
+   "away": "Markham-Stouffville Stars U18 A (G)",
+   "hs": 0,
+   "as": 1
+  },
+  "2297757": {
+   "date": "2026-11-21",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Stittsville Rockets U15 AA",
+   "away": "Ottawa Senators Womens Hockey Club U15 AA",
+   "hs": 1,
+   "as": 3
+  },
+  "2297774": {
+   "date": "2026-11-21",
+   "competition": "Pacific Coast Elite Hockey League",
+   "home": "Delta Hockey Academy U15 AA",
+   "away": "North Valley Surge 15U AA",
+   "hs": 3,
+   "as": 0
+  },
+  "2297776": {
+   "date": "2026-11-22",
+   "competition": "Pacific Coast Elite Hockey League",
+   "home": "North Valley Surge 15U AA",
+   "away": "Delta Hockey Academy U15 AA",
+   "hs": 2,
+   "as": 2
+  },
+  "2297909": {
+   "date": "2026-11-22",
+   "competition": "OWHA U18 AA",
+   "home": "Caledon Coyotes U18 AA",
+   "away": "Waterloo Ravens U18 AA",
+   "hs": 2,
+   "as": 4
+  },
+  "2297960": {
+   "date": "2026-11-22",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Central York Panthers U15 AA",
+   "away": "Brampton Canadettes U15 AA",
+   "hs": 3,
+   "as": 2
+  },
+  "2298194": {
+   "date": "2026-11-22",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Barrie Sharks U15 AA",
+   "away": "Mississauga Hurricanes U15 AA",
+   "hs": 3,
+   "as": 2
+  },
+  "2298278": {
+   "date": "2026-11-22",
+   "competition": "OWHA U18 AA",
+   "home": "North York Storm U18 AA",
+   "away": "North Bay Jr. Lakers U18 AA",
+   "hs": 4,
+   "as": 1
+  },
+  "2298375": {
+   "date": "2026-11-18",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Burlington Barracudas U15 AA",
+   "away": "Hamilton Hawks U15 AA",
+   "hs": 1,
+   "as": 0
+  },
+  "2298376": {
+   "date": "2026-11-21",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Burlington Barracudas U15 AA",
+   "away": "Guelph Jr. Gryphons U15 AA",
+   "hs": 6,
+   "as": 1
+  },
+  "2298380": {
+   "date": "2026-11-22",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Durham West Lightning U15 AA",
+   "away": "Kingston Ice Wolves U15 AA",
+   "hs": 8,
+   "as": 1
+  },
+  "2298386": {
+   "date": "2026-11-21",
+   "competition": "OWHA U18 AA",
+   "home": "Oakville Hornets U18 AA",
+   "away": "Ancaster Avalanche U18 AA",
+   "hs": 1,
+   "as": 0
+  },
+  "2298394": {
+   "date": "2026-11-22",
+   "competition": "OWHA U18 AA",
+   "home": "Buffalo Jr. Sabres 16U AAA",
+   "away": "Oakville Hornets U18 AA",
+   "hs": 4,
+   "as": 4
+  },
+  "2298525": {
+   "date": "2026-11-22",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Etobicoke Dolphins U15 AA",
+   "away": "Burlington Barracudas U15 AA",
+   "hs": 0,
+   "as": 2
+  },
+  "2298579": {
+   "date": "2026-11-19",
+   "competition": "OWHA U18 AA",
+   "home": "Peterborough Ice Kats U18 AA",
+   "away": "Kingston Ice Wolves U18 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2298673": {
+   "date": "2026-11-20",
+   "competition": "OWHL U18 AA (W)",
+   "home": "Rochester Jr. Americans 16U AAA",
+   "away": "Burlington Barracudas U18 AA",
+   "hs": 0,
+   "as": 4
+  },
+  "2298681": {
+   "date": "2026-11-21",
+   "competition": "OWHL U18 AA (W)",
+   "home": "Rochester Jr. Americans 16U AAA",
+   "away": "Burlington Barracudas U18 AA",
+   "hs": 1,
+   "as": 8
+  },
+  "2298889": {
+   "date": "2026-11-20",
+   "competition": "Hockey Canada 15U",
+   "home": "Etobicoke Dolphins U15 A",
+   "away": "North York Storm U15 A",
+   "hs": 4,
+   "as": 1
+  },
+  "2298954": {
+   "date": "2026-11-21",
+   "competition": "OWHA U18 AA",
+   "home": "Brampton Canadettes U18 AA",
+   "away": "Caledon Coyotes U18 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2298984": {
+   "date": "2026-11-25",
+   "competition": "OWHL U18 AA (W)",
+   "home": "Stoney Creek Sabres U18 AA",
+   "away": "Burlington Barracudas U18 AA",
+   "hs": 2,
+   "as": 3
+  },
+  "2299002": {
+   "date": "2026-11-21",
+   "competition": "Friendly match",
+   "home": "Milwaukee Jr. Admirals 14U Girls",
+   "away": "North York Storm U15 AA",
+   "hs": 3,
+   "as": 2
+  },
+  "2299422": {
+   "date": "2026-11-26",
+   "competition": "OWHA U18 AA",
+   "home": "Ottawa Senators U18 AA",
+   "away": "Stittsville Rockets U18 AA",
+   "hs": 3,
+   "as": 0
+  },
+  "2299936": {
+   "date": "2026-11-26",
+   "competition": "OWHA U18 AA",
+   "home": "Central York Panthers U18 AA",
+   "away": "New Tecumseth IceCats 18U AA",
+   "hs": 9,
+   "as": 1
+  },
+  "2299998": {
+   "date": "2026-11-27",
+   "competition": "OWHA U18 AA",
+   "home": "Toronto Aeros U18 AA",
+   "away": "North York Storm U18 AA",
+   "hs": 0,
+   "as": 2
+  },
+  "2300172": {
+   "date": "2026-11-23",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Cornwall Lady Royals U15 AA",
+   "away": "Nepean Wildcats U15 AA",
+   "hs": 2,
+   "as": 7
+  },
+  "2300251": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "West Northumberland Wild U18 AA",
+   "away": "Whitby Wolves U18 AA",
+   "hs": 1,
+   "as": 3
+  },
+  "2300275": {
+   "date": "2026-11-28",
+   "competition": "OWHL U18 AA (W)",
+   "home": "Burlington Barracudas U18 AA",
+   "away": "Ancaster Avalanche U18 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2300293": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Ottawa Senators U22",
+   "away": "Cambridge Rivulettes",
+   "hs": 4,
+   "as": 1
+  },
+  "2300296": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Waterloo Ravens U18 AA",
+   "away": "North Halton Twisters U18 AA",
+   "hs": 5,
+   "as": 2
+  },
+  "2300316": {
+   "date": "2026-11-28",
+   "competition": "Hockey Canada 15U",
+   "home": "Oakville Hornets U15 A",
+   "away": "Brampton Canadettes U15 A",
+   "hs": 0,
+   "as": 2
+  },
+  "2300318": {
+   "date": "2026-11-28",
+   "competition": "Hockey Canada 18U",
+   "home": "Brampton Canadettes U18 A",
+   "away": "North Halton Twisters U18 A",
+   "hs": 1,
+   "as": 0
+  },
+  "2300371": {
+   "date": "2026-11-28",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Cornwall Lady Royals U15 AA",
+   "away": "Ottawa Senators Womens Hockey Club U15 AA",
+   "hs": 2,
+   "as": 5
+  },
+  "2300474": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Central York Panthers U18 AA",
+   "away": "Etobicoke Dolphins U18 AA",
+   "hs": 1,
+   "as": 1
+  },
+  "2300516": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Nepean Wildcats U22 AA",
+   "away": "Bluewater Jr. Hawks",
+   "hs": 3,
+   "as": 1
+  },
+  "2300532": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Toronto Jr. Aeros",
+   "away": "Mississauga Hurricanes U22",
+   "hs": 0,
+   "as": 9
+  },
+  "2300813": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Kitchener Lady Rangers U18 AA",
+   "away": "Cambridge Roadrunners U18 AA",
+   "hs": 1,
+   "as": 0
+  },
+  "2300844": {
+   "date": "2026-11-28",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Carleton Place Cyclones U15 AA",
+   "away": "Nepean Wildcats U15 AA",
+   "hs": 0,
+   "as": 9
+  },
+  "2300852": {
+   "date": "2026-11-28",
+   "competition": "OWHA U15 AA (W)",
+   "home": "North York Storm U15 AA",
+   "away": "Sudbury Lady Wolves U15 AA",
+   "hs": 1,
+   "as": 1
+  },
+  "2300863": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Oakville Hornets U18 AA",
+   "away": "Stoney Creek Sabres U18 AA",
+   "hs": 2,
+   "as": 0
+  },
+  "2300874": {
+   "date": "2026-11-28",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Central York Panthers U15 AA",
+   "away": "Mississauga Hurricanes U15 AA",
+   "hs": 2,
+   "as": 4
+  },
+  "2300884": {
+   "date": "2026-11-28",
+   "competition": "OWHL U18 AA (W)",
+   "home": "East Ottawa Stars U18 AA",
+   "away": "Nepean Wildcats U18 AA",
+   "hs": 3,
+   "as": 1
+  },
+  "2300939": {
+   "date": "2026-11-28",
+   "competition": "USA Hockey 19U",
+   "home": "Durham West Lightning U18 AA",
+   "away": "Badger City Hockey 19U AA (W)",
+   "hs": 0,
+   "as": 4
+  },
+  "2301002": {
+   "date": "2026-11-28",
+   "competition": "Hockey Canada 15U",
+   "home": "North York Storm U15 A",
+   "away": "Etobicoke Dolphins U15 A",
+   "hs": 0,
+   "as": 1
+  },
+  "2301012": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Durham West Jr. Lightning",
+   "away": "Central York Jr. Panthers U22 AA",
+   "hs": 1,
+   "as": 4
+  },
+  "2301047": {
+   "date": "2026-11-28",
+   "competition": "OWHL U15 AA",
+   "home": "Brampton Canadettes U15 AA",
+   "away": "Sudbury Lady Wolves U15 AA",
+   "hs": 4,
+   "as": 2
+  },
+  "2301110": {
+   "date": "2026-11-28",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Kingston Ice Wolves U15 AA",
+   "away": "Toronto Leaside Wildcats U15 AA",
+   "hs": 0,
+   "as": 2
+  },
+  "2301231": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Waterloo Ravens U22 Elite",
+   "away": "Etobicoke Jr. Dolphins U22",
+   "hs": 1,
+   "as": 0
+  },
+  "2301247": {
+   "date": "2026-11-28",
+   "competition": "Friendly match",
+   "home": "King's-Edgehill School U18",
+   "away": "Greenfoot Capitals U18 AAA",
+   "hs": 3,
+   "as": 2
+  },
+  "2301371": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Belleville Bearcats U18",
+   "away": "Durham West Lightning U18 AA",
+   "hs": 0,
+   "as": 5
+  },
+  "2301387": {
+   "date": "2026-11-22",
+   "competition": "OWHA U15 AA (W)",
+   "home": "Oakville Hornets U15 AA",
+   "away": "Hamilton Hawks U15 AA",
+   "hs": 8,
+   "as": 0
+  },
+  "2301390": {
+   "date": "2026-11-28",
+   "competition": "Pacific Coast Elite Hockey League",
+   "home": "Delta Hockey Academy U15 AA",
+   "away": "Seattle Red Hawks U15 Elite AA",
+   "hs": 7,
+   "as": 0
+  },
+  "2301475": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Brampton Canadettes U18 AA",
+   "away": "Ayr Rockets U18 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2301534": {
+   "date": "2026-11-22",
+   "competition": "Hockey Canada 18U",
+   "home": "St. Catherines Brock Jr. Badgers U18 BB",
+   "away": "Stoney Creek Sabres U18 BB",
+   "hs": 3,
+   "as": 1
+  },
+  "2301830": {
+   "date": "2026-11-28",
+   "competition": "Smashville Girls Showcase",
+   "home": "Oakville Hornets U15 AA",
+   "away": "Badger City Hockey 16U AA (W)",
+   "hs": 0,
+   "as": 1
+  },
+  "2301831": {
+   "date": "2026-11-28",
+   "competition": "Smashville Girls Showcase",
+   "home": "Badger City Hockey 16U AA (W)",
+   "away": "Burlington Barracudas U15 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2301884": {
+   "date": "2026-11-28",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Stoney Creek Sabres U22",
+   "away": "North York Storm Jr.",
+   "hs": 3,
+   "as": 0
+  },
+  "2302784": {
+   "date": "2026-11-28",
+   "competition": "OWHA U18 AA",
+   "home": "Toronto Leaside Wildcats U18 AA",
+   "away": "Kingston Ice Wolves U18 AA",
+   "hs": 1,
+   "as": 3
+  }
+ }
+}

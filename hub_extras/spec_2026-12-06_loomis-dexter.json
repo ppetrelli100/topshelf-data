@@ -1,0 +1,14 @@
+{
+ "batch": "2026-12-06 Loomis (N&G, Worcester) and Dexter (BB&N, Middlesex) December games",
+ "source": "portal.tpeteam.com, captured 2026-12-06 via hub_extras/inbox (one multi-game file)",
+ "team_ids": {"Loomis Chaffee School Pelicans W": 14090, "Noble and Greenough School Bulldogs W": 9859, "Worcester Academy Hilltoppers W": 14231, "Dexter Southfield School W": 9951, "Buckingham Browne and Nichols School W": 10249, "Middlesex School Zebras W": 10011},
+ "alias": {},
+ "roster_school": {"Loomis Chaffee School Pelicans W": "Loomis", "Noble and Greenough School Bulldogs W": "Nobles", "Worcester Academy Hilltoppers W": "Worcester", "Dexter Southfield School W": "Dexter", "Buckingham Browne and Nichols School W": "BB&N", "Middlesex School Zebras W": "Middlesex"},
+ "defaults": {},
+ "games": [
+  {"tpe_id": 178463, "date": "2026-12-05", "home": "Loomis Chaffee School Pelicans W", "away": "Noble and Greenough School Bulldogs W", "home_score": 3, "away_score": 3, "overtime": true, "result": "OT", "competition": "NE Prep W"},
+  {"tpe_id": 178960, "date": "2026-12-04", "home": "Loomis Chaffee School Pelicans W", "away": "Worcester Academy Hilltoppers W", "home_score": 6, "away_score": 0, "competition": "NE Prep W"},
+  {"tpe_id": 178379, "date": "2026-12-04", "home": "Dexter Southfield School W", "away": "Buckingham Browne and Nichols School W", "home_score": 3, "away_score": 1, "competition": "NE Prep W"},
+  {"tpe_id": 178488, "date": "2026-12-05", "home": "Middlesex School Zebras W", "away": "Dexter Southfield School W", "home_score": 1, "away_score": 3, "competition": "NE Prep W"}
+ ]
+}
