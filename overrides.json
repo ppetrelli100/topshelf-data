@@ -36,6 +36,11 @@
     {"personkey": "landry|annabelle", "field": "Position", "value": "F", "notes": "lovell roster should win"},
     {"personkey": "goffredo|juliana", "field": "Grad", "value": 2025, "notes": "reclassed after the 2021 U15 NDC entry (grad 2024); Tabor 2024-25, RPI 2025-26; Neutral Zone has 2025"},
     {"personkey": "watson|katherine", "field": "City", "value": "St. Louis", "notes": "Winnipeg came from a Manitoba Kate Watson tourney roster (Interlake Lightning); she is from MO"},
-    {"personkey": "watson|katherine", "field": "State", "value": "MO", "notes": "Shattuck, Lindenwood commit 12/3/26"}
+    {"personkey": "watson|katherine", "field": "State", "value": "MO", "notes": "Shattuck, Lindenwood commit 12/3/26"},
+    {"personkey": "johnson|sarah", "field": "City", "value": "North Oaks", "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
+    {"personkey": "johnson|sarah", "field": "Grad", "value": 2027, "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
+    {"personkey": "johnson|sarah", "field": "Team2024", "value": "MN Elite Blue 16U", "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
+    {"personkey": "johnson|sarah", "field": "Team2026", "value": "MN Elite Vegas 19U", "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
+    {"personkey": "cruciano|elliana", "field": "Position", "value": "F", "notes": "Forward per rosters (Belle Tire, Little Caesars) and EP; NDC had D"}
   ]
 }
