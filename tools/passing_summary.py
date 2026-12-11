@@ -19,10 +19,13 @@ for f in glob.glob('hub_extras/batch_*.json'):
 games, people, skipped = [], {}, []
 for d in sorted(glob.glob('hub_deep/games/*')):
     gid = int(os.path.basename(d)); cap = f'hub_extras/captures/tpe_game_{gid}.json'
-    if not os.path.exists(cap): skipped.append(gid); continue
+    own = f'{d}/players.json'          # written by tpe_deep_ingest.py when the deep packet carries its own player list
+    if not os.path.exists(cap) and not os.path.exists(own): skipped.append(gid); continue
     rev = json.load(open(d + '/latest.json'))['revision']
     passes = json.load(open(f'{d}/{rev}/passes.json'))
-    for url, v in json.load(open(cap, encoding='utf-8'))['feeds'].items():
+    if os.path.exists(own):
+        for i, name, tpe, _ in json.load(open(own, encoding='utf-8')): people.setdefault(i, {}).update({k: x for k, x in (('name', name), ('tpe', tpe)) if x})
+    for url, v in (json.load(open(cap, encoding='utf-8'))['feeds'].items() if os.path.exists(cap) else []):
         if 'profiles' in url:
             for x in json.loads(v[0]['t']): people.setdefault(x['id'], {})['name'] = x['nameLatin']
         if 'extract-players' in url:

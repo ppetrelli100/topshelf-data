@@ -18,5 +18,6 @@ for f in sys.argv[1:]:
         files = {'raw.json.gz': gzip.compress(raw, mtime=0), 'shots.json': D.dump(cap['shots']), 'passes.json': D.dump(passes), 'summary.json': D.dump(cap['summary']), 'quality.json': D.dump(q)}
         for n, c in files.items(): D.write(base / n, c)
         D.write(base / 'manifest.json', D.dump(dict(schemaVersion=1, gameId=p['gameId'], teamId=p['teamId'], sourceSha256=rev, capturedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(), status=q['status'], files={n: dict(bytes=len(c), sha256=D.sha(c)) for n, c in files.items()})))
+        if p.get('players'): D.write(P('hub_deep') / 'games' / str(p['gameId']) / 'players.json', D.dump(p['players']))  # [playerId, name, position, jersey]
         D.write(P('hub_deep') / 'games' / str(p['gameId']) / 'latest.json', D.dump(dict(gameId=p['gameId'], revision=rev[:16], status=q['status'])))
         print(p['gameId'], q['status'], rev[:16], {n: len(c) for n, c in files.items()})
