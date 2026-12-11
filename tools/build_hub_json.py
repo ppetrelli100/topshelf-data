@@ -160,6 +160,8 @@ if _rl:
 
 import hub_pk_fixes
 pgs = hub_pk_fixes.apply(pgs, OUT, pk='pk', team='team_name', season='gseason', label=' [TPE]')
+import master_pos
+pgs = master_pos.apply(pgs, TSD, 'position', label=' [TPE]')
 # one row per (game, pk, team): sum if a person appears twice in a game
 key = ['game_id', 'pk', 'team_name']
 dup = pgs.duplicated(key, keep=False).sum()

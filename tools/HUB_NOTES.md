@@ -120,3 +120,7 @@ Builder change made with this: **master.json position wins** over the export pos
 `hub/hub_d1.json` and `hub/hub_d1_ps.json` (D1 commits tab and its Overlay) are derived from `hub_players` / `hub_player_seasons`
 but are NOT produced by `build_hub_json.py`. Skipping this leaves the Overlay stale (found Nov 5 2026: Serena Mohsen's
 2025-26 BB&N 7 GP showed on the player page but not in the Overlay). Commit all four hub files together.
+
+## Positions (Dec 2026)
+- master.json F/D wins in every hub file: `tools/master_pos.py`, called by `build_hub_json.py` and `build_hub_hudl.py` (per-game, merged ice-time and Hudl files included). Goalie rows keep the platform's classification.
+- `hub_deep/games` stays as captured (platform positions). For passing by position use `hub_deep/passing_summary.json` (`python3 tools/passing_summary.py`, run after a deep ingest), not the positions inside passes.json.
