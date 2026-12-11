@@ -31,6 +31,9 @@ def _resolve(team, season, jersey, r):
     full = _ROST.get((sch, y2, str(jersey)))
     if not full: return None
     a = full.split(' ', 1); return a[0], (a[1] if len(a) > 1 else '')
+def unnamed(team, first, last):
+    w = lambda x: re.sub(r'[^a-z]', '', x.lower())
+    return w(first + last).startswith(w(team)[:12])
 games = []; bad = 0
 for s in spec['games']:
     rows = C.convert(os.path.join(CAP, 'tpe_game_%d.json' % s['tpe_id']))
@@ -41,6 +44,7 @@ for s in spec['games']:
     gs = collections.Counter()
     for r in rows:
         if r['position'] == 'G' or (not r['position'] and not (r['first'] or r['last'])): continue  # skip goalies and unnamed team-aggregate rows
+        if not r['position'] and unnamed(tname[r['team_id']], r['first'], r['last']): continue  # team-name placeholder with no position = an unnamed goalie; its 'goals' are goals against
         gs[r['team_id']] += r['goals']
     ok = gs[htid] == s['home_score'] and gs[atid] == s['away_score']; bad += (not ok)
     print(s['tpe_id'], s['date'], hn, s['home_score'], '-', s['away_score'], an, 'goals check', 'OK' if ok else 'MISMATCH %s' % dict(gs))

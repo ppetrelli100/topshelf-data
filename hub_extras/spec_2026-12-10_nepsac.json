@@ -1,5 +1,5 @@
 {
- "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+ "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
  "source": "portal.tpeteam.com, captured 2026-12-10",
  "team_ids": {
   "Canterbury School Saints W": 1820,
@@ -73,6 +73,15 @@
    "away": "Pomfret School Griffins W",
    "home_score": 4,
    "away_score": 0,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178416,
+   "date": "2026-12-09",
+   "home": "Kent School Lions (Prep) W",
+   "away": "Westminster School Martlets W",
+   "home_score": 2,
+   "away_score": 2,
    "competition": "NE Prep W"
   }
  ]
