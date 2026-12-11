@@ -5337,6 +5337,51 @@
    "tracked_team": "Nepean Wildcats U22",
    "opponent": "Etobicoke Jr. Dolphins U22",
    "status": "active"
+  },
+  {
+   "tpe_id": 178415,
+   "gid": "2a04a999-696b-556d-aab8-66d06bfc7509",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+   "game_date": "2026-12-07",
+   "tracked_team": "Hotchkiss School Bearcats W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178439,
+   "gid": "beb074e0-c45d-5fbb-b7f3-1bb2c4cc51b0",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+   "game_date": "2026-12-05",
+   "tracked_team": "St. Georges School Dragons (Prep) W",
+   "opponent": "Millbrook School Mustangs (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178440,
+   "gid": "c5f358d2-88a5-54b6-9ad4-7a5b4d074558",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Millbrook School Mustangs (Prep) W",
+   "opponent": "Frederick Gunn School Highlanders W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178464,
+   "gid": "8b8e611c-2aef-5ea5-a212-5af2f28bfe94",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Deerfield Academy Big Green W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178489,
+   "gid": "e7401a95-4fd1-5f26-b9c4-11a0bf1b3333",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Pomfret School Griffins W",
+   "status": "active"
   }
  ],
  "absorbed": []

@@ -1544,7 +1544,22 @@
     {"from": "kelzenberg|josephine", "to": "kelzenberg|jozie"},
     {"from": "barter|eleanor", "to": "bartter|eleanor"},
     {"from": "klein|jillian", "to": "klein|jilian"},
-    {"from": "norman|anabella", "to": "norman|bella"}
+    {"from": "norman|anabella", "to": "norman|bella"},
+    {"from": "lang|addie", "to": "lang|addison"},
+    {"from": "ogunnupe|gabby", "to": "ogunnupe|gabriella"},
+    {"from": "makrogiannis|ana", "to": "makrogiannis|anastasia"},
+    {"from": "deery|reagen", "to": "deery|reagan"},
+    {"from": "mclaughlin|lucy", "to": "mclaughlin|lucilla"},
+    {"from": "anderson|katie", "to": "anderson|katherine"},
+    {"from": "caramante|maddie", "to": "caramante|madison"},
+    {"from": "mott|maddie", "to": "mott|madelin"},
+    {"from": "gropman|abby", "to": "gropman|abigail"},
+    {"from": "orszulak|lizie", "to": "orszulak|lizzie"},
+    {"from": "digioia|sophie", "to": "digioia|sophia"},
+    {"from": "keim|sydney", "to": "kelm|sydney"},
+    {"from": "mettell|mackenna", "to": "metell|mackenna"},
+    {"from": "zapata|bella", "to": "zapata|izabella"},
+    {"from": "rolastry|mya", "to": "polastry|mya"}
   ],
   "pkExceptions": [
     {

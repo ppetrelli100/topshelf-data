@@ -1,0 +1,124 @@
+{
+ "batch": "hudl_2026-12-11_nepsac-through-dec9",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-11 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2296497": {
+   "date": "2026-11-19",
+   "competition": "NEPSAC (W)",
+   "home": "The Hill School Girls Hockey",
+   "away": "Nichols School Vikings",
+   "hs": 1,
+   "as": 3
+  },
+  "2296728": {
+   "date": "2026-11-20",
+   "competition": "NEPSAC (W)",
+   "home": "The Hill School Girls Hockey",
+   "away": "Atlantic Coast Academy 19U AAA",
+   "hs": 0,
+   "as": 3
+  },
+  "2302417": {
+   "date": "2026-12-02",
+   "competition": "NEPSAC (W)",
+   "home": "Phillips Exeter Academy",
+   "away": "HS Mount Saint Charles Academy Mounties",
+   "hs": 9,
+   "as": 1
+  },
+  "2302442": {
+   "date": "2026-12-02",
+   "competition": "NEPSAC (W)",
+   "home": "HS The Governor's Academy Governors",
+   "away": "HS North Yarmouth Academy Upper School Panthers",
+   "hs": 3,
+   "as": 3
+  },
+  "2302474": {
+   "date": "2026-12-02",
+   "competition": "NEPSAC (W)",
+   "home": "HS Berkshire School Bears",
+   "away": "The Frederick Gunn School",
+   "hs": 4,
+   "as": 0
+  },
+  "2303355": {
+   "date": "2026-12-04",
+   "competition": "NEPSAC (W)",
+   "home": "Phillips Exeter Academy",
+   "away": "Governors Academy Governor",
+   "hs": 3,
+   "as": 0
+  },
+  "2304206": {
+   "date": "2026-12-05",
+   "competition": "NEPSAC (W)",
+   "home": "The Hill School Girls Hockey",
+   "away": "Westminster School Martlets",
+   "hs": 4,
+   "as": 0
+  },
+  "2305874": {
+   "date": "2026-12-05",
+   "competition": "NEPSAC (W)",
+   "home": "HS Lawrence Academy Spartans",
+   "away": "HS Choate Rosemary Hall Wild Boars",
+   "hs": 3,
+   "as": 1
+  },
+  "2306521": {
+   "date": "2026-12-07",
+   "competition": "NEPSAC (W)",
+   "home": "The Frederick Gunn School",
+   "away": "HS Taft School Rhinos",
+   "hs": 0,
+   "as": 3
+  }
+ }
+}

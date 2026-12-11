@@ -1,0 +1,79 @@
+{
+ "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178416 and 178393 held: goal mismatch)",
+ "source": "portal.tpeteam.com, captured 2026-12-10",
+ "team_ids": {
+  "Canterbury School Saints W": 1820,
+  "Pomfret School Griffins W": 1861,
+  "Hotchkiss School Bearcats W": 1844,
+  "Kent School Lions (Prep) W": 12200,
+  "Westminster School Martlets W": 1893,
+  "St. Georges School Dragons (Prep) W": 12408,
+  "Millbrook School Mustangs (Prep) W": 1768,
+  "Frederick Gunn School Highlanders W": 14089,
+  "Deerfield Academy Big Green W": 14059,
+  "Loomis Chaffee School Pelicans W": 14090,
+  "Dexter Southfield School W": 9951
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Canterbury School Saints W": "Canterbury",
+  "Pomfret School Griffins W": "Pomfret",
+  "Hotchkiss School Bearcats W": "Hotchkiss",
+  "Kent School Lions (Prep) W": "Kent",
+  "Westminster School Martlets W": "Westminster",
+  "St. Georges School Dragons (Prep) W": "St Georges",
+  "Millbrook School Mustangs (Prep) W": "Millbrook",
+  "Frederick Gunn School Highlanders W": "Frederick Gunn",
+  "Deerfield Academy Big Green W": "Deerfield",
+  "Loomis Chaffee School Pelicans W": "Loomis",
+  "Dexter Southfield School W": "Dexter"
+ },
+ "games": [
+  {
+   "tpe_id": 178415,
+   "date": "2026-12-07",
+   "home": "Hotchkiss School Bearcats W",
+   "away": "Kent School Lions (Prep) W",
+   "home_score": 1,
+   "away_score": 2,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178439,
+   "date": "2026-12-05",
+   "home": "St. Georges School Dragons (Prep) W",
+   "away": "Millbrook School Mustangs (Prep) W",
+   "home_score": 4,
+   "away_score": 1,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178440,
+   "date": "2026-12-09",
+   "home": "Millbrook School Mustangs (Prep) W",
+   "away": "Frederick Gunn School Highlanders W",
+   "home_score": 3,
+   "away_score": 2,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178464,
+   "date": "2026-12-09",
+   "home": "Deerfield Academy Big Green W",
+   "away": "Loomis Chaffee School Pelicans W",
+   "home_score": 3,
+   "away_score": 1,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178489,
+   "date": "2026-12-09",
+   "home": "Dexter Southfield School W",
+   "away": "Pomfret School Griffins W",
+   "home_score": 4,
+   "away_score": 0,
+   "competition": "NE Prep W"
+  }
+ ]
+}
