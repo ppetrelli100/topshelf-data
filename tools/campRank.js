@@ -297,15 +297,15 @@
   const ANNOUNCE_DATES = {
     // aug = date the August U18s (select series) roster was announced; fall = date the U18f
     // (fall selection camp) invitees were announced; final = date the WNT18 roster was announced.
-    // fall/final are null where the date has not been confirmed yet (never guessed): such a stage is
-    // then never "knowable" as of a commit date. Dates confirmed so far (Dec 2026): 2022 final 11/14/2022
-    // and 2024 final 11/13/2024 (USA Hockey, per Muse's notes); 2025 fall 10/8/2025 (USA Hockey Facebook graphic).
-    2021: { may: '6/9/2021',  jul: '7/23/2021', aug: null, fall: null, final: null },        // no Canada series (COVID); final team announced Oct 2021 (day unconfirmed)
-    2022: { may: '5/25/2022', jul: '7/21/2022', aug: '8/14/2022', fall: null, final: '11/14/2022' },
-    2023: { may: '5/24/2023', jul: '6/30/2023', aug: '8/13/2023', fall: null, final: null },
-    2024: { may: '5/23/2024', jul: '7/24/2024', aug: '8/12/2024', fall: null, final: '11/13/2024' },
-    2025: { may: '5/22/2025', jul: '7/28/2025', aug: '8/10/2025', fall: '10/8/2025', final: null },
-    2026: { may: '5/21/2026', jul: '7/27/2026', aug: '8/10/2026', fall: null, final: null },
+    // Only the MONTH matters (per Paulash, Dec 2026): U18s = Aug, U18f = Oct, WNT18 final = Nov (2021 team: Oct 2021).
+    // Exact days are placeholders except 2022 final 11/14/2022, 2024 final 11/13/2024, 2025 fall 10/8/2025 (confirmed).
+    // No U18f in 2021 or 2022-24 where no camp roster exists is harmless: the date is only used if a U18f row exists.
+    2021: { may: '6/9/2021',  jul: '7/23/2021', aug: null, fall: null, final: '10/15/2021' },        // no Canada series (COVID); final team announced Oct 2021 (day unconfirmed)
+    2022: { may: '5/25/2022', jul: '7/21/2022', aug: '8/14/2022', fall: '10/15/2022', final: '11/14/2022' },
+    2023: { may: '5/24/2023', jul: '6/30/2023', aug: '8/13/2023', fall: '10/15/2023', final: '11/15/2023' },
+    2024: { may: '5/23/2024', jul: '7/24/2024', aug: '8/12/2024', fall: '10/15/2024', final: '11/13/2024' },
+    2025: { may: '5/22/2025', jul: '7/28/2025', aug: '8/10/2025', fall: '10/8/2025', final: '11/15/2025' },
+    2026: { may: '5/21/2026', jul: '7/27/2026', aug: '8/10/2026', fall: '10/15/2026', final: '11/15/2026' },
   };
   const TIER_RANK = { U15: 1, U1617: 2, U18: 3, U18s: 3.3, U18f: 3.6, WNT18: 4 };
 
