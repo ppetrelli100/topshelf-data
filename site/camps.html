@@ -742,7 +742,7 @@ document.addEventListener("click", e=>{
 });
 
 // Fixed display order regardless of the order rows happen to appear in the data.
-const CAMP_ORDER = ["U15","U1617","U18","WNT"];
+const CAMP_ORDER = ["U15","U1617","U18","U18s","U18f","WNT18"];  // Dec 2026: WNT18 etc. are CAMP values in ndc.json; the old WNT flag is retired
 
 function pfCampSummary(personkey, year){
   const helper = personkey + "|" + year;
@@ -751,7 +751,6 @@ function pfCampSummary(personkey, year){
   const tokens = new Set();
   rows.forEach(r=>{
     if(r.CAMP) tokens.add(r.CAMP);
-    if(String(r.WNT).trim() === "1") tokens.add("WNT");
   });
   return CAMP_ORDER.filter(t=>tokens.has(t)).join(" &rarr; ");
 }
@@ -1259,7 +1258,7 @@ function rowLabel(full, short){
 
 const CB_CONFIG = [
   { key:"year",      label:"Year",       options:["2021","2022","2023","2024","2025","2026"] },
-  { key:"camp",      label:"Camp",       options:["U15","U1617","U18","WNT"] },
+  { key:"camp",      label:"Camp",       options:["U15","U1617","U18","U18s","U18f","WNT18"] },
   { key:"pos",       label:"Position",   options:["F","D","G"] },
   { key:"birthyr",   label:"Birth Year", options: [] }, // built dynamically below
   { key:"grad",      label:"Grad Year",  options: [] }, // built dynamically below
@@ -1336,8 +1335,7 @@ function cbRowMatches(r, skip){
     if(!nd || !CB_SELECTED.district.has(nd)) return false;
   }
   if(!skip.has("camp") && CB_SELECTED.camp.size){
-    const isWnt = String(r.WNT).trim() === "1";
-    const matchCamp = CB_SELECTED.camp.has(r.CAMP) || (CB_SELECTED.camp.has("WNT") && isWnt);
+    const matchCamp = CB_SELECTED.camp.has(r.CAMP);
     if(!matchCamp) return false;
   }
   if(!skip.has("committed") && CB_SELECTED.committed.size){
@@ -1462,8 +1460,7 @@ function cbRenderResults(){
     const tokens = new Set();
     group.forEach(r=>{
       if(r.CAMP) tokens.add(r.CAMP);
-      if(String(r.WNT).trim() === "1") tokens.add("WNT");
-    });
+      });
     return {
       personkey: first.personkey, NAME: first.NAME, Pos: first.Pos, HT: first.HT, STATE: first.STATE,
       Shoots: first.Shoots, YEAR: first.YEAR, GRAD: first.GRAD, flow: CAMP_ORDER.filter(t=>tokens.has(t)).join(" &rarr; ")
@@ -2030,15 +2027,27 @@ function fbyFilteredRows(selected){
 // that same year -- validated against real reference numbers on both
 // pivots). U15/U1617 rows count toward their own tier; U18 rows split into
 // "U18" or "WNT" based on that same row's own WNT flag.
+// Dec 2026 stage scheme: U18 -> U18s (Aug select series) -> U18f (fall camp) -> WNT18. Per player-year the
+// U18-and-up band is counted ONCE, at its highest stage: WNT18 > U18s/U18f ("select") > U18 only.
+function fbyBand(yr){
+  const by = {};
+  yr.forEach(r=>{ (by[r.personkey] = by[r.personkey] || new Set()).add(r.CAMP); });
+  let u18 = 0, sel = 0, wnt = 0;
+  Object.values(by).forEach(s=>{
+    if(s.has("WNT18")) wnt++;
+    else if(s.has("U18s") || s.has("U18f")) sel++;
+    else if(s.has("U18")) u18++;
+  });
+  return { u18, sel, wnt };
+}
 function fbyComputeForBirthyr(rows, birthyr){
   const by = parseInt(birthyr, 10);
   const years = [by+15, by+16, by+17];
   return years.map(y=>{
     const yr = rows.filter(r => r.BIRTHYR === birthyr && r.YEAR === String(y));
     const low = yr.filter(r => r.CAMP === "U15" || r.CAMP === "U1617").length;
-    const u18 = yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() !== "1").length;
-    const wnt = yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() === "1").length;
-    return { low, u18, wnt, total: low + u18 + wnt };
+    const b = fbyBand(yr);
+    return { low, u18: b.u18, sel: b.sel, wnt: b.wnt, total: low + b.u18 + b.sel + b.wnt };
   });
 }
 
@@ -2055,8 +2064,9 @@ function fbyComputeForCampYear(rows, campYear){
     return {
       u15:   yr.filter(r => r.CAMP === "U15").length,
       u1617: yr.filter(r => r.CAMP === "U1617").length,
-      u18:   yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() !== "1").length,
-      wnt:   yr.filter(r => r.CAMP === "U18" && String(r.WNT).trim() === "1").length
+      u18:   fbyBand(yr).u18,
+      sel:   fbyBand(yr).sel,
+      wnt:   fbyBand(yr).wnt
     };
   });
 }
@@ -2088,9 +2098,10 @@ function renderFbyb(){
     const n = vals.length;
     const sumLow = vals.reduce((a,b)=>a+b.low,0);
     const sumU18 = vals.reduce((a,b)=>a+b.u18,0);
+    const sumSel = vals.reduce((a,b)=>a+b.sel,0);
     const sumWnt = vals.reduce((a,b)=>a+b.wnt,0);
-    if(agg === "avg") return { low: sumLow/n, u18: sumU18/n, wnt: sumWnt/n, total: (sumLow+sumU18+sumWnt)/n };
-    return { low: sumLow, u18: sumU18, wnt: sumWnt, total: sumLow+sumU18+sumWnt };
+    if(agg === "avg") return { low: sumLow/n, u18: sumU18/n, sel: sumSel/n, wnt: sumWnt/n, total: (sumLow+sumU18+sumSel+sumWnt)/n };
+    return { low: sumLow, u18: sumU18, sel: sumSel, wnt: sumWnt, total: sumLow+sumU18+sumSel+sumWnt };
   });
   const fmt = v => Math.round(v);
 
@@ -2104,7 +2115,8 @@ function renderFbyb(){
     '</tr></thead><tbody>' +
     '<tr><td>' + rowLabel('U15/U16-17 camp','U15/U1617') + '</td>' + combined.map(c=>'<td>'+fmt(c.low)+'</td>').join("") + '</tr>' +
     '<tr><td>' + rowLabel('U18 Camp','U18') + '</td>' + combined.map(c=>'<td>'+fmt(c.u18)+'</td>').join("") + '</tr>' +
-    '<tr><td>WNT</td>' + combined.map(c=>'<td>'+fmt(c.wnt)+'</td>').join("") + '</tr>' +
+    '<tr><td>' + rowLabel('U18 Select (U18s/U18f)','U18s/f') + '</td>' + combined.map(c=>'<td>'+fmt(c.sel)+'</td>').join("") + '</tr>' +
+    '<tr><td>WNT18</td>' + combined.map(c=>'<td>'+fmt(c.wnt)+'</td>').join("") + '</tr>' +
     '<tr class="fby-total-row"><td>Total</td>' + combined.map(c=>'<td>'+fmt(c.total)+'</td>').join("") + '</tr>' +
     '</tbody></table>';
 }
@@ -2161,15 +2173,15 @@ function renderFbyc(){
   const combined = [0,1,2].map(i=>{
     const vals = perYear.map(p => p[i]);
     const n = vals.length;
-    const s = { u15:0, u1617:0, u18:0, wnt:0 };
-    vals.forEach(v=>{ s.u15+=v.u15; s.u1617+=v.u1617; s.u18+=v.u18; s.wnt+=v.wnt; });
-    if(agg === "avg") return { u15:s.u15/n, u1617:s.u1617/n, u18:s.u18/n, wnt:s.wnt/n };
+    const s = { u15:0, u1617:0, u18:0, sel:0, wnt:0 };
+    vals.forEach(v=>{ s.u15+=v.u15; s.u1617+=v.u1617; s.u18+=v.u18; s.sel+=v.sel; s.wnt+=v.wnt; });
+    if(agg === "avg") return { u15:s.u15/n, u1617:s.u1617/n, u18:s.u18/n, sel:s.sel/n, wnt:s.wnt/n };
     return s;
   });
   const fmt = v => Math.round(v);
   const cell = v => v ? fmt(v) : ""; // blank, not 0, for structurally-impossible combos (e.g. 17s at U15 camp)
   const rowTotal = key => fmt(combined.reduce((sum,c)=>sum+c[key],0));
-  const colTotal = c => c.u15 + c.u1617 + c.u18 + c.wnt;
+  const colTotal = c => c.u15 + c.u1617 + c.u18 + c.sel + c.wnt;
   const grandTotal = fmt(combined.reduce((sum,c)=>sum+colTotal(c),0));
 
   wrap.innerHTML =
@@ -2184,7 +2196,8 @@ function renderFbyc(){
     '<tr><td>' + rowLabel('U15 Camp','U15') + '</td>' + combined.map(c=>'<td>'+cell(c.u15)+'</td>').join("") + '<td>'+rowTotal("u15")+'</td></tr>' +
     '<tr><td>' + rowLabel('U16-17 Camp','U1617') + '</td>' + combined.map(c=>'<td>'+cell(c.u1617)+'</td>').join("") + '<td>'+rowTotal("u1617")+'</td></tr>' +
     '<tr><td>' + rowLabel('U18 Camp','U18') + '</td>' + combined.map(c=>'<td>'+cell(c.u18)+'</td>').join("") + '<td>'+rowTotal("u18")+'</td></tr>' +
-    '<tr><td>WNT</td>' + combined.map(c=>'<td>'+cell(c.wnt)+'</td>').join("") + '<td>'+rowTotal("wnt")+'</td></tr>' +
+    '<tr><td>' + rowLabel('U18 Select (U18s/U18f)','U18s/f') + '</td>' + combined.map(c=>'<td>'+cell(c.sel)+'</td>').join("") + '<td>'+rowTotal("sel")+'</td></tr>' +
+    '<tr><td>WNT18</td>' + combined.map(c=>'<td>'+cell(c.wnt)+'</td>').join("") + '<td>'+rowTotal("wnt")+'</td></tr>' +
     '<tr class="fby-total-row"><td>Total</td>' + combined.map(c=>'<td>'+fmt(colTotal(c))+'</td>').join("") + '<td>'+grandTotal+'</td></tr>' +
     '</tbody></table>';
 }
@@ -2291,9 +2304,9 @@ function renderDistDetail(){
 // U15 as its own tier, but a precocious player can already be pulled up to
 // U18/WNT that same year, hence all three options on every row.
 const PROB_CAMP_OPTS = {
-  0: ["U15","U18","WNT"],
-  1: ["U1617","U18","WNT"],
-  2: ["U1617","U18","WNT"]
+  0: ["U15","U18","U18s","U18f","WNT18"],
+  1: ["U1617","U18","U18s","U18f","WNT18"],
+  2: ["U1617","U18","U18s","U18f","WNT18"]
 };
 const PROB_AGE_LABEL = ["15s","16s","17s"];
 const PROB_STATE = [
@@ -2364,7 +2377,9 @@ function probBuildPlayers(){
       const yr = p.rows.filter(r => r.YEAR === y);
       if(!yr.length) return null;
       let camp;
-      if(yr.some(r => String(r.WNT).trim() === "1")) camp = "WNT";
+      if(yr.some(r => r.CAMP === "WNT18")) camp = "WNT18";
+      else if(yr.some(r => r.CAMP === "U18f")) camp = "U18f";
+      else if(yr.some(r => r.CAMP === "U18s")) camp = "U18s";
       else if(yr.some(r => r.CAMP === "U18")) camp = "U18";
       else if(yr.some(r => r.CAMP === "U1617")) camp = "U1617";
       else if(yr.some(r => r.CAMP === "U15")) camp = "U15";
@@ -2652,7 +2667,7 @@ function probCollegeShort(college){
       const d = p.detail[i];
       if(!d) return;
       years.push(d.year);
-      camps.push(d.camp === "WNT" ? "U18 + WNT" : d.camp);
+      camps.push(d.camp);
     });
     return { name:p.name, personkey:p.personkey, year:years.join(", "), camp:camps.join(", "), college };
   });

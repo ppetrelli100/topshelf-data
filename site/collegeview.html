@@ -1142,8 +1142,8 @@ const CAMP_COLOR_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
    self-identifying -- U15/U1617/U18/WNT are USA Hockey; *camp, Tm*,
    U18-C and WNT-C are Hockey Canada. Country is no longer consulted. */
 function campTier(v){
-  if(v==="WNT")   return CAMP_SHADES_US[3];
-  if(v==="U18")   return CAMP_SHADES_US[2];
+  if(v==="WNT18"||v==="WNT") return CAMP_SHADES_US[3];   // "WNT" = legacy (pre-Dec-2026) value
+  if(v==="U18"||v==="U18s"||v==="U18f") return CAMP_SHADES_US[2];
   if(v==="U1617") return CAMP_SHADES_US[1];
   if(v==="U15" || v==="U16") return CAMP_SHADES_US[0];
 
@@ -2100,7 +2100,7 @@ function projectSeasons(){
 // (rather than down in the Recruiting Profile section where they're also
 // used) because deriveHighest below needs them at parse time, before that
 // section's declarations would otherwise run.
-const CAMP_TIERS_US  = ["U15","U1617","U18","WNT"];
+const CAMP_TIERS_US  = ["U15","U1617","U18","WNT18"];   // U18s/U18f roll up into the U18 tier here; WNT18 = U18 Women's National Team
 const CAMP_TIERS_CAN = ["Prov Camp","Prov Team","U18-C","WNT-C"];
 function geoBucket(country){
   const c=(country||"").toUpperCase();
@@ -2119,8 +2119,8 @@ function geoBucket(country){
 const CAMP_RANK_LABEL = [
   [1, v => v==="U15"||v==="U16",                    "U15"],
   [2, v => v==="U1617",                             "U1617"],
-  [3, v => v==="U18",                               "U18"],
-  [4, v => v==="WNT",                               "WNT"],
+  [3, v => v==="U18"||v==="U18s"||v==="U18f",       "U18"],
+  [4, v => v==="WNT18"||v==="WNT",                  "WNT18"],
   [1, v => /camp$/i.test(v),                        "Prov Camp"],
   [2, v => /^Tm/.test(v)||v==="U18P",               "Prov Team"],
   [3, v => v==="U18-C"||v==="U18N",                 "U18-C"],
@@ -2706,7 +2706,7 @@ const GEO_COLORS = { USA:"#2f5aa0", CAN:"#c0413b", Intl:"#e6b800" };
 // saturated geography bar above. "Not selected" sits leftmost as the lightest
 // tint of the country color; tiers darken toward the national-team level.
 const BAR_SHADES_US = {  // light -> deep blue, top muted vs solid geography bar
-  "Not sel.":"#dce6f4", "U15":"#bcceec", "U1617":"#94b3e0", "U18":"#6a92d0", "WNT":"#4774bf",
+  "Not sel.":"#dce6f4", "U15":"#bcceec", "U1617":"#94b3e0", "U18":"#6a92d0", "WNT18":"#4774bf",
 };
 const BAR_SHADES_CAN = { // light -> deep red, top muted vs solid geography bar
   "Not sel.":"#f5dcda", "Prov Camp":"#eebcb7", "Prov Team":"#e2948d", "U18-C":"#d4756c", "WNT-C":"#cc5b54",
