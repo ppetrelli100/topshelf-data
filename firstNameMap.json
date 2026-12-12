@@ -1560,7 +1560,8 @@
     {"from": "keim|sydney", "to": "kelm|sydney"},
     {"from": "mettell|mackenna", "to": "metell|mackenna"},
     {"from": "zapata|bella", "to": "zapata|izabella"},
-    {"from": "rolastry|mya", "to": "polastry|mya"}
+    {"from": "rolastry|mya", "to": "polastry|mya"},
+    {"from": "pasin|evie", "to": "pasin|everyn"}
   ],
   "pkExceptions": [
     {
