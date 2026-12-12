@@ -1,62 +1,14 @@
 {
-  "generated": "2026-12-09T14:59:06.585Z",
+  "generated": "2026-12-12T03:38:37.236Z",
   "applied": [],
   "players": {
-    "before": 13606,
-    "after": 13606
+    "before": 13608,
+    "after": 13608
   },
   "removed": [],
   "added": [],
-  "changedPlayers": 3,
-  "changedCells": 6,
-  "fieldDiffs": {
-    "City": 1,
-    "Team": 1,
-    "College": 1,
-    "Notable": 3
-  },
-  "examples": [
-    {
-      "pk": "geborkoff|madelyn",
-      "name": "Madelyn Geborkoff",
-      "field": "City",
-      "from": "",
-      "to": "Houghton"
-    },
-    {
-      "pk": "geborkoff|madelyn",
-      "name": "Madelyn Geborkoff",
-      "field": "Team",
-      "from": "",
-      "to": "Chicago Mission"
-    },
-    {
-      "pk": "geborkoff|madelyn",
-      "name": "Madelyn Geborkoff",
-      "field": "College",
-      "from": "",
-      "to": "Post"
-    },
-    {
-      "pk": "geborkoff|madelyn",
-      "name": "Madelyn Geborkoff",
-      "field": "Notable",
-      "from": "",
-      "to": "Gap year (HS class of 2027)"
-    },
-    {
-      "pk": "lane|helen",
-      "name": "Helen Lane",
-      "field": "Notable",
-      "from": "Gap year, MJE heard from mom.",
-      "to": "Mother confirmed gap year"
-    },
-    {
-      "pk": "picker|lyla",
-      "name": "Lyla Picker",
-      "field": "Notable",
-      "from": "",
-      "to": "Moved back to 2027-28 - Delaware Signed announcement 12/7/26"
-    }
-  ]
+  "changedPlayers": 0,
+  "changedCells": 0,
+  "fieldDiffs": {},
+  "examples": []
 }
