@@ -5391,6 +5391,51 @@
    "tracked_team": "Kent School Lions (Prep) W",
    "opponent": "Westminster School Martlets W",
    "status": "active"
+  },
+  {
+   "tpe_id": 179202,
+   "gid": "8fa1161f-1887-520b-a0b8-602b6c12025b",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Chicago Mission U14",
+   "opponent": "Los Angeles Lions U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179200,
+   "gid": "6b06a20d-485d-5374-acb0-0e8f7ae4af66",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Prince Albert Foxes U15 AA",
+   "opponent": "Western Prairie Thunder U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179139,
+   "gid": "e9149ae4-a18d-54b9-8fb1-fa99eb35b537",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Northwood School Huskies U19",
+   "opponent": "Nepean Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161737,
+   "gid": "28091948-0058-5234-8d84-e89f54002250",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Notre Dame Hounds U18",
+   "opponent": "Prince Albert Northern Bears U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161738,
+   "gid": "d2bae043-78fa-5461-8de3-ea12da03a1d3",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Swift Current Wildcats U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
   }
  ],
  "absorbed": []

@@ -1,0 +1,244 @@
+{
+ "batch": "hudl_2026-12-12_club-customers-dec6",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-12 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2207245": {
+   "date": "2026-12-06",
+   "competition": "Alberta Female Hockey League U18 AAA",
+   "home": "Lloydminster Steelers U18 AAA",
+   "away": "Calgary Fire Red U18 AAA",
+   "hs": 2,
+   "as": 3
+  },
+  "2207804": {
+   "date": "2026-12-06",
+   "competition": "Alberta Female Hockey League U18 AA",
+   "home": "Red Deer Chiefs U18 AA",
+   "away": "Calgary Fire White U18 AA",
+   "hs": 1,
+   "as": 3
+  },
+  "2207805": {
+   "date": "2026-12-06",
+   "competition": "Alberta Female Hockey League U18 AA",
+   "home": "Calgary Fire Red U18 AA",
+   "away": "Edmonton Ice U18 AA",
+   "hs": 6,
+   "as": 3
+  },
+  "2230347": {
+   "date": "2026-12-06",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "Central York Jr. Panthers U22 AA",
+   "away": "Mississauga Hurricanes U22",
+   "hs": 5,
+   "as": 2
+  },
+  "2304839": {
+   "date": "2026-12-06",
+   "competition": "CCM Windy City Tournament",
+   "home": "Buffalo Jr. Sabres 14U AAA",
+   "away": "Madison Capitols 14U AAA",
+   "hs": 2,
+   "as": 0
+  },
+  "2304994": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Mississauga Hurricanes U18 AA",
+   "away": "North York Storm U18 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2305021": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "OHA Mavericks Prep U18 AA",
+   "away": "Cambridge Roadrunners U18 AA",
+   "hs": 2,
+   "as": 1
+  },
+  "2305068": {
+   "date": "2026-12-06",
+   "competition": "Friendly match",
+   "home": "East Coast Wizards 14U AAA",
+   "away": "NY Dynamo 14U AAA",
+   "hs": 6,
+   "as": 2
+  },
+  "2305070": {
+   "date": "2026-12-06",
+   "competition": "Friendly match",
+   "home": "East Coast Wizards 14U AAA",
+   "away": "NY Dynamo 14U AAA",
+   "hs": 3,
+   "as": 2
+  },
+  "2305279": {
+   "date": "2026-12-06",
+   "competition": "USA Hockey 14U (G)",
+   "home": "Connecticut Polar Bears 14U Major",
+   "away": "Philadelphia Jr Flyers 14U AAA",
+   "hs": 1,
+   "as": 3
+  },
+  "2305332": {
+   "date": "2026-12-06",
+   "competition": "Manitoba Female Hockey League",
+   "home": "Westman Wildcats U18 AAA",
+   "away": "Winnipeg Avros U18 AAA",
+   "hs": 1,
+   "as": 4
+  },
+  "2305452": {
+   "date": "2026-12-06",
+   "competition": "Brampton Tournament",
+   "home": "Stoney Creek Sabres U15 AA",
+   "away": "Durham West Lightning U15 AA",
+   "hs": 0,
+   "as": 2
+  },
+  "2305634": {
+   "date": "2026-12-06",
+   "competition": "USA Tier I 19U (W)",
+   "home": "Team Illinois 19U AAA",
+   "away": "Culver Academy U19 Prep",
+   "hs": 2,
+   "as": 4
+  },
+  "2305693": {
+   "date": "2026-12-06",
+   "competition": "2 Nations College Prep Series",
+   "home": "Mississauga Hurricanes U15 AA",
+   "away": "Burlington Barracudas U15 AA",
+   "hs": 3,
+   "as": 1
+  },
+  "2305697": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Saskatoon Stars",
+   "away": "Waterloo Ravens U18 AA",
+   "hs": 4,
+   "as": 3
+  },
+  "2305740": {
+   "date": "2026-12-06",
+   "competition": "USA Hockey 19U",
+   "home": "New Jersey Colonials 19U AAA",
+   "away": "Philadelphia Jr. Flyers 19U AAA",
+   "hs": 1,
+   "as": 4
+  },
+  "2305881": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Pittsburgh Penguins Elite 19U Girls",
+   "away": "Waterloo Ravens U22 Elite",
+   "hs": 3,
+   "as": 1
+  },
+  "2306027": {
+   "date": "2026-12-06",
+   "competition": "2 Nations College Prep Series",
+   "home": "Durham West Lightning U15 AA",
+   "away": "Mississauga Hurricanes U15 AA",
+   "hs": 4,
+   "as": 1
+  },
+  "2306292": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Lindsay Surge U18",
+   "away": "Durham West Lightning U18 AA",
+   "hs": 2,
+   "as": 0
+  },
+  "2306295": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Balmoral Hall U22",
+   "away": "North York Storm Jr.",
+   "hs": 4,
+   "as": 2
+  },
+  "2306498": {
+   "date": "2026-12-06",
+   "competition": "2 Nations College Prep Series",
+   "home": "Durham West Lightning U15 AA",
+   "away": "Nepean Wildcats U15 AA",
+   "hs": 1,
+   "as": 2
+  },
+  "2306636": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Little Caesars 19U AAA",
+   "away": "Cambridge Rivulettes",
+   "hs": 4,
+   "as": 1
+  },
+  "2306891": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Central York Panthers U18 AA",
+   "away": "RINK Hockey Academy Kelowna Red U18 Prep",
+   "hs": 3,
+   "as": 1
+  },
+  "2307715": {
+   "date": "2026-12-09",
+   "competition": "OWHA U18 AA",
+   "home": "North York Storm U18 AA",
+   "away": "Toronto Aeros U18 AA",
+   "hs": 3,
+   "as": 0
+  }
+ }
+}
