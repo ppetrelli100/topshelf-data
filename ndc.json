@@ -22829,7 +22829,7 @@
     "WNT": "1",
     "NAME": "Taylor Senecal",
     "TEAM": "North American Hockey Academy",
-    "POSITION": "Forward",
+    "POSITION": "Defense",
     "DOB": "5/18/2007",
     "BIRTHYR": "2007",
     "GRAD": "2025",
@@ -22844,7 +22844,7 @@
     "School-calc": "NAHA",
     "Club-calc": "",
     "Country": "US",
-    "Pos": "F",
+    "Pos": "D",
     "Shoots": "R"
   },
   {
@@ -29357,7 +29357,7 @@
     "WNT": "",
     "NAME": "Katya Sander",
     "TEAM": "Holy Family High School",
-    "POSITION": "Forward",
+    "POSITION": "Defense",
     "DOB": "3/4/2008",
     "BIRTHYR": "2008",
     "GRAD": "2026",
@@ -29372,7 +29372,7 @@
     "School-calc": "Holy Family HS",
     "Club-calc": "",
     "Country": "US",
-    "Pos": "F",
+    "Pos": "D",
     "Shoots": "L"
   },
   {
@@ -33629,7 +33629,7 @@
     "WNT": "0",
     "NAME": "Taylor Senecal",
     "TEAM": "Dynamo U14/Assabet Valley Major",
-    "POSITION": "Forward",
+    "POSITION": "Defense",
     "DOB": "5/18/2007",
     "BIRTHYR": "2007",
     "GRAD": "2025",
@@ -33644,7 +33644,7 @@
     "School-calc": "",
     "Club-calc": "",
     "Country": "US",
-    "Pos": "F",
+    "Pos": "D",
     "Shoots": ""
   },
   {
@@ -64922,7 +64922,7 @@
     "NAME": "Danielle Strom",
     "TEAM": "Maple Grove High",
     "POSITION": "Goalie",
-    "DOB": "12/12/2005",
+    "DOB": "12/15/2005",
     "BIRTHYR": "2005",
     "GRAD": "",
     "HT": "",
