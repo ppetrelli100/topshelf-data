@@ -1,0 +1,84 @@
+{
+ "batch": "hudl_2026-12-12_club-16u-dec6",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-12 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2305034": {
+   "date": "2026-12-06",
+   "competition": "USA/Canada Cup",
+   "home": "Toronto Leaside Wildcats U18 AA",
+   "away": "Chicago Mission 16U AAA",
+   "hs": 1,
+   "as": 4
+  },
+  "2305587": {
+   "date": "2026-12-06",
+   "competition": "USA Hockey 16U (G)",
+   "home": "Team Illinois 16U AAA",
+   "away": "Culver Academy 16U",
+   "hs": 6,
+   "as": 0
+  },
+  "2305605": {
+   "date": "2026-12-06",
+   "competition": "CCM Windy City Tournament",
+   "home": "Dallas Stars Elite Girls 16U T1",
+   "away": "Atlantic Coast Academy 16U AAA",
+   "hs": 5,
+   "as": 2
+  },
+  "2305733": {
+   "date": "2026-12-06",
+   "competition": "USA Hockey 16U (G)",
+   "home": "New Jersey Colonials 16U AAA",
+   "away": "Philadelphia Jr. Flyers 16U",
+   "hs": 2,
+   "as": 0
+  }
+ }
+}
