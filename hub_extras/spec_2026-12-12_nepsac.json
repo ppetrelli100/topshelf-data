@@ -1,0 +1,14 @@
+{
+ "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+ "source": "portal.tpeteam.com, captured 2026-12-12",
+ "team_ids": {"Greenwich Country Day School Tigers W": 14092, "Canterbury School Saints W": 1820, "Brooks School Bishops W": 10009,
+  "Kent School Lions (Prep) W": 12200, "Deerfield Academy Big Green W": 14059, "Millbrook School Mustangs (Prep) W": 1768},
+ "alias": {}, "defaults": {},
+ "roster_school": {"Greenwich Country Day School Tigers W": "Greenwich CDS", "Canterbury School Saints W": "Canterbury", "Brooks School Bishops W": "Brooks",
+  "Kent School Lions (Prep) W": "Kent", "Deerfield Academy Big Green W": "Deerfield", "Millbrook School Mustangs (Prep) W": "Millbrook"},
+ "games": [
+  {"tpe_id": 178394, "date": "2026-12-09", "home": "Greenwich Country Day School Tigers W", "away": "Canterbury School Saints W", "home_score": 1, "away_score": 9, "competition": "NE Prep W"},
+  {"tpe_id": 178417, "date": "2026-12-11", "home": "Brooks School Bishops W", "away": "Kent School Lions (Prep) W", "home_score": 1, "away_score": 1, "competition": "NE Prep W"},
+  {"tpe_id": 178441, "date": "2026-12-11", "home": "Deerfield Academy Big Green W", "away": "Millbrook School Mustangs (Prep) W", "home_score": 4, "away_score": 1, "competition": "NE Prep W"}
+ ]
+}

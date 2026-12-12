@@ -33,7 +33,9 @@ def convert(capture,gid,tid):
  if tid not in teams or {e['teamId'] for e in es if e['teamId'] is not None}!=teams:raise ValueError('Both teams not present')
  if not all(e['homeTeamId']==home and e['awayTeamId']==away for e in es):raise ValueError('Inconsistent game teams')
  shotids={e['id'] for e in es if e['eventType'].startswith('SHOT_ATTEMPT_')}
- if shotids!={s['id'] for s in shots}:raise ValueError('Shot feed and event feed disagree')
+ # TPE sometimes files a goal on a non-shot event (a RECEPTION). The shot feed may hold those extras; the summary check below still has to agree.
+ feed={s['id'] for s in shots}
+ if shotids-feed or any(not(i in byid and byid[i]['goal'] and byid[i]['shotOnGoal']) for i in feed-shotids):raise ValueError('Shot feed and event feed disagree')
  if any(byid[s['id']]!=s for s in shots):raise ValueError('Shot and event record values disagree')
  seq=sorted(es,key=lambda e:(e['period'],e['time'],e['id']));passes=[]
  for index,s in enumerate(seq):
