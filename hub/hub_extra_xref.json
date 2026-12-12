@@ -5436,6 +5436,33 @@
    "tracked_team": "Swift Current Wildcats U18",
    "opponent": "Battlefords Sharks U18",
    "status": "active"
+  },
+  {
+   "tpe_id": 178394,
+   "gid": "2c59f16e-54c8-5d9f-92a9-fe1a7730a7a5",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-09",
+   "tracked_team": "Greenwich Country Day School Tigers W",
+   "opponent": "Canterbury School Saints W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178417,
+   "gid": "74cf34d5-99b5-5514-a152-1f3936df16d7",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-11",
+   "tracked_team": "Brooks School Bishops W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178441,
+   "gid": "ce800265-d9f4-55a2-b900-df4f2c9d4616",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-11",
+   "tracked_team": "Deerfield Academy Big Green W",
+   "opponent": "Millbrook School Mustangs (Prep) W",
+   "status": "active"
   }
  ],
  "absorbed": []
