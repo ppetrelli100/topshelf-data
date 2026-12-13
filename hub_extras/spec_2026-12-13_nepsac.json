@@ -1,0 +1,38 @@
+{
+ "batch": "2026-12-13 NEPSAC TPE games Dec 5 and Dec 12",
+ "source": "portal.tpeteam.com, captured 2026-12-13",
+ "team_ids": {
+  "Loomis Chaffee School Pelicans W": 14090,
+  "Canterbury School Saints W": 1820,
+  "Pomfret School Griffins W": 1861,
+  "Buckingham Browne and Nichols School W": 10249
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Loomis Chaffee School Pelicans W": "Loomis",
+  "Canterbury School Saints W": "Canterbury",
+  "Pomfret School Griffins W": "Pomfret",
+  "Buckingham Browne and Nichols School W": "BB&N"
+ },
+ "games": [
+  {
+   "tpe_id": 178395,
+   "date": "2026-12-12",
+   "home": "Loomis Chaffee School Pelicans W",
+   "away": "Canterbury School Saints W",
+   "home_score": 7,
+   "away_score": 0,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 179900,
+   "date": "2026-12-05",
+   "home": "Pomfret School Griffins W",
+   "away": "Buckingham Browne and Nichols School W",
+   "home_score": 2,
+   "away_score": 5,
+   "competition": "NE Prep W"
+  }
+ ]
+}

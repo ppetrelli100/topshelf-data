@@ -5463,6 +5463,24 @@
    "tracked_team": "Deerfield Academy Big Green W",
    "opponent": "Millbrook School Mustangs (Prep) W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178395,
+   "gid": "e5d76bc2-9944-5ceb-ba5f-51d729f03986",
+   "batch": "2026-12-13 NEPSAC TPE games Dec 5 and Dec 12",
+   "game_date": "2026-12-12",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Canterbury School Saints W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179900,
+   "gid": "81e0c34e-1c75-5516-a991-e4da08291ac9",
+   "batch": "2026-12-13 NEPSAC TPE games Dec 5 and Dec 12",
+   "game_date": "2026-12-05",
+   "tracked_team": "Pomfret School Griffins W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
   }
  ],
  "absorbed": []
