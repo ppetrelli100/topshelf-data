@@ -5337,6 +5337,168 @@
    "tracked_team": "Nepean Wildcats U22",
    "opponent": "Etobicoke Jr. Dolphins U22",
    "status": "active"
+  },
+  {
+   "tpe_id": 178415,
+   "gid": "2a04a999-696b-556d-aab8-66d06bfc7509",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-07",
+   "tracked_team": "Hotchkiss School Bearcats W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178439,
+   "gid": "beb074e0-c45d-5fbb-b7f3-1bb2c4cc51b0",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-05",
+   "tracked_team": "St. Georges School Dragons (Prep) W",
+   "opponent": "Millbrook School Mustangs (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178440,
+   "gid": "c5f358d2-88a5-54b6-9ad4-7a5b4d074558",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Millbrook School Mustangs (Prep) W",
+   "opponent": "Frederick Gunn School Highlanders W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178464,
+   "gid": "8b8e611c-2aef-5ea5-a212-5af2f28bfe94",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Deerfield Academy Big Green W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178489,
+   "gid": "e7401a95-4fd1-5f26-b9c4-11a0bf1b3333",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Pomfret School Griffins W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178416,
+   "gid": "eff42910-4afc-5f87-ba61-3c61c6049750",
+   "batch": "2026-12-10 NEPSAC TPE games through Dec 9 (178393 held: TPE score incomplete)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Kent School Lions (Prep) W",
+   "opponent": "Westminster School Martlets W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179202,
+   "gid": "8fa1161f-1887-520b-a0b8-602b6c12025b",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Chicago Mission U14",
+   "opponent": "Los Angeles Lions U14 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179200,
+   "gid": "6b06a20d-485d-5374-acb0-0e8f7ae4af66",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Prince Albert Foxes U15 AA",
+   "opponent": "Western Prairie Thunder U15 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179139,
+   "gid": "e9149ae4-a18d-54b9-8fb1-fa99eb35b537",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Northwood School Huskies U19",
+   "opponent": "Nepean Wildcats U22",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161737,
+   "gid": "28091948-0058-5234-8d84-e89f54002250",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Notre Dame Hounds U18",
+   "opponent": "Prince Albert Northern Bears U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 161738,
+   "gid": "d2bae043-78fa-5461-8de3-ea12da03a1d3",
+   "batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Swift Current Wildcats U18",
+   "opponent": "Battlefords Sharks U18",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178394,
+   "gid": "2c59f16e-54c8-5d9f-92a9-fe1a7730a7a5",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-09",
+   "tracked_team": "Greenwich Country Day School Tigers W",
+   "opponent": "Canterbury School Saints W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178417,
+   "gid": "74cf34d5-99b5-5514-a152-1f3936df16d7",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-11",
+   "tracked_team": "Brooks School Bishops W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178441,
+   "gid": "ce800265-d9f4-55a2-b900-df4f2c9d4616",
+   "batch": "2026-12-12 NEPSAC TPE games Dec 9-11",
+   "game_date": "2026-12-11",
+   "tracked_team": "Deerfield Academy Big Green W",
+   "opponent": "Millbrook School Mustangs (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178395,
+   "gid": "e5d76bc2-9944-5ceb-ba5f-51d729f03986",
+   "batch": "2026-12-13 NEPSAC TPE games Dec 5 and Dec 12",
+   "game_date": "2026-12-12",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Canterbury School Saints W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179900,
+   "gid": "81e0c34e-1c75-5516-a991-e4da08291ac9",
+   "batch": "2026-12-13 NEPSAC TPE games Dec 5 and Dec 12",
+   "game_date": "2026-12-05",
+   "tracked_team": "Pomfret School Griffins W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178490,
+   "gid": "dc00d916-724d-537b-bee9-6605b736dfa6",
+   "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
+   "game_date": "2026-12-11",
+   "tracked_team": "Phillips Academy Andover Big Blue W",
+   "opponent": "Dexter Southfield School W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178418,
+   "gid": "6b30b9dd-dc34-5482-97b2-4e6b3f2d4ae6",
+   "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
+   "game_date": "2026-12-12",
+   "tracked_team": "Rivers School Red Wings W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
   }
  ],
  "absorbed": []

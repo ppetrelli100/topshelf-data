@@ -1,0 +1,76 @@
+{
+ "batch": "hudl_2026-12-13_nepsac",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-13 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2310113": {
+   "date": "2026-12-12",
+   "competition": "NEPSAC (W)",
+   "home": "The Frederick Gunn School",
+   "away": "The Hill School Girls Hockey",
+   "hs": 1,
+   "as": 4
+  },
+  "2307598": {
+   "date": "2026-12-09",
+   "competition": "NEPSAC (W)",
+   "home": "Phillips Exeter Academy",
+   "away": "Milton Academy Varsity",
+   "hs": 3,
+   "as": 2
+  },
+  "2305308": {
+   "date": "2026-12-05",
+   "competition": "NEPSAC (W)",
+   "home": "HS Berkshire School Bears",
+   "away": "HS Kent School Lions",
+   "hs": 3,
+   "as": 1
+  }
+ }
+}

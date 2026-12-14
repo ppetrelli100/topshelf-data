@@ -4503,7 +4503,7 @@ const UNCOM_MIN_SEG = 26; // keeps a sliver visible even for a near-zero bucket
 // rendered in a neutral gray so it doesn't fight with the color ramp.
 function campKeyUsa(raw){
   const v = String(raw || "").trim();
-  if(v === "WNT" || v === "U18") return "WNT_U18"; // combined per feedback
+  if(v === "WNT" || v === "WNT18" || v === "U18f" || v === "U18s" || v === "U18") return "WNT_U18"; // combined per feedback
   return (v === "U1617" || v === "U15") ? v : "";
 }
 function campKeyCan(raw){
@@ -4520,7 +4520,7 @@ function campKeyIntl(raw){
 }
 const CAMP_TIERS = {
   Usa: { keyFn: campKeyUsa, tiers: [
-    { key:"WNT_U18", label:"WNT/U18",color:"#2f6fd6" }, // lighter of the two combined shades
+    { key:"WNT_U18", label:"WNT18/U18",color:"#2f6fd6" }, // lighter of the two combined shades
     { key:"U1617",   label:"U16/17", color:"#6fa3ec" },
     { key:"U15",     label:"U15",    color:"#a9c8f5" },
     { key:"",        label:"none",   color:"#e2e8f0" }
@@ -4912,9 +4912,9 @@ let PCP_OTHER_NAMES_CAN = { club:[], acad:[] };
 // string per level, so Canada's tests are patterns, not exact matches --
 // same idea as playerview.html's CAMP_LEVEL_TESTS for the ever-attained
 // columns. "None" (blank Highest) is handled as a special case, not a test.
-const PCP_CAMP_OPTIONS_USA = ["WNT","U18","U1617","U15","None"];
-const PCP_CAMP_LABELS_USA = { WNT:"WNT", U18:"U18", U1617:"U16/17", U15:"U15", None:"None" };
-const PCP_CAMP_CHECKED_USA = { WNT:true, U18:true, U1617:true, U15:false, None:false };
+const PCP_CAMP_OPTIONS_USA = ["WNT18","U18f","U18s","U18","U1617","U15","None"];
+const PCP_CAMP_LABELS_USA = { WNT18:"WNT18", U18f:"U18f", U18s:"U18s", U18:"U18", U1617:"U16/17", U15:"U15", None:"None" };
+const PCP_CAMP_CHECKED_USA = { WNT18:true, U18f:true, U18s:true, U18:true, U1617:true, U15:false, None:false };
 const PCP_CAMP_OPTIONS_CAN = ["WNT-C","U18-C","ProvTeam","ProvCamp","None"];
 const PCP_CAMP_LABELS_CAN = { "WNT-C":"WNT", "U18-C":"U18", ProvTeam:"Prov Team", ProvCamp:"Prov Camp", None:"None" };
 const PCP_CAMP_CHECKED_CAN = { "WNT-C":true, "U18-C":true, ProvTeam:true, ProvCamp:false, None:false };
@@ -5511,7 +5511,7 @@ function pcpRowMatchesCanBox(r){
 function pcpCampBadge(v){
   if(!v) return "";
   const shades = {
-    WNT:{bg:"#5b8fd4",color:"#fff"}, U18:{bg:"#cfe0f6",color:"#1f4fb0"},
+    WNT18:{bg:"#5b8fd4",color:"#fff"}, U18f:{bg:"#cfe0f6",color:"#1f4fb0"}, U18s:{bg:"#cfe0f6",color:"#1f4fb0"}, U18:{bg:"#cfe0f6",color:"#1f4fb0"},
     U1617:{bg:"#dde9f8",color:"#2f5aa0"}, U15:{bg:"#eaf1fa",color:"#3a5f8a"},
     "WNT-C":{bg:"#dd9089",color:"#fff"}, "U18-C":{bg:"#f6d2d2",color:"#c22f2f"},
     // ON_U16 -- faintest tier on the Canadian side, same lightness step
@@ -5822,7 +5822,7 @@ function reclassBuildFilterOptions(){
   // NDC-tracked US player, picking a specific code narrows further. Fixed
   // list/order rather than built from frequency, since this is a curated
   // subset, not "whatever shows up."
-  RECLASS_HIGHEST_VALUES = ["U15","U1617","U18","WNT"];
+  RECLASS_HIGHEST_VALUES = ["U15","U1617","U18","U18s","U18f","WNT18"];
   RECLASS_HIGHEST_CHECKED = new Set();
 
   reclassRenderPrepDd();

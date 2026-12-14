@@ -1,0 +1,91 @@
+{
+"batch": "2026-12-12 club pull customers (14U/15U/18U/19U/22U)",
+"source": "portal.tpeteam.com, captured 2026-12-12",
+"team_ids": {
+"Chicago Mission U14 W": 5002,
+"Los Angeles Lions U14 T1 W": 6280,
+"Prince Albert Foxes U15 AA W": 10167,
+"Western Prairie Thunder U15 AA W": 9642,
+"Northwood School Huskies U19 W": 5853,
+"Nepean Wildcats U22 W": 6017,
+"Warman Wildcats U15 AA W": 9643,
+"North West Sharks U15 AA W": 13549,
+"Buffalo Jr. Sabres U14 W": 11558,
+"Notre Dame Hounds U18 AA W": 7082,
+"Regina Rebels U18 AA W": 6831,
+"Notre Dame Hounds U18 W": 5964,
+"Prince Albert Northern Bears U18 W": 5640,
+"Swift Current Wildcats U18 W": 5970,
+"Battlefords Sharks U18 W": 5825
+},
+"alias": {
+"Chicago Mission U14 W": "Chicago Mission U14",
+"Los Angeles Lions U14 T1 W": "Los Angeles Lions U14 T1",
+"Prince Albert Foxes U15 AA W": "Prince Albert Foxes U15 AA",
+"Western Prairie Thunder U15 AA W": "Western Prairie Thunder U15 AA",
+"Northwood School Huskies U19 W": "Northwood School Huskies U19",
+"Nepean Wildcats U22 W": "Nepean Wildcats U22",
+"Warman Wildcats U15 AA W": "Warman Wildcats U15 AA",
+"North West Sharks U15 AA W": "North West Sharks U15 AA",
+"Buffalo Jr. Sabres U14 W": "Buffalo Jr. Sabres U14",
+"Notre Dame Hounds U18 AA W": "Notre Dame Hounds U18 AA",
+"Regina Rebels U18 AA W": "Regina Rebels U18 AA",
+"Notre Dame Hounds U18 W": "Notre Dame Hounds U18",
+"Prince Albert Northern Bears U18 W": "Prince Albert Northern Bears U18",
+"Swift Current Wildcats U18 W": "Swift Current Wildcats U18",
+"Battlefords Sharks U18 W": "Battlefords Sharks U18"
+},
+"defaults": {},
+"games": [
+{
+"tpe_id": 179202,
+"date": "2026-12-06",
+"home": "Chicago Mission U14 W",
+"away": "Los Angeles Lions U14 T1 W",
+"home_score": 2,
+"away_score": 1,
+"competition": "TPE portal game",
+"age_bracket": "U14"
+},
+{
+"tpe_id": 179200,
+"date": "2026-12-06",
+"home": "Prince Albert Foxes U15 AA W",
+"away": "Western Prairie Thunder U15 AA W",
+"home_score": 6,
+"away_score": 3,
+"competition": "TPE portal game",
+"age_bracket": "U15"
+},
+{
+"tpe_id": 179139,
+"date": "2026-12-06",
+"home": "Northwood School Huskies U19 W",
+"away": "Nepean Wildcats U22 W",
+"home_score": 2,
+"away_score": 1,
+"competition": "TPE portal game",
+"age_bracket": "U19"
+},
+{
+"tpe_id": 161737,
+"date": "2026-12-06",
+"home": "Notre Dame Hounds U18 W",
+"away": "Prince Albert Northern Bears U18 W",
+"home_score": 3,
+"away_score": 5,
+"competition": "TPE portal game",
+"age_bracket": "U18"
+},
+{
+"tpe_id": 161738,
+"date": "2026-12-06",
+"home": "Swift Current Wildcats U18 W",
+"away": "Battlefords Sharks U18 W",
+"home_score": 4,
+"away_score": 2,
+"competition": "TPE portal game",
+"age_bracket": "U18"
+}
+]
+}

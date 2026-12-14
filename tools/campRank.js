@@ -16,7 +16,12 @@
 
    Rank scales (fixed, match the sheet's PeakCamp/LEVEL_RANK conventions --
    do not renumber without updating PeakCamp's own formulas to match):
-     US (NDC):        1=U15   2=U1617   3=U18   4=WNT
+     US (NDC):        1=U15   2=U1617   3=U18   3.3=U18s   3.6=U18f   4=WNT18
+                      (Dec 2026: U18s = August select series vs Canada, U18f = fall selection camp, WNT18 = the
+                      U18 Women's National Team that plays Worlds in January. WNT18 keeps rank 4 so it still
+                      lines up with Canada's WNT-C and the old WNT rank; U18s/U18f sit between U18 and WNT18.
+                      These are CAMP values in ndc.json. The old WNT flag on U18 rows is retired: it is
+                      ignored here -- see sources/us_u18_HANDOFF.md.)
      CAN (ProvRosters): 0=ON_U16  1=Prov Camp  2=Prov Team  3=U18 Natl Camp  4=WNT
      Intl (WNT-O, from Commits -- players with no NDC/ProvRosters row at
      all): fixed rank 4, label "WNT-O".
@@ -48,19 +53,24 @@
   // for an unrecognized/blank CAMP value rather than guessing.
   function rankNDCRow(row) {
     const camp = String(row.CAMP || '').trim();
-    if (camp === 'U18') return truthy1(row.WNT) ? { rank: 4, label: 'WNT' } : { rank: 3, label: 'U18' };
+    if (camp === 'WNT18') return { rank: 4, label: 'WNT18' };
+    if (camp === 'U18f') return { rank: 3.6, label: 'U18f' };
+    if (camp === 'U18s') return { rank: 3.3, label: 'U18s' };
+    if (camp === 'U18') return { rank: 3, label: 'U18' };
     if (camp === 'U1617') return { rank: 2, label: 'U1617' };
     if (camp === 'U15') return { rank: 1, label: 'U15' };
     return null;
   }
 
-  // The token(s) a single NDC row contributes to a display flow -- a U18
-  // row with WNT=1 contributes BOTH "U18" and "WNT" (it's one row
-  // representing having passed through U18 on the way to WNT), everything
-  // else contributes just its own tier.
+  // The token(s) a single NDC row contributes to a display flow: just its own
+  // tier (e.g. "U18" -> "U18s" -> "U18f" -> "WNT18"). The old WNT=1 flag on a U18
+  // row no longer adds a token; WNT18 membership comes from WNT18 rows.
   function tokensForNDCRow(row) {
     const camp = String(row.CAMP || '').trim();
-    if (camp === 'U18') return truthy1(row.WNT) ? ['U18', 'WNT'] : ['U18'];
+    if (camp === 'WNT18') return ['WNT18'];
+    if (camp === 'U18f') return ['U18f'];
+    if (camp === 'U18s') return ['U18s'];
+    if (camp === 'U18') return ['U18'];
     if (camp === 'U1617') return ['U1617'];
     if (camp === 'U15') return ['U15'];
     return [];
@@ -285,14 +295,19 @@
      just never resolvable (stays blank), same as a year with no data at
      all -- never silently guessed. ======================================================================= */
   const ANNOUNCE_DATES = {
-    2021: { may: '6/9/2021',  jul: '7/23/2021', aug: null },        // no Canada series (COVID)
-    2022: { may: '5/25/2022', jul: '7/21/2022', aug: '8/14/2022' },
-    2023: { may: '5/24/2023', jul: '6/30/2023', aug: '8/13/2023' },
-    2024: { may: '5/23/2024', jul: '7/24/2024', aug: '8/12/2024' },
-    2025: { may: '5/22/2025', jul: '7/28/2025', aug: '8/10/2025' },
-    2026: { may: '5/21/2026', jul: '7/27/2026', aug: '8/10/2026' },
+    // aug = date the August U18s (select series) roster was announced; fall = date the U18f
+    // (fall selection camp) invitees were announced; final = date the WNT18 roster was announced.
+    // Only the MONTH matters (per Paulash, Dec 2026): U18s = Aug, U18f = Oct, WNT18 final = Nov (2021 team: Oct 2021).
+    // Exact days are placeholders except 2022 final 11/14/2022, 2024 final 11/13/2024, 2025 fall 10/8/2025 (confirmed).
+    // No U18f in 2021 or 2022-24 where no camp roster exists is harmless: the date is only used if a U18f row exists.
+    2021: { may: '6/9/2021',  jul: '7/23/2021', aug: null, fall: null, final: '10/15/2021' },        // no Canada series (COVID); final team announced Oct 2021 (day unconfirmed)
+    2022: { may: '5/25/2022', jul: '7/21/2022', aug: '8/14/2022', fall: '10/15/2022', final: '11/14/2022' },
+    2023: { may: '5/24/2023', jul: '6/30/2023', aug: '8/13/2023', fall: '10/15/2023', final: '11/15/2023' },
+    2024: { may: '5/23/2024', jul: '7/24/2024', aug: '8/12/2024', fall: '10/15/2024', final: '11/13/2024' },
+    2025: { may: '5/22/2025', jul: '7/28/2025', aug: '8/10/2025', fall: '10/8/2025', final: '11/15/2025' },
+    2026: { may: '5/21/2026', jul: '7/27/2026', aug: '8/10/2026', fall: '10/15/2026', final: '11/15/2026' },
   };
-  const TIER_RANK = { U15: 1, U1617: 2, U18: 3, WNT: 4 };
+  const TIER_RANK = { U15: 1, U1617: 2, U18: 3, U18s: 3.3, U18f: 3.6, WNT18: 4 };
 
   function parseMDY(s) {
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
@@ -312,7 +327,6 @@
     const da = parseMDY(dateAddedStr);
     if (!dates || !da) return '';
     const camps = new Set((yearRows || []).map(r => String(r.CAMP || '').trim()));
-    const wnt = (yearRows || []).some(r => String(r.CAMP || '').trim() === 'U18' && truthy1(r.WNT));
     const knowable = [];
     if (camps.has('U15') && parseMDY(dates.may) <= da) knowable.push('U15');
     if (camps.has('U1617') && parseMDY(dates.may) <= da) knowable.push('U1617');
@@ -320,7 +334,9 @@
       const u18Date = camps.has('U1617') ? dates.jul : dates.may;
       if (parseMDY(u18Date) <= da) knowable.push('U18');
     }
-    if (wnt && dates.aug && parseMDY(dates.aug) <= da) knowable.push('WNT');
+    if (camps.has('U18s') && dates.aug && parseMDY(dates.aug) <= da) knowable.push('U18s');
+    if (camps.has('U18f') && dates.fall && parseMDY(dates.fall) <= da) knowable.push('U18f');
+    if (camps.has('WNT18') && dates.final && parseMDY(dates.final) <= da) knowable.push('WNT18');
     if (!knowable.length) return '';
     return knowable.reduce((best, t) => (TIER_RANK[t] > TIER_RANK[best] ? t : best));
   }

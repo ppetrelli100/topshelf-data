@@ -672,7 +672,7 @@ function lvlTier(v){
   if(!t || t.toLowerCase()==="x") return 0;
   const u = t.toUpperCase();
   if(u.startsWith("WNT")) return 4;
-  if(u==="U18" || u==="U18-C" || u==="U18N") return 3;
+  if(u==="U18" || u==="U18S" || u==="U18F" || u==="U18-C" || u==="U18N") return 3;   // U18s/U18f = Aug select series / fall camp (Dec 2026 scheme)
   if(u==="U1617" || u==="U18P" || /^TM/.test(u)) return 2;
   if(u==="U15" || u==="U16" || u==="ON_U16" || u==="CCM68" || /CAMP$/.test(u)) return 1;
   return 0;
@@ -700,7 +700,7 @@ const pts = v => {
 // ON_U16 is CAN-only (camp-only, no team level at U16) and gets its own row
 // rather than folding into Prov Camp, since it scores differently (0.5 pt).
 const BUCKETS = [
-  {key:"wnt", us:"WNT",    can:"WNT-C",           test:v=>lvlTier(v)===4},
+  {key:"wnt", us:"WNT18",  can:"WNT-C",           test:v=>lvlTier(v)===4},
   {key:"u18", us:"U18",    can:"U18-C",           test:v=>lvlTier(v)===3},
   {key:"mid", us:"U16/17", can:"U18 Prov Team",   test:v=>lvlTier(v)===2},
   {key:"low", us:"U15",    can:"U18 Prov Camp",   test:v=>lvlTier(v)===1 && String(v).toUpperCase()!=="CCM68" && String(v).toUpperCase()!=="ON_U16"},
@@ -708,7 +708,7 @@ const BUCKETS = [
 ];
 // Neutral (country-agnostic) labels for the same buckets, used in the
 // combined mobile comparison table where the two teams may be US and CAN.
-const CMP_BUCKET_LABELS = ["WNT","U18","U16-17/Prov Team","U15/Prov Camp","U16 camp (ON)"];
+const CMP_BUCKET_LABELS = ["WNT18","U18","U16-17/Prov Team","U15/Prov Camp","U16 camp (ON)"];
 
 /* ---------- state ---------- */
 let MASTER = null, MASTER_ERR = null;
@@ -1081,8 +1081,8 @@ const CAMP_COLOR_INTL    = {color:"#7a5b00", bg:"#ffe27a"};
 const CAMP_COLOR_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
 
 function campTier(v){
-  if(v==="WNT")   return CAMP_SHADES_US[3];
-  if(v==="U18")   return CAMP_SHADES_US[2];
+  if(v==="WNT18"||v==="WNT") return CAMP_SHADES_US[3];
+  if(v==="U18"||v==="U18s"||v==="U18f") return CAMP_SHADES_US[2];
   if(v==="U1617") return CAMP_SHADES_US[1];
   if(v==="U15" || v==="U16") return CAMP_SHADES_US[0];
 

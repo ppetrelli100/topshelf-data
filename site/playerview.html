@@ -552,7 +552,7 @@ const SUMMER_OFFSET = {"8th":4, "Fresh":3, "Soph":2, "Junior":1, "Senior":0};
 // version that read Master's single-value Fresh/Soph/Jr/Sr columns, which
 // could only ever show the one highest camp reached that summer, not the
 // full within-summer movement.
-const CAMP_ORDER = ["U15","U1617","U18","WNT"];
+const CAMP_ORDER = ["U15","U1617","U18","U18s","U18f","WNT18"];
 function eligCampSummary(personkey, year){
   if(!personkey || !year) return "";
   const helper = personkey + "|" + year;
@@ -812,13 +812,15 @@ const PROV_MAP={ALB:"AB",ONT:"ON",QUE:"QC",SAS:"SK",MAN:"MB",BCO:"BC",NSC:"NS",N
 function cleanState(v){ const u=String(v||"").trim().toUpperCase(); return PROV_MAP[u] || v; }
 
 const CAMP_LEVEL_OPTIONS = [
-  "US: WNT", "US: U18", "US: U16/17", "US: U15",
+  "US: WNT18", "US: U18f", "US: U18s", "US: U18", "US: U16/17", "US: U15",
   "CAN: WNT-C", "CAN: U18-C", "CAN: Prov Team", "CAN: Prov Camp",
   "None"
 ];
 // label -> does this Yr value, on a row of this country, satisfy it?
 const CAMP_LEVEL_TESTS = {
-  "US: WNT":       v => v.toUpperCase()==="WNT",
+  "US: WNT18":     v => v.toUpperCase()==="WNT18" || v.toUpperCase()==="WNT",   // legacy "WNT" = pre-Dec-2026 master values
+  "US: U18f":      v => v==="U18f",
+  "US: U18s":      v => v==="U18s",
   "US: U18":       v => v.toUpperCase()==="U18",
   "US: U16/17":    v => v.toUpperCase()==="U1617",
   "US: U15":       v => { const u=v.toUpperCase(); return u==="U15"||u==="U16"; },
@@ -853,8 +855,8 @@ const PV_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
 // used for this badge in trends.html's High Probability Selection Pool.
 const PV_SHADE_ON_U16 = {color:"#b5726c", bg:"#faeae9"};
 function pvCampShade(v){
-  if(v==="WNT")   return PV_SHADES_US[3];
-  if(v==="U18")   return PV_SHADES_US[2];
+  if(v==="WNT18"||v==="WNT") return PV_SHADES_US[3];
+  if(v==="U18"||v==="U18s"||v==="U18f") return PV_SHADES_US[2];
   if(v==="U1617") return PV_SHADES_US[1];
   if(v==="U15"||v==="U16") return PV_SHADES_US[0];
   if(v==="WNT-C") return PV_SHADES_CAN[3];
