@@ -5481,6 +5481,24 @@
    "tracked_team": "Pomfret School Griffins W",
    "opponent": "Buckingham Browne and Nichols School W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178490,
+   "gid": "dc00d916-724d-537b-bee9-6605b736dfa6",
+   "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
+   "game_date": "2026-12-11",
+   "tracked_team": "Phillips Academy Andover Big Blue W",
+   "opponent": "Dexter Southfield School W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178418,
+   "gid": "6b30b9dd-dc34-5482-97b2-4e6b3f2d4ae6",
+   "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
+   "game_date": "2026-12-12",
+   "tracked_team": "Rivers School Red Wings W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
   }
  ],
  "absorbed": []

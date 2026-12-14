@@ -1,0 +1,38 @@
+{
+ "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
+ "source": "portal.tpeteam.com, captured 2026-12-14",
+ "team_ids": {
+  "Phillips Academy Andover Big Blue W": 9987,
+  "Dexter Southfield School W": 9951,
+  "Rivers School Red Wings W": 9950,
+  "Kent School Lions (Prep) W": 12200
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Phillips Academy Andover Big Blue W": "Andover",
+  "Dexter Southfield School W": "Dexter",
+  "Rivers School Red Wings W": "Rivers",
+  "Kent School Lions (Prep) W": "Kent"
+ },
+ "games": [
+  {
+   "tpe_id": 178490,
+   "date": "2026-12-11",
+   "home": "Phillips Academy Andover Big Blue W",
+   "away": "Dexter Southfield School W",
+   "home_score": 5,
+   "away_score": 2,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 178418,
+   "date": "2026-12-12",
+   "home": "Rivers School Red Wings W",
+   "away": "Kent School Lions (Prep) W",
+   "home_score": 4,
+   "away_score": 2,
+   "competition": "NE Prep W"
+  }
+ ]
+}
