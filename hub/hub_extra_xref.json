@@ -5483,6 +5483,1077 @@
    "status": "active"
   },
   {
+   "tpe_id": 179890,
+   "gid": "d86d1f29-72a0-50e8-8f90-6d308f97f09c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Notre Dame Hounds U19 (Prep) W",
+   "opponent": "Winnipeg Ice U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179896,
+   "gid": "b10392e6-a73a-53c2-a054-adb3a4ea68f0",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Winchendon School Wapiti U19 W",
+   "opponent": "Atlantic Coast Academy U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163239,
+   "gid": "84f6c4f3-8c3c-56b5-b6f7-e4121cfe4fc1",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep W",
+   "opponent": "Calgary IHA U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179897,
+   "gid": "4ec1379e-3e43-54c2-94df-5c24730e2c92",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Rochester Jr. Americans U16 W",
+   "opponent": "Winchendon School Wapiti U16 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179884,
+   "gid": "c9626758-c8dc-59db-8c45-385322bf9672",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Westman Wildcats U18 W",
+   "opponent": "Notre Dame Hounds U19 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179913,
+   "gid": "40b09251-30e1-5013-9ab9-03b58b81579c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Ecole Riviere-du-Loup Sphinx M15 D1 R",
+   "opponent": "College Charles-Lemoyne Dynamiques M15 D1 R W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179887,
+   "gid": "3163b6f0-5586-5137-bfaf-dbd9f4aae295",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Winnipeg Ice U18 W",
+   "opponent": "Notre Dame Hounds U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167902,
+   "gid": "a3f16750-6ad5-5869-b828-e5a7fceeb9b5",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Laval-Montreal Amazones M18 W",
+   "opponent": "Sherbrooke Harfangs M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167907,
+   "gid": "51cf7f47-e2e7-5f7d-8a88-e8d16da76de9",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Quebec As M18 W",
+   "opponent": "Laurentides-Lanaudiere Etoiles M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179885,
+   "gid": "e902b8b6-1cd5-5abd-b47b-6fe734273d65",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Prince Albert Foxes U15 AA W",
+   "opponent": "Notre Dame Hounds U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179951,
+   "gid": "37cf8ae3-f57d-5b0c-aa34-2b4614e311bc",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "Battlefords Sharks U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172507,
+   "gid": "ce2e457a-de35-51b3-84db-b34a8597a5e5",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Southeast Gold Wings U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179880,
+   "gid": "c55b9b7f-9e99-5a51-8743-eb7aa6c690ff",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "Northern Alberta Xtreme U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167903,
+   "gid": "bb9c19d6-3130-569d-b70a-5b3c6a253fbf",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Lac St-Louis Warriors M18 W",
+   "opponent": "Richelieu Remparts M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167905,
+   "gid": "a2ea15f0-d061-5453-a0fa-74bb3f9fc2f2",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Laurentides-Lanaudiere Etoiles M18 W",
+   "opponent": "Outaouais Olympiques M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179908,
+   "gid": "5293dc3c-963a-5d54-89fe-1587ba772c23",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "St. Albert Slash U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163243,
+   "gid": "1e02748f-361b-548b-904f-512527eee7ed",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Delta Hockey Academy Green U18 Prep W",
+   "opponent": "Rink Hockey Academy Kelowna Red U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163244,
+   "gid": "c9f5577a-da1d-5a22-9f8d-05022c4eeb90",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Pilot Mound Hockey Academy U18 Prep W",
+   "opponent": "Rink Hockey Academy Winnipeg U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163238,
+   "gid": "249d637e-39e1-5060-b26c-fb2cefb4bfcf",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "Northern Alberta Xtreme U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163242,
+   "gid": "42d86a02-1b82-5426-811b-e457a4491805",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "OHA Penticton U18 Prep W",
+   "opponent": "North Shore Warriors U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163240,
+   "gid": "833c95f6-0053-5d7c-8d62-be4845dc1e5a",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "OHA Penticton U18 Prep Black W",
+   "opponent": "North Shore Warriors U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163241,
+   "gid": "dd54ce0f-48a1-505d-83a9-9dd222ce5e8e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Balmoral Hall Blazers (Prep) W",
+   "opponent": "Calgary IHA U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163245,
+   "gid": "69fa7f3a-f6a0-55c1-80fa-4415fdf5a52c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Rink Hockey Academy Winnipeg U18 Prep W",
+   "opponent": "Calgary IHA U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179931,
+   "gid": "7a475ea6-d71d-5766-bc13-2070f5ccae85",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Team Illinois U19 W",
+   "opponent": "Fox Motors U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179930,
+   "gid": "7ef9f301-12f8-59ed-8c1b-947b94ff00f5",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Milwaukee Jr. Admirals U19 W",
+   "opponent": "Team Colorado U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167904,
+   "gid": "e8134f54-fce9-572b-9eff-877057feafaf",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Mauricie CDQ Stars 55 M18 W",
+   "opponent": "Quebec As M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179949,
+   "gid": "3dfd2bad-bf31-51ae-a617-148b914ec04e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Greater Vancouver Comets U18 W",
+   "opponent": "Lloydminster PWM Steelers U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179882,
+   "gid": "88f69d16-6930-5439-9993-8a3989b25a49",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Red Deer Chiefs U18 W",
+   "opponent": "Greater Vancouver Comets U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180000,
+   "gid": "282b7631-30b6-5783-af80-9d93d6be8751",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Parkland Phoenix U15 AA W",
+   "opponent": "Lumsden Bethune Lynx U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179924,
+   "gid": "123c1883-f370-5960-90c6-19d2ac23ba42",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Southeast Gold Wings U15 AA W",
+   "opponent": "Notre Dame Hounds U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179193,
+   "gid": "505a4fb1-5906-5a9b-b337-584437c5d436",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Sherbrooke Harfangs M18 W",
+   "opponent": "North Shore Warriors U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167906,
+   "gid": "74faa610-e5c0-5d81-adfc-ed9a1f66ce0c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Outaouais Olympiques M18 W",
+   "opponent": "Laval-Montreal Amazones M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179893,
+   "gid": "26794b4a-6012-5c7b-b684-29dce437cfa1",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Edge School Mountaineers U18 Prep W",
+   "opponent": "Swift Current Wildcats U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179997,
+   "gid": "092f677a-9d5a-5c80-a162-850b8cd306f5",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Ecole Riviere-du-Loup Sphinx M15 D1 R",
+   "opponent": "College Charles-Lemoyne Dynamiques M15 D1 R W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167908,
+   "gid": "29d30962-0fb7-5dc9-9f26-91d9c28ac77c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Sherbrooke Harfangs M18 W",
+   "opponent": "Lac St-Louis Warriors M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177145,
+   "gid": "a0ee5805-3eff-51f7-826d-f6fb656499a9",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Saskatoon Comet Legends U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179206,
+   "gid": "ef0dc0a8-36fc-56d4-9ca6-4c117428d87e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Rothesay Netherwood School Riverhawks (Prep) W",
+   "opponent": "Kings-Edgehill School Highlanders (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179886,
+   "gid": "35e41a52-c89a-55dc-96ea-d3171a7d721c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Swift Current Wildcats U15 AA W",
+   "opponent": "Southeast Gold Wings U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179140,
+   "gid": "1a892320-c7a7-5a0c-ae84-4bc26380a824",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Brampton Jr. Canadettes U22 W",
+   "opponent": "Rink Hockey Academy Winnipeg U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 163246,
+   "gid": "dc694049-ac4c-5ccb-8d56-791a14fc76dd",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "OHA Penticton U18 Prep Black W",
+   "opponent": "North Shore Warriors U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180006,
+   "gid": "c00a2c2a-29cf-5061-a61f-80bdbe2dd131",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Team Colorado U16 W",
+   "opponent": "Team Illinois U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179203,
+   "gid": "c04fc9e1-9479-5906-886e-bd866be1fc6e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Buffalo Jr. Sabres U14 W",
+   "opponent": "Chicago Mission U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172508,
+   "gid": "c8ffa095-b5b3-5252-a3cc-6da88e4f6d8c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Warman Wildcats U18 AA",
+   "opponent": "Southeast Gold Wings U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 172504,
+   "gid": "a28b244b-87cd-5846-b8c2-b10717e754aa",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "North West Sharks U18 AA",
+   "opponent": "Western Prairie Thunder U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179572,
+   "gid": "695f919c-5c4c-5208-8842-15bbf854211c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "Lloydminster PWM Steelers U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179889,
+   "gid": "d2d3f5f8-ae5a-5da9-8e81-6f7b8985f5bc",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Prince Albert Northern Bears U18 W",
+   "opponent": "Edge School Mountaineers U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 173296,
+   "gid": "a5726169-10b4-52d2-a2ca-4e4c9b4918c3",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Penticton South Zone Knights U15 A",
+   "opponent": "Thompson Blazers (Kamloops) U15 A",
+   "status": "active"
+  },
+  {
+   "tpe_id": 177144,
+   "gid": "6ecdc3a1-6517-55b1-87f0-3ad9164dc70c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Western Prairie Thunder U18 AA",
+   "opponent": "Saskatoon Comet Legends U18 AA",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166639,
+   "gid": "44e8aabb-b550-5dbb-9251-f53cd94350fe",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Etobicoke Jr. Dolphins U22 W",
+   "opponent": "Oakville Jr. Hornets U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 166640,
+   "gid": "8374c8df-7380-54e3-a31c-57571780d555",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Toronto Leaside Wildcats U22 W",
+   "opponent": "Etobicoke Jr. Dolphins U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179192,
+   "gid": "eefc3f49-0dfc-5eda-bddd-1344ff2f3a7b",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Windsor Wildcats U18 AA W",
+   "opponent": "North Shore Warriors U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179266,
+   "gid": "a0b07fd0-06f5-5dec-aef9-f244ff557c78",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Fox Motors U14 T1",
+   "opponent": "Ohio Blue Jackets U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179312,
+   "gid": "5abadb35-6282-59fc-aabc-d3e0028cc8d0",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Yellowhead Chiefs U18 W",
+   "opponent": "Winnipeg Ice U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179122,
+   "gid": "d5e281ff-99c5-55f1-8227-3db7912ee62a",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Greenfoot Capitals U18 W",
+   "opponent": "Sherbrooke Harfangs M18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179324,
+   "gid": "a3ec6a88-e4a9-5feb-ad12-444711355ca0",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-09",
+   "tracked_team": "Notre Dame Hounds U19 (Prep) W",
+   "opponent": "Notre Dame Hounds U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179326,
+   "gid": "0d933cf2-330a-524c-b24b-fdc9ce6d70ad",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Notre Dame Hounds U19 (Prep) W",
+   "opponent": "Calgary Fire U18 (Red) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179554,
+   "gid": "00c23405-3a73-5a38-81a2-f0473c3dd201",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "SAHA U18 Prep W",
+   "opponent": "Calgary Fire U18 (Red) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179551,
+   "gid": "fbf60040-be9a-58f4-b032-c03f36370df7",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Winnipeg Ice U18 W",
+   "opponent": "Greater Vancouver Comets U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179555,
+   "gid": "79d51e76-b02e-570c-925a-b190ff48adb2",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Regina Rebels U15 (Black) AA W",
+   "opponent": "Prince Albert Foxes U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179556,
+   "gid": "2c76d914-0efb-5c99-b564-04c3acf9c9b3",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "St. Albert Slash U18 W",
+   "opponent": "Edge School Mountaineers U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179559,
+   "gid": "63413104-7b8a-5f89-95cf-dac7bb0d7298",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Calgary Fire U15 (White) AA W",
+   "opponent": "Southeast Gold Wings U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179563,
+   "gid": "6744cf74-43af-5dea-9ebc-febc59ae3c23",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Notre Dame Hounds U18 W",
+   "opponent": "SAHA U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179566,
+   "gid": "6288d33e-7a0e-5d63-81d0-13f2849728f2",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Edge School Mountaineers U18 Prep W",
+   "opponent": "Westman Wildcats U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179575,
+   "gid": "04e39ac1-9719-5144-ae46-c4b257e99651",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Edge School Mountaineers U18 Prep W",
+   "opponent": "Red Deer Chiefs U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179570,
+   "gid": "a784e675-0656-58d0-a9f3-2aee50c245c0",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Winnipeg Ice U18 W",
+   "opponent": "Northern Alberta Xtreme U18 Prep W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179577,
+   "gid": "728a363c-74b3-57e9-b53b-27f9ec406483",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Southeast Gold Wings U15 AA W",
+   "opponent": "Prince Albert Foxes U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179641,
+   "gid": "56476703-ca33-5d57-bac7-c2367bb1ef12",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Ohio Blue Jackets U14 W",
+   "opponent": "Windsor Wildcats U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179642,
+   "gid": "a0776d5b-1dc8-524c-9456-6adfe3d0ceec",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Ohio Blue Jackets U14 W",
+   "opponent": "Windsor Wildcats U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179649,
+   "gid": "4149160f-8069-5df0-b3ff-a6f78235f25a",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Notre Dame Hounds U15 AA W",
+   "opponent": "Red Deer Chiefs U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179650,
+   "gid": "f24d1f2f-a00e-5b17-abbd-84b81d816e9c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Regina Rebels U15 (White) AA W",
+   "opponent": "Notre Dame Hounds U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179651,
+   "gid": "480f62f0-5b62-5860-9b1b-17c707a87e53",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Notre Dame Hounds U15 AA W",
+   "opponent": "Swift Current Wildcats U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179692,
+   "gid": "dec14d0f-5746-543f-a90a-bc1b98cc1672",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Fox Motors U19 W",
+   "opponent": "Team Illinois U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179693,
+   "gid": "06179742-955f-57c5-af6f-3268b37488b8",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Fox Motors U19 W",
+   "opponent": "Honeybaked U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179694,
+   "gid": "3fe0dd62-f263-5727-9827-7d242e0fcdee",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Milwaukee Jr. Admirals U19 W",
+   "opponent": "Fox Motors U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179717,
+   "gid": "48b24176-3c46-59fb-ab02-c9dec65343b9",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "San Jose Jr. Sharks U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179722,
+   "gid": "1e2e2841-cc0a-527a-bfc1-992f8a96aade",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Madison Capitols U19 W",
+   "opponent": "Chicago Mission U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179720,
+   "gid": "4c8ec73c-a01c-56c2-8223-4d123ea3deb3",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Chicago Mission U19",
+   "opponent": "BioSteel Sports Academy U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179713,
+   "gid": "a1b436bf-91fb-54ad-a623-08ff4f7040ab",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "Culver Academies Eagles U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179714,
+   "gid": "c93ab443-acea-501c-b145-2c4da1ba327e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Belle Tire U16 T1",
+   "opponent": "Chicago Mission U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179721,
+   "gid": "c507ac99-ff72-5777-9d3f-127b8103e597",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Chicago Mission U19",
+   "opponent": "Belle Tire U19 T1 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179715,
+   "gid": "56e197cf-0c38-5bb6-90a0-40ef6c97d48c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Belle Tire U16 T1",
+   "opponent": "Chicago Mission U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179716,
+   "gid": "17ed4fca-54e8-5328-b6b7-90c42cbd152c",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "Madison Capitols U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179718,
+   "gid": "9ca738c0-a349-5574-8b9a-006d25d13176",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Chicago Mission U16 W",
+   "opponent": "Culver Academies Eagles U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179723,
+   "gid": "2b3ae8c7-40a7-56d2-9a92-0f421698aae5",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Chicago Mission U19",
+   "opponent": "BioSteel Sports Academy U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179719,
+   "gid": "e582c096-322e-5669-aa9d-12d96c1f6b77",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Culver Academies Eagles (Prep) W",
+   "opponent": "Chicago Mission U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179724,
+   "gid": "91ca9dfa-f857-5268-99d8-956593b27b71",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Culver Academies Eagles (Prep) W",
+   "opponent": "Chicago Mission U19",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179725,
+   "gid": "1ecf3524-2fe0-5089-9f89-4a69509f48f2",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Shattuck St. Marys U19",
+   "opponent": "Masters Academy International U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179733,
+   "gid": "1f09cd93-6bfd-56d6-8e50-d79fd3c35457",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Shattuck St. Marys U16",
+   "opponent": "Masters Academy International U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179730,
+   "gid": "1ac75738-442a-5e1b-8c91-63d1b0290920",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Shattuck St. Marys U19",
+   "opponent": "Masters Academy International U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179735,
+   "gid": "fa92f36e-db03-58fb-95ed-cbfd4ce83dd7",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Shattuck St. Marys U19",
+   "opponent": "Masters Academy International U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179741,
+   "gid": "57dec1fb-cbb8-5d87-bd52-49c62e832f36",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Team Illinois U16",
+   "opponent": "Team Colorado U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179742,
+   "gid": "dd1d116d-61a7-55b8-958c-981fb0ae98f2",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Milwaukee Jr. Admirals U19 W",
+   "opponent": "Team Colorado U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179743,
+   "gid": "7e63ca13-72ae-5eab-87f5-e0f37552dfd6",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Team Illinois U19 W",
+   "opponent": "Team Colorado U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179744,
+   "gid": "42fa1222-d3ab-5d16-8f0a-f9afe0851049",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Team Colorado U19 W",
+   "opponent": "Honeybaked U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179758,
+   "gid": "50a50f80-7ff7-554d-9fd9-74f910b308d8",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Madison Capitols U14 W",
+   "opponent": "Chicago Mission U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179561,
+   "gid": "bfb0619b-bae7-5bbd-a0a3-d7178b0a77d4",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Greater Vancouver Comets U18 W",
+   "opponent": "Battlefords Sharks U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179562,
+   "gid": "3eb2a290-2cfc-5372-81b4-f81e6e30a597",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Edmonton Jr. Oilers U18 W",
+   "opponent": "Winnipeg Ice U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160030,
+   "gid": "3838f693-e11e-589a-9ecc-4e27ca8d8c5e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Vancouver Aeros U14 W",
+   "opponent": "Langley Leafs U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179806,
+   "gid": "bd0e060b-4d6e-5004-bed9-8d7db19c7188",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Ohio Blue Jackets U16 W",
+   "opponent": "Gilmour Gladiators U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179807,
+   "gid": "bb994e1b-a3a8-5f38-8afe-be7b04080e4f",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Ohio Blue Jackets U16 W",
+   "opponent": "Gilmour Gladiators U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179809,
+   "gid": "170d21bd-4b9f-5224-9bcd-d0df7f3c1ff9",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Ohio Blue Jackets U16 W",
+   "opponent": "Steel City Selects U16 (Major) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179811,
+   "gid": "bca75dd1-43e7-52b2-b5a3-20106235e137",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Ohio Blue Jackets U16 W",
+   "opponent": "Steel City Selects U16 (Major) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179821,
+   "gid": "d416e3d0-9f38-5085-a58c-e679995b48e4",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Little Caesars U16 W",
+   "opponent": "Fox Motors U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160137,
+   "gid": "be988951-5bd7-590d-a711-ba9975988626",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Aurora Hockey Club U16 W",
+   "opponent": "Lloydminster Jr. Rustlers U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160138,
+   "gid": "3c79b686-08c8-5ace-9875-5365239f64ec",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Angels Pro Hockey U16 W",
+   "opponent": "Sask Phantoms Hockey U16",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160140,
+   "gid": "19fc325c-1b62-5aa4-8e8b-5d5b50dddfe4",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Tri-City Express HC U16 W",
+   "opponent": "Vancouver Aeros U16 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179325,
+   "gid": "db14da1f-1f6a-5078-a0c2-8befb8d21914",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-10",
+   "tracked_team": "Lloydminster PWM Steelers U18 W",
+   "opponent": "Notre Dame Hounds U19 (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160197,
+   "gid": "7a0d38ec-39c0-5a55-a490-0e9c95289aeb",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Calgary Glaciers U16 AA",
+   "opponent": "Calgary (Spartan Academy) Phoenix U16 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 160255,
+   "gid": "92aa981a-9f6d-5397-9a8f-d6699801cccc",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Purcell Hockey Academy U19 (Green) W",
+   "opponent": "Langley Leafs U19 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168057,
+   "gid": "91ac2bcd-36d0-5f17-8ec4-ca7a35248212",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Whitby Wolves U22 W",
+   "opponent": "Burlington Jr. Barracudas U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 168058,
+   "gid": "0d81bd9f-70e9-5f05-a71d-dabfb757076a",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Brampton Jr. Canadettes U22 W",
+   "opponent": "Burlington Jr. Barracudas U22 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179845,
+   "gid": "2a6b80a6-6766-58dd-8571-af7aec91f15b",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Saskatoon Comet Impact U15 AA W",
+   "opponent": "North West Sharks U15 AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179848,
+   "gid": "6bfc2aa7-1ad2-58d2-befe-2ab92f2f7b7e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Honeybaked U14 W",
+   "opponent": "Ohio Blue Jackets U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179849,
+   "gid": "f05c1627-1b84-56f3-9e97-c7621f3ac54e",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Honeybaked U14 W",
+   "opponent": "Ohio Blue Jackets U14 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179567,
+   "gid": "630a8042-4e1f-5886-b0f1-2481abf80d99",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Prince Albert Foxes U15 AA W",
+   "opponent": "Calgary Fire U15 (White) AA W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179851,
+   "gid": "92caa30a-0044-5002-925a-e345db638a96",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-13",
+   "tracked_team": "Lac St-Louis Warriors M15",
+   "opponent": "Outaouais Olympiques M15",
+   "status": "active"
+  },
+  {
+   "tpe_id": 179571,
+   "gid": "d110fc71-d549-5587-ae96-af19b77f0829",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-11",
+   "tracked_team": "Greater Vancouver Comets U18 W",
+   "opponent": "Swift Current Wildcats U18 W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178777,
+   "gid": "7268bbcf-c583-56e6-ac09-e0c339d147a7",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-06",
+   "tracked_team": "Shattuck St. Marys U16",
+   "opponent": "Lovell Academy Lions U16 T1",
+   "status": "active"
+  },
+  {
+   "tpe_id": 167618,
+   "gid": "4aa7a2b3-9335-5ff5-86d6-d4ff3a0e64fd",
+   "batch": "2026-12-14 club pull TPE (Dec 6-13)",
+   "game_date": "2026-12-12",
+   "tracked_team": "Windsor Southwest Wildcats U22 W",
+   "opponent": "Barrie Sharks U22 W",
+   "status": "active"
+  },
+  {
    "tpe_id": 178490,
    "gid": "dc00d916-724d-537b-bee9-6605b736dfa6",
    "batch": "2026-12-14 NEPSAC TPE games Dec 11 and Dec 12",
