@@ -6570,6 +6570,15 @@
    "tracked_team": "Rivers School Red Wings W",
    "opponent": "Kent School Lions (Prep) W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178465,
+   "gid": "9cfff117-2d71-5ade-9e8e-37acf770e0ea",
+   "batch": "2026-12-15 NEPSAC TPE game Dec 14",
+   "game_date": "2026-12-14",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Westminster School Martlets W",
+   "status": "active"
   }
  ],
  "absorbed": []

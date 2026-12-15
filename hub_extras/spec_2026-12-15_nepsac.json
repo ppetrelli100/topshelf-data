@@ -1,0 +1,17 @@
+{
+ "batch": "2026-12-15 NEPSAC TPE game Dec 14",
+ "source": "portal.tpeteam.com, captured 2026-12-15",
+ "team_ids": {
+  "Loomis Chaffee School Pelicans W": 14090,
+  "Westminster School Martlets W": 1893
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Loomis Chaffee School Pelicans W": "Loomis",
+  "Westminster School Martlets W": "Westminster"
+ },
+ "games": [
+  {"tpe_id": 178465, "date": "2026-12-14", "home": "Loomis Chaffee School Pelicans W", "away": "Westminster School Martlets W", "home_score": 3, "away_score": 1, "competition": "NE Prep W"}
+ ]
+}
