@@ -324,6 +324,14 @@
   ],
   "overrides": [
     {
+      "from": "dockray|lillian",
+      "to": "dockray|lauren"
+    },
+    {
+      "from": "durant|lillian",
+      "to": "durant|alexia"
+    },
+    {
       "from": "loring|abigail",
       "to": "loring|abigale"
     },
