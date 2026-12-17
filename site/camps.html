@@ -1107,7 +1107,7 @@ function provSortBy(key){ sortToggle(PROV_SORT, key, provRenderResults); }
 // and the filter-dropdown labels) so the two can evolve independently.
 const PROV_TEAM_SHORT = {
   "Alberta":"AB", "British Columbia":"BC", "Saskatchewan":"SK", "Manitoba":"MB",
-  "Ontario Blue":"ON B", "Ontario Red":"ON R", "Quebec":"QC", "Atlantic":"Atl", "Newfoundland":"NL", "Yukon":"YT"
+  "Ontario Blue":"ON B", "Ontario Red":"ON R", "Quebec":"QC", "Atlantic":"Atl", "Newfoundland":"NL", "Yukon":"YT", "Prince Edward Island":"PE"
 };
 function provShortToken(level, provTeam){
   if(level === "Prov Camp") return "Camp";
@@ -1878,7 +1878,7 @@ function probCaMarkActiveCell(){
 // 2-letter province abbreviation for the detail table's mobile column --
 // distinct from PROV_TEAM_SHORT above, which abbreviates "Prov Team" values
 // (including the Ontario Blue/Red split) rather than the plain Province field.
-const PROBCA_PROV_ABBR = { "Ontario":"ON", "Quebec":"QC", "British Columbia":"BC", "Atlantic":"AT", "Newfoundland":"NL", "Yukon":"YT", "Saskatchewan":"SK", "Manitoba":"MB", "Alberta":"AB" };
+const PROBCA_PROV_ABBR = { "Ontario":"ON", "Quebec":"QC", "British Columbia":"BC", "Atlantic":"AT", "Newfoundland":"NL", "Yukon":"YT", "Prince Edward Island":"PE", "Saskatchewan":"SK", "Manitoba":"MB", "Alberta":"AB" };
 
 // Sort state for the drill-down detail table. Defaults to Name ascending
 // (matching the previous fixed sort); persists across re-renders of the

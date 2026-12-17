@@ -133,11 +133,13 @@
   const PROV_CAMP_CODE = {
     'Alberta': 'AB', 'British Columbia': 'BC', 'Manitoba': 'MB',
     'Ontario': 'ON', 'Quebec': 'QC', 'Saskatchewan': 'SK', 'Atlantic': 'AT',
+    'Newfoundland': 'NL', 'Yukon': 'YT', 'Prince Edward Island': 'PE',
   };
   const PROV_TEAM_LABEL = {
     'Alberta': 'TmAB', 'British Columbia': 'TmBC', 'Manitoba': 'TmMB',
     'Ontario Red': 'TmON-R', 'Ontario Blue': 'TmON-B',
     'Quebec': 'TmQC', 'Saskatchewan': 'TmSK', 'Atlantic': 'TmAtl',
+    'Newfoundland': 'TmNL', 'Yukon': 'TmYT', 'Prince Edward Island': 'TmPE',
   };
   function provCampLabel(row) {
     const code = PROV_CAMP_CODE[String(row.Province || '').trim()];
