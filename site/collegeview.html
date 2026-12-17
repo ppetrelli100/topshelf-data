@@ -215,6 +215,11 @@
   .cmail{font-size:12.5px; color:var(--accent); text-decoration:none; word-break:break-all}
   .cmail:hover{text-decoration:underline}
 
+  .coach-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .copy-emails{font:inherit; font-size:11.5px; font-weight:600; color:var(--accent); background:var(--accent-soft);
+    border:0; border-radius:7px; padding:4px 9px; cursor:pointer; white-space:nowrap}
+  .copy-emails:hover{filter:brightness(.95)}
+
   /* academics: emphasize the three highlighted stats from the sheet */
   .acad .frow.hi .fval{padding:1px 8px; border-radius:6px}
   .placeholder{color:var(--muted); font-size:13px; padding:20px 0; text-align:center}
@@ -2404,6 +2409,10 @@ function renderOverview(key){
       ${c.name ? headshotImg(key, c.name) : ""}
     </div>`).join("");
 
+  // Emails of the staff shown on the card, deduped, for the "Copy emails" button
+  const staffEmails = [...new Set([d.headCoach, ...shownStaff]
+    .map(c => (c && c.email || "").trim()).filter(Boolean))].join("; ");
+
   // Setting icon + label
   const SETTING_ICON = {Urban:"🏙️", Suburban:"🏘️", Rural:"🌲"};
   const settingIcon = SETTING_ICON[d.setting] || "📍";
@@ -2503,9 +2512,12 @@ function renderOverview(key){
 
     <div class="ov-right">
     <div class="ovcard">
+      <div class="coach-head">
       ${d.coachesWebsite?.url
         ? `<a class="pv-link-muted" href="${esc(d.coachesWebsite.url)}" title="View full coaching staff on the team site"><h2 style="display:inline;color:inherit">Coaching Staff</h2></a>`
         : `<h2>Coaching Staff</h2>`}
+      ${staffEmails ? `<button type="button" class="copy-emails" data-emails="${esc(staffEmails)}" onclick="copyStaffEmails(this)" title="${esc(staffEmails)}">Copy emails</button>` : ""}
+      </div>
       ${coaches || '<div class="placeholder">No staff listed.</div>'}
     </div>
     ${quotesHTML}
@@ -2558,6 +2570,22 @@ function renderOverview(key){
   </div>
 
   `;
+}
+
+async function copyStaffEmails(btn){
+  const text = btn.dataset.emails;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    t.remove();
+  }
+  btn.textContent = ok ? "Copied ✓" : "Copy failed";
+  clearTimeout(btn._t);
+  btn._t = setTimeout(()=>{ btn.textContent = "Copy emails"; }, 1800);
 }
 
 /* =========================================================================
