@@ -890,7 +890,20 @@
   .cap-head{display:flex; gap:8px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#9aa1ac; margin-bottom:6px}
   .cap-legend{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 4px; font-size:11.5px; color:var(--muted)}
   .cap-legend .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px}
-  @media (max-width:900px){ .cap-label{width:96px} }
+  .cap-hschool{width:130px}
+  .cap-short{display:none}
+  @media (max-width:900px){
+    .cap-full{display:none} .cap-short{display:inline}
+    .cap-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+    .cap-inner{min-width:max-content}
+    .cap-left{position:sticky; left:0; z-index:2; background:var(--bg); display:flex; align-items:center; gap:8px;
+      width:min(calc(100vw - 44px), 300px); flex:none; padding-right:6px}
+    .cap-label{width:74px; font-size:11.5px}
+    .cap-hschool{width:74px}
+    .cap-bar{min-width:120px}
+    .cap-head .cap-left{align-items:flex-end}
+  }
+  @media (min-width:901px){ .cap-left{display:contents} }
 
   /* ---- Custom pivot (Fill Report's "Custom" mode) ---- */
   /* Corner/Columns share the table's own column tracks (130px label column +
@@ -5504,6 +5517,10 @@ function renderScan(){
 ========================================================================= */
 const CAP_PCT = 0.20;
 const CAP_COLORS = { USA:"#4285F4", CAN:"#EA4335", Intl:"#FBBC04", Unk:"#cbd5e1", Open:"#eef1f5" };
+const CAP_SHORT = { "Boston College":"BC", "Boston University":"BU", "Robert Morris":"RMU", "Minnesota State":"Minn. State",
+  "Minnesota -Duluth":"UMD", "St. Cloud State":"St. Cloud", "Bemidji State":"Bemidji", "Franklin Pierce":"Frank. Pierce",
+  "New Hampshire":"UNH", "Long Island":"LIU", "Penn State":"Penn St.", "Ohio State":"Ohio St.", "Saint Anselm":"St. Anselm",
+  "Saint Michael's":"St. Mike's", "Sacred Heart":"Sacred Hrt", "Northeastern":"N'eastern", "Quinnipiac":"Quinnipiac" };
 const CAP_SEASONS = ["2026-27","2027-28","2028-29","2029-30"];
 let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
 // Class level of a roster row: Fr 1 .. Sr 4. Redshirts take their base class's graduation date
@@ -5541,7 +5558,7 @@ function renderCapExposure(){
     const open = r.n - r.kept;
     const segs = seg("USA", r.c.USA, r.n) + seg("Unk", r.c.Unk, r.n) + seg("Open", open, r.n) + seg("CAN", r.c.CAN, r.n) + seg("Intl", r.c.Intl, r.n);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span><span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span></div>`;
+    return `<div class="cap-row"><div class="cap-left"><button class="cap-label" data-cap-open="${esc(r.school)}"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span><span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span></div>`;
   }).join("");
 
   const stepBtns = CAP_SEASONS.map((s,i)=>`<button class="seasonbtn ${i === CAP_STEP ? "active" : ""}" data-cap-step="${i}">${s}</button>`).join("");
@@ -5559,8 +5576,10 @@ function renderCapExposure(){
     <div class="season-bar">${stepBtns}</div>
     <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b>${moves}</b> international players above the limit.</div>
-    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span><span style="width:64px;text-align:right" title="Commits for 2027-28 and 2028-29 from outside the US">Intl commits</span></div>
+    <div class="cap-scroll"><div class="cap-inner">
+    <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">Roster mix</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span><span style="width:64px;text-align:right" title="Commits for 2027-28 and 2028-29 from outside the US">Intl commits</span></div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
+    </div></div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span>${CAP_STEP ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
     </div>
   `;
