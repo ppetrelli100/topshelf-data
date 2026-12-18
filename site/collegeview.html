@@ -869,6 +869,23 @@
   .league-conf-opt:hover{background:#f7f9fc}
   .league-conf-opt input{cursor:pointer}
 
+  /* ---- Cap exposure (proposed 20% international-roster cap) ---- */
+  .cap-sum{margin:0 2px 14px; font-size:14px}
+  .cap-row{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+  .cap-label{width:130px; flex:none; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; background:none; border:0; padding:0; text-align:left; cursor:pointer; font-family:inherit}
+  .cap-label:hover{color:var(--accent); text-decoration:underline}
+  .cap-bar{flex:1; display:flex; height:16px; border-radius:3px; overflow:hidden; background:var(--line-soft); position:relative}
+  .cap-bar::after{content:""; position:absolute; top:-2px; bottom:-2px; left:80%; width:2px; background:rgba(17,24,39,.55); pointer-events:none}
+  .cap-seg{height:100%}
+  .cap-pct{width:42px; flex:none; text-align:right; font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--muted)}
+  .cap-over{width:78px; flex:none; text-align:right; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums}
+  .cap-over.bad{color:#b91c1c} .cap-over.ok{color:#15803d}
+  .cap-head{display:flex; gap:8px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#9aa1ac; margin-bottom:6px}
+  .cap-legend{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 4px; font-size:11.5px; color:var(--muted)}
+  .cap-legend .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px}
+  @media (max-width:900px){ .cap-label{width:96px} .cap-over{width:62px} }
+
   /* ---- Custom pivot (Fill Report's "Custom" mode) ---- */
   /* Corner/Columns share the table's own column tracks (130px label column +
      1fr data area), so the Columns bar naturally lines up with the column
@@ -3219,6 +3236,7 @@ function reportTabsHtml(){
     <button class="reportbtn ${LEAGUE_MODE==="custom"?"active":""}" data-report-mode="custom">Custom</button>
     <button class="reportbtn ${LEAGUE_MODE==="attrition"?"active":""}" data-report-mode="attrition">Attrition</button>
     <button class="reportbtn ${LEAGUE_MODE==="scan"?"active":""}" data-report-mode="scan">Scan</button>
+    <button class="reportbtn ${LEAGUE_MODE==="cap"?"active":""}" data-report-mode="cap">Cap exposure</button>
   </div>`;
 }
 
@@ -3240,6 +3258,7 @@ function renderLeagueView(){
   else if(LEAGUE_MODE === "custom") renderCustomFillReport();
   else if(LEAGUE_MODE === "attrition") renderAttrition();
   else if(LEAGUE_MODE === "scan") renderScan();
+  else if(LEAGUE_MODE === "cap") renderCapExposure();
   else renderLeague(LEAGUE_SEASON);
 }
 
@@ -4952,7 +4971,7 @@ let MODE = "league";            // "league" | "school"
 let LAST_SCHOOL = null;         // last school viewed, so the School switch returns to it
 let URL_SUPPRESS = false;       // true while applying the URL itself (init / popstate), so it isn't pushed back
 const CV_TABS = ["overview","recruits","profile","rosters","transfers","retention"];
-const CV_REPORTS = ["vacancy","fill","custom","attrition","scan"];
+const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap"];
 
 function syncModeUi(){
   const league = MODE === "league", g = id=>document.getElementById(id);
@@ -5466,6 +5485,56 @@ function renderScan(){
   const sk = document.getElementById("scanSkip"); if(sk) sk.addEventListener("change", ()=>{ SCAN.skipBlocked = sk.checked; });
   el.querySelectorAll("[data-scan-open]").forEach(b=>b.addEventListener("click", ()=>goToSchoolFromLeague(b.dataset.scanOpen, season)));
   el.querySelectorAll("[data-scan-review]").forEach(b=>b.addEventListener("click", ()=>scanReview(b.dataset.scanReview)));
+}
+
+/* =========================================================================
+   CAP EXPOSURE  —  proposed federal cap: international athletes may be at most
+   20% of a team's roster. Current (2026-27) posted rosters from colrosters.json;
+   Canada counts as international. Colors match Trends > Geography
+   (US blue, Canada red, Intl yellow). Sorted by lowest % US = most exposed.
+   Allowed internationals = floor(20% x roster); "above" = how many would have
+   to move. Country comes from the roster's ctry field, so dual citizens living
+   abroad are a rounding error we can't see.
+========================================================================= */
+const CAP_PCT = 0.20;
+const CAP_COLORS = { USA:"#4285F4", CAN:"#EA4335", Intl:"#FBBC04", Unk:"#cbd5e1" };
+function renderCapExposure(){
+  const el = document.getElementById("leagueView"); if(!el) return;
+  const bySchool = (COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {};
+  const rows = Object.keys(bySchool).map(school=>{
+    const c = { USA:0, CAN:0, Intl:0, Unk:0 };
+    (bySchool[school]||[]).forEach(p=>{ c[rosterGeoBucket(p.ctry)]++; });
+    const n = c.USA + c.CAN + c.Intl + c.Unk;
+    const intl = c.CAN + c.Intl;
+    const allowed = Math.floor(n * CAP_PCT + 1e-9);
+    return { school, c, n, intl, over: Math.max(0, intl - allowed), usPct: n ? c.USA / n : 0 };
+  }).filter(r=>r.n > 0).sort((a,b)=>a.usPct - b.usPct || a.school.localeCompare(b.school));
+
+  const overSchools = rows.filter(r=>r.over > 0).length;
+  const moves = rows.reduce((t,r)=>t + r.over, 0);
+  const fmtPct = x=>(x * 100).toFixed(0) + "%";
+  const bars = rows.map(r=>{
+    const segs = ["USA","CAN","Intl","Unk"].map(k=> r.c[k]
+      ? `<div class="cap-seg" style="width:${r.c[k] / r.n * 100}%; background:${CAP_COLORS[k]}" title="${k==="CAN"?"Canada":k==="USA"?"US":k==="Intl"?"Intl":"Unknown"}: ${r.c[k]}"></div>` : "").join("");
+    const over = r.over > 0 ? `<span class="cap-over bad">${r.over} above</span>` : `<span class="cap-over ok">OK</span>`;
+    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}</div><span class="cap-pct">${fmtPct(r.usPct)}</span>${over}</div>`;
+  }).join("");
+
+  el.innerHTML = `
+    ${reportTabsHtml()}
+    <div class="league-head">
+      <div>
+        <div class="league-title">Cap exposure</div>
+        <div class="league-sub">${NEXT_SEASON_GATE} rosters against a 20% international cap (Canada counts as international). The line marks 80% US.</div>
+      </div>
+    </div>
+    <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap; <b>${moves}</b> players would have to move.</div>
+    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:42px;text-align:right">% US</span><span style="width:78px;text-align:right">Players above</span></div>
+    ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
+    <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span></div>
+  `;
+  wireReportTabs(el);
+  el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToSchoolFromLeague(b.dataset.capOpen, NEXT_SEASON_GATE)));
 }
 
 /* =========================================================================
