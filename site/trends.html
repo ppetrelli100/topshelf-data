@@ -968,8 +968,18 @@
         <div class="bycol-top" style="width:100%">
           <h2>Geographic distribution</h2>
           <div class="heat-season-wrap">
-            <label for="geoSeasonSelect">Arrival</label>
-            <select id="geoSeasonSelect" onchange="onGeoSeasonSelect()"></select>
+            <label>Arrival</label>
+            <div class="drop-wrap">
+              <div class="filter-btn" id="geo-btn-season2" onclick="geoToggleDrop('season2')">
+                <span id="geo-season-label2">All seasons</span><span class="chevron">&#9662;</span>
+              </div>
+              <div class="dropdown" id="geo-drop-season2" style="left:auto; right:0">
+                <div class="drop-action" onclick="geoSetAllSeasons(true)">Select all</div>
+                <div class="drop-action" onclick="geoSetAllSeasons(false)">Clear all</div>
+                <hr class="drop-divider">
+                <div id="geo-season-options2"></div>
+              </div>
+            </div>
           </div>
         </div>
         <p class="geo-total-note" id="geoTotalNote"></p>
@@ -2966,13 +2976,11 @@ function geoBuildFilterOptions(rows){
     '<label class="drop-item"><input type="checkbox" value="' + s + '" checked onchange="onGeoFilter()"> ' + s + '</label>'
   ).join("");
 
-  // Single-select "Arrival" control on the donut card. It drives the same
-  // season checkboxes above, so the choice cascades to every card on this tab.
-  // Defaults to all seasons; shows "Multiple" if the checkboxes are set to an
-  // arbitrary subset from the multi-select.
-  document.getElementById("geoSeasonSelect").innerHTML =
-    '<option value="__ALL__">All seasons</option>' +
-    seasons.map(s=>'<option value="' + s + '">' + s + '</option>').join("");
+  // "Arrival" checkbox dropdown on the donut card: a second view of the same
+  // season set; each box toggles the matching box in the top filter bar.
+  document.getElementById("geo-season-options2").innerHTML = seasons.map(s=>
+    '<label class="drop-item"><input type="checkbox" value="' + s + '" checked onchange="onGeoSeasonBox2(this)"> ' + s + '</label>'
+  ).join("");
 
   const confs = [...new Set(rows.map(r=>geoConfGroupOf(r)).filter(Boolean))].sort();
   document.getElementById("geo-conf-options").innerHTML = confs.map(c=>
@@ -2988,30 +2996,14 @@ function geoSelectedConfs(){
 function geoSetAllSeasons(on){ document.querySelectorAll("#geo-season-options input").forEach(c=>c.checked=on); onGeoFilter(); }
 function geoSetAllConfs(on){ document.querySelectorAll("#geo-conf-options input").forEach(c=>c.checked=on); onGeoFilter(); }
 
-function onGeoSeasonSelect(){
-  const v = document.getElementById("geoSeasonSelect").value;
-  document.querySelectorAll("#geo-season-options input").forEach(c=>{
-    c.checked = (v === "__ALL__") || (c.value === v);
-  });
+function onGeoSeasonBox2(box){
+  document.querySelectorAll("#geo-season-options input").forEach(c=>{ if(c.value===box.value) c.checked = box.checked; });
   onGeoFilter();
 }
 
 function geoSyncSeasonSelect(){
-  const sel = document.getElementById("geoSeasonSelect");
-  if(!sel || !sel.options.length) return;
-  const seasons = geoSelectedSeasons();
-  const totalS = document.querySelectorAll("#geo-season-options input").length;
-  let v = "__ALL__";
-  if(seasons.size !== totalS) v = seasons.size === 1 ? [...seasons][0] : "__MULTI__";
-  // Temporary option so the control can represent an arbitrary subset chosen
-  // from the multi-select without silently misreporting a single season.
-  const multi = sel.querySelector('option[value="__MULTI__"]');
-  if(v === "__MULTI__"){
-    if(!multi) sel.insertAdjacentHTML("beforeend", '<option value="__MULTI__">Multiple</option>');
-  } else if(multi){
-    multi.remove();
-  }
-  sel.value = v;
+  const on = geoSelectedSeasons();
+  document.querySelectorAll("#geo-season-options2 input").forEach(c=>{ c.checked = on.has(c.value); });
 }
 
 function geoUpdateFilterLabels(){
@@ -3021,6 +3013,8 @@ function geoUpdateFilterLabels(){
   document.getElementById("geo-season-label").textContent =
     seasons.size === totalS ? "All seasons" : seasons.size === 1 ? [...seasons][0] : seasons.size + " seasons";
   document.getElementById("geo-btn-season").classList.toggle("active", seasons.size < totalS);
+  document.getElementById("geo-season-label2").textContent = document.getElementById("geo-season-label").textContent;
+  document.getElementById("geo-btn-season2").classList.toggle("active", seasons.size < totalS);
 
   const { confs, allSelected } = geoSelectedConfs();
   document.getElementById("geo-conf-label").textContent =
