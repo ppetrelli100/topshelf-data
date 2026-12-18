@@ -5567,7 +5567,7 @@ function renderCapExposure(){
     const open = Math.max(0, r.n - r.kept);
     const segs = seg("USA", r.c.USA, r.den) + seg("Unk", r.c.Unk, r.den) + seg("Open", open, r.den) + seg("CAN", r.c.CAN, r.den) + seg("Intl", r.c.Intl, r.den);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row"><div class="cap-left"><button class="cap-label" data-cap-open="${esc(r.school)}"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP_INTL ? "" : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
+    return `<div class="cap-row"><div class="cap-left"><button class="cap-label" data-cap-open="${esc(r.school)}"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP_INTL ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
   }).join("");
 
   const mixTitle = CAP_STEP === 0 ? "Roster mix" : (CAP_KEEP_INTL ? "Roster mix (incl all commits)" : "Roster mix (incl US commits only)");
@@ -5588,7 +5588,7 @@ function renderCapExposure(){
     <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b>${moves}</b> international players above the limit.</div>
     <div class="cap-scroll"><div class="cap-inner">
-    <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">${mixTitle}</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span>${CAP_KEEP_INTL ? "" : `<span style="width:64px;text-align:right" title="Commits arriving 2027-28 or later from outside the US">Intl commits</span>`}</div>
+    <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">${mixTitle}</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span>${CAP_KEEP_INTL ? `<span style="width:64px"></span>` : `<span style="width:64px;text-align:right" title="Commits arriving 2027-28 or later from outside the US">Intl commits</span>`}</div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
     </div></div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span>${CAP_STEP ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
