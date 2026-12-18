@@ -925,7 +925,8 @@
   .capx-table tr.gone td{color:#a3a9b3}
   .capx-scroll{overflow-x:auto}
   .capx-opt{margin:0 0 8px; font-size:13.5px; line-height:1.45}
-  .capx-need{margin:0 0 10px; font-size:14px}
+  .capx-need{margin:0 0 12px; font-size:15px}
+  .capx-bignum{display:inline-block; font-size:19px; font-weight:800; color:#b91c1c; background:#fee2e2; border-radius:6px; padding:0 9px; line-height:1.35}
   .capx-ol{margin:0; padding-left:22px; font-size:13.5px; line-height:1.5}
   .capx-ol li{margin-bottom:8px}
   .capx-cmrow{margin:4px 0 2px 24px}
@@ -5639,10 +5640,16 @@ function renderCapExposure(){
    included by default (nothing dropped) and the scenario controls let you drop commits, release
    returning players or grow the roster to see what compliance in 2029-30 takes.
 ========================================================================= */
+let CAPX_KEEP_INTL = true; // school-level tab: commits kept by default
 let CAPSC = { school:null, dropped:new Set(), released:new Set(), extra:0, open:new Set() };
 function capScReset(key){ CAPSC = { school:key, dropped:new Set(), released:new Set(), extra:0, open:new Set() }; }
 function capPid(p){ return p.pk || p.name; }
 function capCid(r, se){ return (r.personkey || r.name) + "|" + se; }
+function capClassAfter(y, step){
+  const L = capLevel(y); if(!L) return "?";
+  const lab = ["","Fr","So","Jr","Sr"][Math.min(4, L + step)];
+  return (/^R-/i.test(String(y||"")) ? "R-" : "") + lab;
+}
 function capLastSeason(L){ if(!L) return null; const y = 2026 + (4 - L); return y + "-" + String((y + 1) % 100).padStart(2, "0"); }
 
 // Class counts for one season of one school under a scenario sc ({dropped, released, extra}).
@@ -5693,13 +5700,13 @@ function renderCapSchool(key){
 
   // four-season bars (scenario applied)
   const bars = CAP_SEASONS.map((se, i)=>{
-    const m = capModel(key, i, sc, CAP_KEEP_INTL);
+    const m = capModel(key, i, sc, CAPX_KEEP_INTL);
     const res = m.over > 0 ? `<span class="capx-bres bad">${m.over} over</span>` : `<span class="capx-bres ok">OK</span>`;
     return `<div class="capx-brow"><span class="capx-bseason">${se}</span>${capBarHtml(m)}${res}</div>`;
   }).join("");
-  const barsCard = `<div class="capx-card"><h3>Roster mix by season (${CAP_KEEP_INTL ? "incl all commits" : "incl US commits only"})</h3>
+  const barsCard = `<div class="capx-card"><h3>Roster mix by season (${CAPX_KEEP_INTL ? "incl all commits" : "incl US commits only"})</h3>
     <p class="capx-note" style="margin:0 0 10px">Assumed roster size: ${m0.n}</p>
-    <div style="margin:0 0 12px"><label class="cap-keep"><input type="checkbox" id="capxKeepIntl" ${CAP_KEEP_INTL ? "checked" : ""}> Keep international commitments</label></div>
+    <div style="margin:0 0 12px"><label class="cap-keep"><input type="checkbox" id="capxKeepIntl" ${CAPX_KEEP_INTL ? "checked" : ""}> Keep international commitments</label></div>
     <div class="capx-bars">${bars}</div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span><span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span></div></div>`;
 
@@ -5747,12 +5754,12 @@ function renderCapSchool(key){
     }).join("");
     const retOpen = sc.open.has("ret");
     const retList = players.filter(x=>x.stays);
-    const retDetail = retOpen ? `<div class="capx-scroll"><table class="capx-table capx-mini"><thead><tr><th>Name</th><th>Pos</th><th>Class now</th><th>Home</th></tr></thead><tbody>${retList.map(x=>{
+    const retDetail = retOpen ? `<div class="capx-scroll"><table class="capx-table capx-mini"><thead><tr><th>Name</th><th>Pos</th><th>Class now</th><th>Class in ${CAP_SEASONS[TARGET]}</th><th>Home</th></tr></thead><tbody>${retList.map(x=>{
       const p = x.p, home = [p.home, p.st].filter(Boolean).join(", ");
-      return `<tr><td>${esc(p.name)}</td><td>${esc(p.pos||"")}</td><td>${esc(p.y||"")}</td><td>${esc(home)}</td></tr>`;
+      return `<tr><td>${esc(p.name)}</td><td>${esc(p.pos||"")}</td><td>${esc(p.y||"")}</td><td>${esc(capClassAfter(p.y, TARGET))}</td><td>${esc(home)}</td></tr>`;
     }).join("")}</tbody></table></div>` : "";
     const retRow = retList.length ? `<div class="capx-cmrow"><span class="capx-cmseason">${CAP_SEASONS[TARGET]}:</span> <button class="capx-cmtoggle" data-capx-open="ret" aria-expanded="${retOpen}">${retList.length} intl on roster</button></div>${retDetail}` : `<div class="capx-note" style="margin-left:24px">None on the roster in ${CAP_SEASONS[TARGET]}.</div>`;
-    optBody = `<p class="capx-opt capx-need">Need to reduce <b style="color:#b91c1c">${gap}</b> international spot${gap===1?"":"s"} by 2029.</p><ol class="capx-ol">
+    optBody = `<p class="capx-opt capx-need">Need to reduce <span class="capx-bignum">${gap}</span> international spot${gap===1?"":"s"} by 2029.</p><ol class="capx-ol">
       <li><b>Renege on commitments</b>${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
       <li><b>Release returning players</b>${retRow}</li>
       <li><b>Grow the roster</b><div class="capx-cmrow capx-sub">Increasing roster to ${maxRoster} enables ${growMore} more international</div></li>
@@ -5761,9 +5768,9 @@ function renderCapSchool(key){
   const stepper = scenarioOn ? `<div class="capx-opt" style="margin-top:10px"><button class="capx-reset" data-capx-reset="1" style="margin-left:0">Reset scenario</button></div>` : "";
   const optCard = `<div class="capx-card"><h3 style="margin-bottom:12px">Options to get in compliance with 20% cap by ${CAP_SEASONS[TARGET]}</h3>${optBody}${stepper}</div>`;
 
-  el.innerHTML = barsCard + optCard + playersCard;
+  el.innerHTML = barsCard + optCard;
   const rerender = ()=>{ const y = window.scrollY; renderCapSchool(key); window.scrollTo(0, y); };
-  const kb = el.querySelector("#capxKeepIntl"); if(kb) kb.addEventListener("change", ()=>{ CAP_KEEP_INTL = kb.checked; rerender(); });
+  const kb = el.querySelector("#capxKeepIntl"); if(kb) kb.addEventListener("change", ()=>{ CAPX_KEEP_INTL = kb.checked; rerender(); });
   el.querySelectorAll("[data-capx-open]").forEach(b=>b.addEventListener("click", ()=>{ const se = b.dataset.capxOpen; if(sc.open.has(se)) sc.open.delete(se); else sc.open.add(se); rerender(); }));
   el.querySelectorAll("[data-capx-release]").forEach(b=>b.addEventListener("change", ()=>{ const id = b.dataset.capxRelease; if(b.checked) sc.released.add(id); else sc.released.delete(id); rerender(); }));
   const rs = el.querySelector("[data-capx-reset]"); if(rs) rs.addEventListener("click", ()=>{ capScReset(key); rerender(); });
