@@ -5749,9 +5749,16 @@ function renderCapSchool(key){
       }).join("")}</tbody></table></div>` : "";
       return `<div class="capx-cmrow"><span class="capx-cmseason">${se}:</span> <button class="capx-cmtoggle" data-capx-open="${se}" aria-expanded="${open}">${list.length} intl commit${list.length===1?"":"s"}</button></div>${detail}`;
     }).join("");
+    const retOpen = sc.open.has("ret");
+    const retList = players.filter(x=>x.stays);
+    const retDetail = retOpen ? `<div class="capx-scroll"><table class="capx-table capx-mini"><thead><tr><th>Name</th><th>Pos</th><th>Class now</th><th>Home</th></tr></thead><tbody>${retList.map(x=>{
+      const p = x.p, home = [p.home, p.st].filter(Boolean).join(", ");
+      return `<tr><td>${esc(p.name)}</td><td>${esc(p.pos||"")}</td><td>${esc(p.y||"")}</td><td>${esc(home)}</td></tr>`;
+    }).join("")}</tbody></table></div>` : "";
+    const retRow = retList.length ? `<div class="capx-cmrow"><span class="capx-cmseason">${CAP_SEASONS[TARGET]}:</span> <button class="capx-cmtoggle" data-capx-open="ret" aria-expanded="${retOpen}">${retList.length} intl on roster</button></div>${retDetail}` : `<div class="capx-note" style="margin-left:24px">None on the roster in ${CAP_SEASONS[TARGET]}.</div>`;
     optBody = `<p class="capx-opt capx-need">Need to reduce <b style="color:#b91c1c">${gap}</b> international spot${gap===1?"":"s"} by 2029.</p><ol class="capx-ol">
-      <li><b>Renege on commitments</b> (need to remove ${gap}; ${cmIntl} international commit${cmIntl===1?"":"s"} to choose from${cmIntl >= gap ? "" : ", not enough on their own"})${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
-      <li><b>Move returning players:</b> ${retIntl >= gap ? `${gap} of its ${retIntl} international players still on the roster in ${CAP_SEASONS[TARGET]} (tick Release in the table below to test it).` : `only ${retIntl} such players, not enough on its own.`}</li>
+      <li><b>Renege on commitments</b>${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
+      <li><b>Release returning players</b>${retRow}</li>
       <li><b>Grow the roster:</b> ${growTxt}</li>
       <li><b>Mix:</b> each commit dropped, player moved${settleCapped ? "" : ", or 5 roster spots added"} closes one of the ${gap}.</li>
     </ol>`;
