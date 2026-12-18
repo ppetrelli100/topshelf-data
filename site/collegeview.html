@@ -873,7 +873,8 @@
   .cap-sum{margin:0 2px 14px; font-size:14px}
   .cap-wrap{width:60%; min-width:552px}
   @media (max-width:900px){ .cap-wrap{width:100%; min-width:0} }
-  .cap-row{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+  .cap-row{display:flex; align-items:center; gap:8px; margin-bottom:5px; cursor:pointer}
+  .cap-row:hover .cap-label{color:var(--accent); text-decoration:underline}
   .cap-label{width:130px; flex:none; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis; background:none; border:0; padding:0; text-align:left; cursor:pointer; font-family:inherit}
   .cap-label:hover{color:var(--accent); text-decoration:underline}
@@ -5600,7 +5601,7 @@ function renderCapExposure(){
     const open = Math.max(0, r.n - r.kept);
     const segs = seg("USA", r.c.USA, r.den) + seg("Unk", r.c.Unk, r.den) + seg("Open", open, r.den) + seg("CAN", r.c.CAN, r.den) + seg("Intl", r.c.Intl, r.den);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row"><div class="cap-left"><button class="cap-label" data-cap-open="${esc(r.school)}"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP_INTL ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
+    return `<div class="cap-row" data-cap-open="${esc(r.school)}"><div class="cap-left"><button class="cap-label"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP_INTL ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
   }).join("");
 
   const mixTitle = CAP_STEP === 0 ? "Roster mix" : (CAP_KEEP_INTL ? "Roster mix (incl all commits)" : "Roster mix (incl US commits only)");
