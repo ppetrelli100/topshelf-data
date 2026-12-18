@@ -877,7 +877,7 @@
   /* Custom page overall -- 20% narrower than the site's normal content
      width, centered; reverts to full width on mobile where there's no
      spare room to give up. */
-  .custom-page{width:80%; margin:0 auto}
+  .custom-page{width:80%; margin:0}
   @media (max-width:900px){ .custom-page{width:100%} }
 
   .custom-pivot-shell{display:grid; grid-template-columns:130px 1fr;
@@ -3219,7 +3219,6 @@ function reportTabsHtml(){
     <button class="reportbtn ${LEAGUE_MODE==="custom"?"active":""}" data-report-mode="custom">Custom</button>
     <button class="reportbtn ${LEAGUE_MODE==="attrition"?"active":""}" data-report-mode="attrition">Attrition</button>
     <button class="reportbtn ${LEAGUE_MODE==="scan"?"active":""}" data-report-mode="scan">Scan</button>
-    <a href="updates.html" class="reportbtn upd-gated" style="text-decoration:none;align-items:center">Updates</a>
   </div>`;
 }
 
