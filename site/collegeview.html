@@ -925,6 +925,12 @@
   .capx-table tr.gone td{color:#a3a9b3}
   .capx-scroll{overflow-x:auto}
   .capx-opt{margin:0 0 8px; font-size:13.5px; line-height:1.45}
+  .capx-ol{margin:0; padding-left:22px; font-size:13.5px; line-height:1.5}
+  .capx-ol li{margin-bottom:8px}
+  .capx-cmrow{margin:4px 0 2px 2px}
+  .capx-cmseason{display:inline-block; width:64px; font-weight:700}
+  .capx-cmtoggle{font:inherit; font-weight:700; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline dotted}
+  .capx-mini{margin:4px 0 8px 66px; width:auto; min-width:60%}
   .capx-step{display:inline-flex; align-items:center; gap:8px; font-weight:700}
   .capx-step button{font:inherit; font-weight:800; width:28px; height:28px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer}
   .capx-reset{font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; margin-left:8px}
@@ -5632,8 +5638,8 @@ function renderCapExposure(){
    included by default (nothing dropped) and the scenario controls let you drop commits, release
    returning players or grow the roster to see what compliance in 2029-30 takes.
 ========================================================================= */
-let CAPSC = { school:null, dropped:new Set(), released:new Set(), extra:0 };
-function capScReset(key){ CAPSC = { school:key, dropped:new Set(), released:new Set(), extra:0 }; }
+let CAPSC = { school:null, dropped:new Set(), released:new Set(), extra:0, open:new Set() };
+function capScReset(key){ CAPSC = { school:key, dropped:new Set(), released:new Set(), extra:0, open:new Set() }; }
 function capPid(p){ return p.pk || p.name; }
 function capCid(r, se){ return (r.personkey || r.name) + "|" + se; }
 function capLastSeason(L){ if(!L) return null; const y = 2026 + (4 - L); return y + "-" + String((y + 1) % 100).padStart(2, "0"); }
@@ -5707,41 +5713,53 @@ function renderCapSchool(key){
     <p class="capx-note">Anyone who graduates before ${CAP_SEASONS[TARGET]} (grayed) doesn't count against the cap. Tick "Release" to test moving a returning player.</p>
     <div class="capx-scroll"><table class="capx-table"><thead><tr><th>Name</th><th>Class</th><th>Pos</th><th>Country</th><th>Home</th><th>Last season</th><th>On roster ${CAP_SEASONS[TARGET]}</th><th>Release</th></tr></thead><tbody>${prow || `<tr><td colspan="8">None</td></tr>`}</tbody></table></div></div>`;
 
-  // ex-US commits
+  // international commits, grouped by arrival season
   const commits = [];
-  CAP_SEASONS.slice(1).forEach(se=>{ (((RECRUITS[key]||{})[se]) || []).forEach(r=>{ if(geoBucket(r.country) !== "USA") commits.push({ r, se, id:capCid(r, se) }); }); });
-  const crow = commits.map(x=>{
-    const r = x.r, home = [r["City-Clean"], r.state, r.country].filter(Boolean).join(", ");
-    return `<tr><td>${esc(r.name)}</td><td>${esc(x.se)}</td><td>${esc(r.pos||"")}</td><td>${esc(home)}</td><td>${esc(r.currentTeam||"")}</td><td><input type="checkbox" data-capx-keep="${esc(x.id)}" ${sc.dropped.has(x.id) ? "" : "checked"}></td></tr>`;
-  }).join("");
-  const commitsCard = `<div class="capx-card"><h3>International commits (${commits.length})</h3>
-    <p class="capx-note">Untick "Keep" to see the school without a commit.</p>
-    <div class="capx-scroll"><table class="capx-table"><thead><tr><th>Name</th><th>Arrives</th><th>Pos</th><th>Home</th><th>Current team</th><th>Keep</th></tr></thead><tbody>${crow || `<tr><td colspan="6">None</td></tr>`}</tbody></table></div></div>`;
+  CAP_SEASONS.slice(1).forEach(se=>{ (((RECRUITS[key]||{})[se]) || []).forEach(r=>{ if(geoBucket(r.country) !== "USA") commits.push({ r, se }); }); });
+  const cmSeasons = CAP_SEASONS.slice(1).filter(se=>commits.some(x=>x.se === se));
 
   // options to comply in the target season, from the unchanged baseline
   const gap = m0.over;
   const retIntl = players.filter(x=>x.stays).length;
-  const cmIntl = commits.filter(x=>CAP_SEASONS.indexOf(x.se) <= TARGET).length;
-  const growTo = Math.max(m0.n, Math.ceil(m0.intl / CAP_PCT - 1e-9));
-  let opts = "";
+  const cmIntl = commits.length;
+  const settleCapped = schoolIsCapped(key, CAP_SEASONS[TARGET]);
+  const maxRoster = settleCapped ? Math.max(ROSTER_CAP, m0.n) : Infinity; // NCAA settlement roster limit
+  const needRoster = Math.max(m0.n, Math.ceil(m0.intl / CAP_PCT - 1e-9));
+  let growTxt;
+  if(needRoster <= m0.n) growTxt = "No growth needed.";
+  else if(needRoster <= maxRoster) growTxt = `to <b>${needRoster}</b> players (+${needRoster - m0.n}); each 5 extra roster spots allows one more international player.${settleCapped ? ` Within the settlement limit of ${ROSTER_CAP}.` : ""}`;
+  else growTxt = `<b>not enough on its own</b>. ${settleCapped ? `This school is under the NCAA settlement roster limit of ${ROSTER_CAP}, which allows at most ${Math.floor(Math.min(maxRoster, 1e6) * CAP_PCT + 1e-9)} international players.` : ""}`;
+  let optBody;
   if(gap === 0){
-    opts = `<p class="capx-opt">Already within the cap in ${CAP_SEASONS[TARGET]}, with room for <b>${m0.room}</b> more international player${m0.room===1?"":"s"}.</p>`;
+    optBody = `<p class="capx-opt">Already within the cap in ${CAP_SEASONS[TARGET]}, with room for <b>${m0.room}</b> more international player${m0.room===1?"":"s"}.</p>`;
   } else {
-    opts = `<p class="capx-opt">To get under the cap in ${CAP_SEASONS[TARGET]}, this school has to remove <b>${gap}</b> international player${gap===1?"":"s"} from the count. Ways to do it:</p>
-      <p class="capx-opt">&bull; <b>Drop commits:</b> ${cmIntl >= gap ? `${gap} of its ${cmIntl} international commits.` : `all ${cmIntl} international commits would still leave it ${gap - cmIntl} over, so it would also need one of the other options.`}</p>
-      <p class="capx-opt">&bull; <b>Move returning players:</b> ${retIntl >= gap ? `${gap} of its ${retIntl} international players who are still on the roster in ${CAP_SEASONS[TARGET]}.` : `only ${retIntl} such players, so not enough on its own.`}</p>
-      <p class="capx-opt">&bull; <b>Grow the roster:</b> to <b>${growTo}</b> players (+${growTo - m0.n}), since each 5 extra roster spots allows one more international player.</p>
-      <p class="capx-opt">&bull; <b>Mix:</b> each commit dropped, player moved, or 5 roster spots added closes one of the ${gap}.</p>`;
+    const cmRows = cmSeasons.map(se=>{
+      const list = commits.filter(x=>x.se === se), open = sc.open.has(se);
+      const detail = open ? `<div class="capx-scroll"><table class="capx-table capx-mini"><thead><tr><th>Name</th><th>Pos</th><th>Home</th><th>Team</th></tr></thead><tbody>${list.map(x=>{
+        const r = x.r, home = [r["City-Clean"], r.state, r.country].filter(Boolean).join(", ");
+        return `<tr><td>${esc(r.name)}</td><td>${esc(r.pos||"")}</td><td>${esc(home)}</td><td>${esc(r.currentTeam||"")}</td></tr>`;
+      }).join("")}</tbody></table></div>` : "";
+      return `<div class="capx-cmrow"><span class="capx-cmseason">${se}:</span> <button class="capx-cmtoggle" data-capx-open="${se}" aria-expanded="${open}">${list.length} intl commit${list.length===1?"":"s"}</button></div>${detail}`;
+    }).join("");
+    optBody = `<ol class="capx-ol">
+      <li><b>Renege on commitments</b> (need to remove ${gap}; ${cmIntl} international commit${cmIntl===1?"":"s"} to choose from${cmIntl >= gap ? "" : ", not enough on their own"})${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
+      <li><b>Move returning players:</b> ${retIntl >= gap ? `${gap} of its ${retIntl} international players still on the roster in ${CAP_SEASONS[TARGET]} (tick Release in the table below to test it).` : `only ${retIntl} such players, not enough on its own.`}</li>
+      <li><b>Grow the roster:</b> ${growTxt}</li>
+      <li><b>Mix:</b> each commit dropped, player moved${settleCapped ? "" : ", or 5 roster spots added"} closes one of the ${gap}.</li>
+    </ol>`;
   }
-  const optCard = `<div class="capx-card"><h3>Options for ${CAP_SEASONS[TARGET]}</h3>${opts}
-    <div class="capx-opt" style="margin-top:10px"><span class="capx-step">Roster size change <button data-capx-extra="-1">&minus;</button><span>${sc.extra > 0 ? "+" : ""}${sc.extra}</span><button data-capx-extra="1">+</button></span>
-    ${scenarioOn ? `<button class="capx-reset" data-capx-reset="1">Reset scenario</button>` : ""}</div></div>`;
+  const maxExtra = settleCapped ? Math.max(0, ROSTER_CAP - m0.n) : 15;
+  if(sc.extra > maxExtra) sc.extra = maxExtra;
+  const stepper = `<div class="capx-opt" style="margin-top:10px"><span class="capx-step">Roster size change <button data-capx-extra="-1">&minus;</button><span>${sc.extra > 0 ? "+" : ""}${sc.extra}</span><button data-capx-extra="1" ${sc.extra >= maxExtra ? "disabled" : ""}>+</button></span>
+    ${settleCapped ? `<span class="capx-note" style="margin-left:8px">Settlement limit: ${ROSTER_CAP} players</span>` : ""}
+    ${scenarioOn ? `<button class="capx-reset" data-capx-reset="1">Reset scenario</button>` : ""}</div>`;
+  const optCard = `<div class="capx-card"><h3>Options to get in compliance with 20% cap by ${CAP_SEASONS[TARGET]}</h3>${optBody}${stepper}</div>`;
 
-  el.innerHTML = summary + barsCard + optCard + playersCard + commitsCard;
+  el.innerHTML = summary + barsCard + optCard + playersCard;
   const rerender = ()=>{ const y = window.scrollY; renderCapSchool(key); window.scrollTo(0, y); };
-  el.querySelectorAll("[data-capx-keep]").forEach(b=>b.addEventListener("change", ()=>{ const id = b.dataset.capxKeep; if(b.checked) sc.dropped.delete(id); else sc.dropped.add(id); rerender(); }));
+  el.querySelectorAll("[data-capx-open]").forEach(b=>b.addEventListener("click", ()=>{ const se = b.dataset.capxOpen; if(sc.open.has(se)) sc.open.delete(se); else sc.open.add(se); rerender(); }));
   el.querySelectorAll("[data-capx-release]").forEach(b=>b.addEventListener("change", ()=>{ const id = b.dataset.capxRelease; if(b.checked) sc.released.add(id); else sc.released.delete(id); rerender(); }));
-  el.querySelectorAll("[data-capx-extra]").forEach(b=>b.addEventListener("click", ()=>{ sc.extra = Math.max(-5, Math.min(15, sc.extra + (+b.dataset.capxExtra))); rerender(); }));
+  el.querySelectorAll("[data-capx-extra]").forEach(b=>b.addEventListener("click", ()=>{ sc.extra = Math.max(-5, Math.min(maxExtra, sc.extra + (+b.dataset.capxExtra))); rerender(); }));
   const rs = el.querySelector("[data-capx-reset]"); if(rs) rs.addEventListener("click", ()=>{ capScReset(key); rerender(); });
 }
 
