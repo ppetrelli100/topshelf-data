@@ -885,6 +885,7 @@
     color:#cfe0fd; pointer-events:none; z-index:1; font-variant-numeric:tabular-nums}
   .cap-over{width:38px; flex:none; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:#b91c1c}
   .cap-over.ok{color:#cbd5e1; font-weight:400}
+  .cap-cm.ok{color:#cbd5e1}
   .cap-cm{width:56px; flex:none; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink)}
   .cap-head{display:flex; gap:8px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#9aa1ac; margin-bottom:6px}
   .cap-legend{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 4px; font-size:11.5px; color:var(--muted)}
@@ -5540,7 +5541,7 @@ function renderCapExposure(){
     const open = r.n - r.kept;
     const segs = seg("USA", r.c.USA, r.n) + seg("Unk", r.c.Unk, r.n) + seg("Open", open, r.n) + seg("CAN", r.c.CAN, r.n) + seg("Intl", r.c.Intl, r.n);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm">${r.room}</span><span class="cap-cm">${r.cm}</span></div>`;
+    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm${r.room?"":" ok"}">${r.room || "–"}</span><span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span></div>`;
   }).join("");
 
   const stepBtns = CAP_SEASONS.map((s,i)=>`<button class="seasonbtn ${i === CAP_STEP ? "active" : ""}" data-cap-step="${i}">${s}</button>`).join("");
