@@ -930,6 +930,7 @@
   .capx-bignum{display:inline-block; font-size:19px; font-weight:800; color:#b91c1c; background:#fee2e2; border-radius:6px; padding:0 9px; line-height:1.35}
   .capx-ol{margin:0; padding-left:22px; font-size:13.5px; line-height:1.5}
   .capx-ol li{margin-bottom:8px}
+  .capx-ol li.capx-dim, .capx-ol li.capx-dim b{color:#a3a9b3}
   .capx-cmrow{margin:4px 0 2px 24px}
   .capx-cmseason{display:inline-block; width:64px; font-weight:400}
   .capx-cmtoggle{font:inherit; font-weight:400; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline dotted}
@@ -5763,7 +5764,7 @@ function renderCapSchool(key){
     optBody = `<p class="capx-opt capx-need">Need to reduce <span class="capx-bignum">${gap}</span> international spot${gap===1?"":"s"} by 2029.</p><ol class="capx-ol">
       <li><b>Renege on commitments</b>${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
       <li><b>Release returning players</b>${retRow}</li>
-      <li><b>Grow the roster</b><div class="capx-cmrow capx-sub">Increasing roster to ${maxRoster} enables ${growMore} more international</div></li>
+      <li${growMore ? "" : ' class="capx-dim"'}><b>Grow the roster</b><div class="capx-cmrow capx-sub">${growMore ? `Increasing roster to ${maxRoster} enables ${growMore} more international` : "Not enough room to enable additional international players"}</div></li>
     </ol>`;
   }
   const stepper = scenarioOn ? `<div class="capx-opt" style="margin-top:10px"><button class="capx-reset" data-capx-reset="1" style="margin-left:0">Reset scenario</button></div>` : "";
