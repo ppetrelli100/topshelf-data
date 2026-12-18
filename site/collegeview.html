@@ -308,6 +308,13 @@
   /* both cards size to the same width */
   .pcard-geo, .pcard-type{align-self:flex-start; width:75%; max-width:820px}
   @media (max-width:900px){ .pcard-geo, .pcard-type{width:100%; max-width:none} }
+  .pctl{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-bottom:14px}
+  .pctl .seg-toggle{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .pctl .seg-toggle button{border:0; background:#fff; padding:6px 14px; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer}
+  .pctl .seg-toggle button.on{background:var(--ink,#1f2937); color:#fff}
+  .pctl label{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+  .pctl select{font-size:13px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff}
+  .pctl .pnote{font-size:11.5px; color:var(--muted)}
   .thin-caption{display:flex; flex-wrap:wrap; gap:5px 14px; margin-top:9px}
   .thin-caption .tcap{display:inline-flex; align-items:center; gap:5px; font-size:11px; color:#4b5563; white-space:nowrap}
   .thin-caption .tcap-sw{width:9px; height:9px; border-radius:2px; flex-shrink:0}
@@ -2728,7 +2735,7 @@ let CURRENT = null;
    Geography + Camp Attainment as bars (blue/red/yellow, tier-shaded);
    Youth Hockey Type as a pie (categorical parts-of-a-whole).
 ========================================================================= */
-const GEO_COLORS = { USA:"#2f5aa0", CAN:"#c0413b", Intl:"#e6b800" };
+const GEO_COLORS = { USA:"#2f5aa0", CAN:"#c0413b", Intl:"#e6b800", Unk:"#9aa1ab" };
 
 // Deeper shade ramps for the camp-attainment bar so tiers visibly tie to the
 // saturated geography bar above. "Not selected" sits leftmost as the lightest
@@ -2752,6 +2759,53 @@ function allRecruitRows(key){
   });
   return out;
 }
+
+// ---- Profile view state: Commits (by arrival season) or Rosters (one season) ----
+let PROFILE_VIEW = "commits";      // "commits" | "rosters"
+let PROFILE_COMMIT_SEASON = "all"; // "all" = every cycle on file, else one arrival season
+let PROFILE_ROSTER_SEASON = null;  // null -> school's current (latest actual) season
+let PROFILE_COL_LABEL = "Arrival";
+
+function rosterGeoBucket(c){
+  c = String(c||"").trim().toUpperCase();
+  if(c==="US"||c==="USA") return "USA";
+  if(c==="CANADA"||c==="CAN") return "CAN";
+  if(!c||c==="__UNKNOWN__") return "Unk";
+  return "Intl";
+}
+// personkey -> commit row (camp levels + youth type live only on commits)
+function commitByPk(){
+  const m = {};
+  Object.keys(RECRUITS||{}).forEach(sc=>{
+    Object.keys(RECRUITS[sc]).forEach(se=>RECRUITS[sc][se].forEach(r=>{ if(r.personkey) m[r.personkey]=r; }));
+  });
+  return m;
+}
+function profileRows(key){
+  if(PROFILE_VIEW==="rosters"){
+    const R = ROSTERS[key]; if(!R) return [];
+    const se = profileRosterSeason(key);
+    const cm = commitByPk();
+    return (R.seasons[se]||[]).map(p=>{
+      const c = (p.pk && cm[p.pk]) || null;
+      return { name:p.name, personkey:p.pk||"", season:p.y||"", pos:p.pos, geo:rosterGeoBucket(p.ctry),
+        highest:c?c.highest:"", type:c?c.type:"", hasCamp:!!c };
+    });
+  }
+  return allRecruitRows(key).filter(r=>PROFILE_COMMIT_SEASON==="all"||r.season===PROFILE_COMMIT_SEASON)
+    .map(r=>({...r, geo:geoBucket(r.country), hasCamp:true}));
+}
+function profileRosterSeason(key){
+  const R = ROSTERS[key];
+  if(!R) return null;
+  if(PROFILE_ROSTER_SEASON && R.seasons[PROFILE_ROSTER_SEASON]) return PROFILE_ROSTER_SEASON;
+  return R.currentSeason || R.seasonOrder[0];
+}
+function setProfileView(v){ PROFILE_VIEW=v; renderProfile(CURRENT); }
+function setProfileSeason(v){
+  if(PROFILE_VIEW==="rosters") PROFILE_ROSTER_SEASON=v; else PROFILE_COMMIT_SEASON=v;
+  renderProfile(CURRENT);
+}
 function pctStr(x){ return (x*100).toFixed(x===1?0:1)+"%"; }
 
 // Youth-hockey-type pie colors. Club-USA/Club-Canada match the geography
@@ -2773,17 +2827,44 @@ function barRow(label, count, pct, color){
 
 function renderProfile(key){
   const el = document.getElementById("panel-profile");
-  const rows = allRecruitRows(key);
-  if(!rows.length){ el.innerHTML='<div class="placeholder">No recruiting data for this school yet.</div>'; return; }
+  const isRos = PROFILE_VIEW==="rosters";
+  PROFILE_COL_LABEL = isRos ? "Class" : "Arrival";
+  // controls
+  let opts = "", note = "";
+  if(isRos){
+    const R = ROSTERS[key];
+    const cur = profileRosterSeason(key);
+    opts = ((R&&R.seasonOrder)||[]).map(se=>{
+      const act = R.seasonMeta[se] && R.seasonMeta[se].actual;
+      return `<option value="${esc(se)}"${se===cur?" selected":""}>${esc(se)} ${act?"(actual)":"(projected)"}</option>`;
+    }).join("");
+    const act = R && R.seasonMeta[cur] && R.seasonMeta[cur].actual;
+    note = act ? "Actual roster" : "Projected roster (returners + commits + portal)";
+  } else {
+    const seasons = Object.keys(RECRUITS[key]||{}).sort();
+    opts = `<option value="all"${PROFILE_COMMIT_SEASON==="all"?" selected":""}>All cycles</option>` +
+      seasons.map(se=>`<option value="${esc(se)}"${se===PROFILE_COMMIT_SEASON?" selected":""}>${esc(se)} arrivals</option>`).join("");
+    note = "Commits by estimated arrival season";
+  }
+  const controls = `<div class="pctl">
+      <span class="seg-toggle"><button class="${isRos?"":"on"}" onclick="setProfileView('commits')">Commits</button><button class="${isRos?"on":""}" onclick="setProfileView('rosters')">Rosters</button></span>
+      <label>${isRos?"Season":"Cycle"} <select onchange="setProfileSeason(this.value)">${opts}</select></label>
+      <span class="pnote">${note}</span></div>`;
+  const rows = profileRows(key);
+  if(!rows.length){
+    el.innerHTML = controls + `<div class="placeholder">${isRos?"No roster data for this school/season yet.":"No recruiting data for this school yet."}</div>`;
+    return;
+  }
   const total = rows.length;
+  const noun = isRos ? "players" : "commits";
 
   // --- geography counts ---
-  const geoCounts = {USA:0,CAN:0,Intl:0};
-  rows.forEach(r=> geoCounts[geoBucket(r.country)]++);
+  const geoCounts = {USA:0,CAN:0,Intl:0,Unk:0};
+  rows.forEach(r=> geoCounts[r.geo]=(geoCounts[r.geo]||0)+1);
 
   // --- camp attainment per country, ordered by tier, with "Not selected" ---
   function attainment(countryKey, tiers){
-    const subset = rows.filter(r=> geoBucket(r.country)===countryKey);
+    const subset = rows.filter(r=> r.geo===countryKey && r.hasCamp);
     const counts = {}; let notSel = 0;
     subset.forEach(r=>{
       const h=(r.highest||"").trim();
@@ -2798,17 +2879,19 @@ function renderProfile(key){
   const usAtt = attainment("USA", CAMP_TIERS_US);
   const canAtt = attainment("CAN", CAMP_TIERS_CAN);
   const intlAtt = attainment("Intl", ["WNT-O"]);
+  const noCamp = rows.filter(r=>!r.hasCamp || r.geo==="Unk").length;
+  const noCampItem = noCamp ? [{label:"No data",count:noCamp,country:"Unk",color:"#d9dce1",notSel:true}] : [];
 
   // top bar: geography segments — label over count, stacked
-  const geoSegs = ["USA","CAN","Intl"].filter(g=>geoCounts[g]>0).map(g=>{
+  const geoSegs = ["USA","CAN","Intl","Unk"].filter(g=>geoCounts[g]>0).map(g=>{
     const pct = total?geoCounts[g]/total:0;
     return `<span class="seg" style="width:${(pct*100).toFixed(2)}%;background:${GEO_COLORS[g]}">
-      <span class="seg-stack"><span class="seg-lab">${g}</span><span class="seg-num">${geoCounts[g]}</span></span></span>`;
+      <span class="seg-stack"><span class="seg-lab">${g==="Unk"?"Unknown":g}</span><span class="seg-num">${geoCounts[g]}</span></span></span>`;
   }).join("");
 
   // bottom bar: camp tiers in geography order; label over count
   const thin = [];
-  const tierSegs = [...usAtt, ...canAtt, ...intlAtt].map(it=>{
+  const tierSegs = [...usAtt, ...canAtt, ...intlAtt, ...noCampItem].map(it=>{
     const pct = total?it.count/total:0;
     const w = (pct*100);
     const dark = it.notSel ? false : isDarkBg(it.color);
@@ -2835,26 +2918,27 @@ function renderProfile(key){
     typeCounts[t]=(typeCounts[t]||0)+1;
     (typeRowsMap[t] = typeRowsMap[t] || []).push(r);
   });
-  const typeItems = TYPE_ORDER.filter(t=>typeCounts[t]).map(t=>({label:t,count:typeCounts[t],pct:typeCounts[t]/total}));
+  const typeN = Object.values(typeCounts).reduce((a,b)=>a+b,0);
+  const typeItems = TYPE_ORDER.filter(t=>typeCounts[t]).map(t=>({label:t,count:typeCounts[t],pct:typeCounts[t]/typeN}));
   Object.keys(typeCounts).filter(t=>!TYPE_ORDER.includes(t)).forEach(t=>
-    typeItems.push({label:t,count:typeCounts[t],pct:typeCounts[t]/total}));
+    typeItems.push({label:t,count:typeCounts[t],pct:typeCounts[t]/typeN}));
   PROFILE_TYPE_ROWS = typeRowsMap;
 
-  el.innerHTML = `
+  el.innerHTML = controls + `
     <div class="profile-grid">
       <div class="pcard pcard-geo">
-        <h3 class="pcard-h">Recruiting by Geography</h3>
+        <h3 class="pcard-h">${isRos?"Roster":"Recruiting"} by Geography</h3>
         <div class="stackbar geo">${geoSegs}</div>
         <div class="stackbar-sub-label">By Geography and Camp Attainment</div>
         <div class="stackbar camp">${tierSegs}</div>
         ${thinCaption}
-        <div class="pcard-total">${total} total commits</div>
+        <div class="pcard-total">${total} ${isRos?"players on roster":"total commits"}${noCamp?` &middot; camp data for ${total-noCamp} (former commits)`:""}</div>
       </div>
 
       <div class="pcard pcard-type">
-        <h3 class="pcard-h">Recruiting by Youth Hockey Type</h3>
-        <div class="pie-n-total">n = ${total} total commits</div>
-        ${typePie(typeItems)}
+        <h3 class="pcard-h">${isRos?"Roster":"Recruiting"} by Youth Hockey Type</h3>
+        <div class="pie-n-total">n = ${typeN} ${isRos?`of ${total} players (type known for former commits)`:"total commits"}</div>
+        ${typeItems.length?typePie(typeItems):'<div class="placeholder">No youth-type data.</div>'}
       </div>
     </div>
     <div class="ptd-wrap" id="profileTypeDrawer" style="display:none"></div>`;
@@ -2876,7 +2960,7 @@ function openTypeDrawer(type){
       <button class="ptd-close" onclick="closeTypeDrawer()" aria-label="Close">&times;</button>
     </div>
     <table class="ptd-table">
-      <thead><tr><th>Player</th><th>Arrival</th></tr></thead>
+      <thead><tr><th>Player</th><th>${PROFILE_COL_LABEL}</th></tr></thead>
       <tbody>${rows.map(r=>`<tr><td>${nameLink(r.name, r.personkey)}</td><td>${esc(r.season)}</td></tr>`).join("")}</tbody>
     </table>`;
   el.style.display = "block";
