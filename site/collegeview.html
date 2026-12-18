@@ -925,12 +925,13 @@
   .capx-table tr.gone td{color:#a3a9b3}
   .capx-scroll{overflow-x:auto}
   .capx-opt{margin:0 0 8px; font-size:13.5px; line-height:1.45}
+  .capx-need{margin:0 0 10px; font-size:14px}
   .capx-ol{margin:0; padding-left:22px; font-size:13.5px; line-height:1.5}
   .capx-ol li{margin-bottom:8px}
-  .capx-cmrow{margin:4px 0 2px 2px}
-  .capx-cmseason{display:inline-block; width:64px; font-weight:700}
-  .capx-cmtoggle{font:inherit; font-weight:700; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline dotted}
-  .capx-mini{margin:4px 0 8px 66px; width:auto; min-width:60%}
+  .capx-cmrow{margin:4px 0 2px 24px}
+  .capx-cmseason{display:inline-block; width:64px; font-weight:400}
+  .capx-cmtoggle{font:inherit; font-weight:400; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline dotted}
+  .capx-mini{margin:4px 0 8px 90px; width:auto; min-width:60%}
   .capx-step{display:inline-flex; align-items:center; gap:8px; font-weight:700}
   .capx-step button{font:inherit; font-weight:800; width:28px; height:28px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer}
   .capx-reset{font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; margin-left:8px}
@@ -5723,15 +5724,22 @@ function renderCapSchool(key){
   const retIntl = players.filter(x=>x.stays).length;
   const cmIntl = commits.length;
   const settleCapped = schoolIsCapped(key, CAP_SEASONS[TARGET]);
-  const maxRoster = settleCapped ? Math.max(ROSTER_CAP, m0.n) : Infinity; // NCAA settlement roster limit
+  const ROSTER_FREE_MAX = 30; // assumed practical maximum for a school that isn't under the settlement limit
+  const maxRoster = Math.max(m0.n, settleCapped ? ROSTER_CAP : ROSTER_FREE_MAX);
+  const maxWhy = settleCapped ? `the NCAA settlement limit of ${ROSTER_CAP}` : `an assumed maximum of ${ROSTER_FREE_MAX}`;
   const needRoster = Math.max(m0.n, Math.ceil(m0.intl / CAP_PCT - 1e-9));
   let growTxt;
   if(needRoster <= m0.n) growTxt = "No growth needed.";
-  else if(needRoster <= maxRoster) growTxt = `to <b>${needRoster}</b> players (+${needRoster - m0.n}); each 5 extra roster spots allows one more international player.${settleCapped ? ` Within the settlement limit of ${ROSTER_CAP}.` : ""}`;
-  else growTxt = `<b>not enough on its own</b>. ${settleCapped ? `This school is under the NCAA settlement roster limit of ${ROSTER_CAP}, which allows at most ${Math.floor(Math.min(maxRoster, 1e6) * CAP_PCT + 1e-9)} international players.` : ""}`;
+  else if(needRoster <= maxRoster) growTxt = `to <b>${needRoster}</b> players (+${needRoster - m0.n}); each 5 extra roster spots allows one more international player.`;
+  else {
+    const closes = Math.floor(maxRoster * CAP_PCT + 1e-9) - m0.allowed;
+    growTxt = closes > 0
+      ? `limited by ${maxWhy}. Growing to ${maxRoster} players (+${maxRoster - m0.n}) closes only ${closes} of the ${gap}.`
+      : `not available. The roster is already at ${maxWhy}.`;
+  }
   let optBody;
   if(gap === 0){
-    optBody = `<p class="capx-opt">Already within the cap in ${CAP_SEASONS[TARGET]}, with room for <b>${m0.room}</b> more international player${m0.room===1?"":"s"}.</p>`;
+    optBody = `<p class="capx-opt capx-need"><b style="color:#15803d">OK by 2029</b>, with room for ${m0.room} more international player${m0.room===1?"":"s"}.</p>`;
   } else {
     const cmRows = cmSeasons.map(se=>{
       const list = commits.filter(x=>x.se === se), open = sc.open.has(se);
@@ -5741,19 +5749,19 @@ function renderCapSchool(key){
       }).join("")}</tbody></table></div>` : "";
       return `<div class="capx-cmrow"><span class="capx-cmseason">${se}:</span> <button class="capx-cmtoggle" data-capx-open="${se}" aria-expanded="${open}">${list.length} intl commit${list.length===1?"":"s"}</button></div>${detail}`;
     }).join("");
-    optBody = `<ol class="capx-ol">
+    optBody = `<p class="capx-opt capx-need">Need to reduce <b style="color:#b91c1c">${gap}</b> international spot${gap===1?"":"s"} by 2029.</p><ol class="capx-ol">
       <li><b>Renege on commitments</b> (need to remove ${gap}; ${cmIntl} international commit${cmIntl===1?"":"s"} to choose from${cmIntl >= gap ? "" : ", not enough on their own"})${cmRows || `<div class="capx-note">No international commits.</div>`}</li>
       <li><b>Move returning players:</b> ${retIntl >= gap ? `${gap} of its ${retIntl} international players still on the roster in ${CAP_SEASONS[TARGET]} (tick Release in the table below to test it).` : `only ${retIntl} such players, not enough on its own.`}</li>
       <li><b>Grow the roster:</b> ${growTxt}</li>
       <li><b>Mix:</b> each commit dropped, player moved${settleCapped ? "" : ", or 5 roster spots added"} closes one of the ${gap}.</li>
     </ol>`;
   }
-  const maxExtra = settleCapped ? Math.max(0, ROSTER_CAP - m0.n) : 15;
+  const maxExtra = Math.max(0, maxRoster - m0.n);
   if(sc.extra > maxExtra) sc.extra = maxExtra;
   const stepper = `<div class="capx-opt" style="margin-top:10px"><span class="capx-step">Roster size change <button data-capx-extra="-1">&minus;</button><span>${sc.extra > 0 ? "+" : ""}${sc.extra}</span><button data-capx-extra="1" ${sc.extra >= maxExtra ? "disabled" : ""}>+</button></span>
-    ${settleCapped ? `<span class="capx-note" style="margin-left:8px">Settlement limit: ${ROSTER_CAP} players</span>` : ""}
+    <span class="capx-note" style="margin-left:8px">Max roster: ${maxRoster} (${settleCapped ? "settlement limit" : "assumed"})</span>
     ${scenarioOn ? `<button class="capx-reset" data-capx-reset="1">Reset scenario</button>` : ""}</div>`;
-  const optCard = `<div class="capx-card"><h3>Options to get in compliance with 20% cap by ${CAP_SEASONS[TARGET]}</h3>${optBody}${stepper}</div>`;
+  const optCard = `<div class="capx-card"><h3 style="margin-bottom:12px">Options to get in compliance with 20% cap by ${CAP_SEASONS[TARGET]}</h3>${optBody}${stepper}</div>`;
 
   el.innerHTML = summary + barsCard + optCard + playersCard;
   const rerender = ()=>{ const y = window.scrollY; renderCapSchool(key); window.scrollTo(0, y); };
