@@ -5501,48 +5501,69 @@ function renderScan(){
    abroad are a rounding error we can't see.
 ========================================================================= */
 const CAP_PCT = 0.20;
-const CAP_COLORS = { USA:"#4285F4", CAN:"#EA4335", Intl:"#FBBC04", Unk:"#cbd5e1" };
+const CAP_COLORS = { USA:"#4285F4", CAN:"#EA4335", Intl:"#FBBC04", Unk:"#cbd5e1", Open:"#eef1f5" };
+const CAP_SEASONS = ["2026-27","2027-28","2028-29"];
+let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
+// Class level of a roster row: Fr 1 .. Sr 4. Redshirts take their base class's graduation date
+// (R-Jr = Jr, R-Sr = Sr); Gr / 5th are in their final season.
+function capLevel(y){
+  y = String(y||"").trim().toUpperCase().replace(/^R-/, "");
+  return { FR:1, SO:2, JR:3, SR:4, GR:4, "5TH":4 }[y] || 0; // 0 = unknown class: kept
+}
 function renderCapExposure(){
   const el = document.getElementById("leagueView"); if(!el) return;
   const bySchool = (COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {};
   const rows = Object.keys(bySchool).map(school=>{
+    const all = bySchool[school] || [];
+    const n = all.length;
+    // roll forward: everyone moves up CAP_STEP classes; those past Sr are gone
     const c = { USA:0, CAN:0, Intl:0, Unk:0 };
-    (bySchool[school]||[]).forEach(p=>{ c[rosterGeoBucket(p.ctry)]++; });
-    const n = c.USA + c.CAN + c.Intl + c.Unk;
+    all.forEach(p=>{ const L = capLevel(p.y); if(L && L + CAP_STEP > 4) return; c[rosterGeoBucket(p.ctry)]++; });
+    const kept = c.USA + c.CAN + c.Intl + c.Unk;
     const intl = c.CAN + c.Intl;
-    const allowed = Math.floor(n * CAP_PCT + 1e-9);
+    const allowed = Math.floor(n * CAP_PCT + 1e-9); // cap is on the current roster size
     // commits for the 2027-28 and 2028-29 classes who are from outside the US
     const cm = ["2027-28","2028-29"].reduce((t,se)=>t + (((RECRUITS[school]||{})[se])||[]).filter(r=>geoBucket(r.country)!=="USA").length, 0);
-    return { school, c, n, intl, over: Math.max(0, intl - allowed), usPct: n ? c.USA / n : 0, cm };
-  }).filter(r=>r.n > 0).sort((a,b)=>a.usPct - b.usPct || a.school.localeCompare(b.school));
+    return { school, c, n, kept, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl),
+      usPct: n ? c.USA / n : 0, intlPct: n ? intl / n : 0, cm };
+  }).filter(r=>r.n > 0).sort((a,b)=>b.intlPct - a.intlPct || a.school.localeCompare(b.school));
 
   const overSchools = rows.filter(r=>r.over > 0).length;
   const moves = rows.reduce((t,r)=>t + r.over, 0);
   const fmtPct = x=>(x * 100).toFixed(0) + "%";
-  const nm = {USA:"US", CAN:"Canada", Intl:"Intl", Unk:"Unknown"};
+  const nm = {USA:"US", CAN:"Canada", Intl:"Intl", Unk:"Unknown", Open:"Open spots"};
+  const seg = (k, cnt, n)=> cnt ? `<div class="cap-seg" style="width:${cnt / n * 100}%; background:${CAP_COLORS[k]}" title="${nm[k]}: ${cnt} player${cnt===1?"":"s"}"></div>` : "";
   const bars = rows.map(r=>{
-    const segs = ["USA","CAN","Intl","Unk"].map(k=> r.c[k]
-      ? `<div class="cap-seg" style="width:${r.c[k] / r.n * 100}%; background:${CAP_COLORS[k]}" title="${nm[k]}: ${r.c[k]} player${r.c[k]===1?"":"s"}"></div>` : "").join("");
+    // US on the left, open spots in the middle, international anchored right: the 80% line then shows
+    // how far the international segments reach past what's allowed.
+    const open = r.n - r.kept;
+    const segs = seg("USA", r.c.USA, r.n) + seg("Unk", r.c.Unk, r.n) + seg("Open", open, r.n) + seg("CAN", r.c.CAN, r.n) + seg("Intl", r.c.Intl, r.n);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm">${r.cm}</span></div>`;
+    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm">${r.room}</span><span class="cap-cm">${r.cm}</span></div>`;
   }).join("");
 
+  const stepBtns = CAP_SEASONS.map((s,i)=>`<button class="seasonbtn ${i === CAP_STEP ? "active" : ""}" data-cap-step="${i}">${s}</button>`).join("");
+  const sub = CAP_STEP === 0
+    ? `${CAP_SEASONS[0]} rosters against a 20% international cap (Canada counts as international). The line marks 80%.`
+    : `${CAP_SEASONS[0]} rosters rolled forward to ${CAP_SEASONS[CAP_STEP]}: seniors and grads drop off each year; no commits, transfers or roster-size changes. Gray = spots to fill. The line marks 80%.`;
   el.innerHTML = `
     ${reportTabsHtml()}
     <div class="league-head">
       <div>
         <div class="league-title">Cap exposure</div>
-        <div class="league-sub">${NEXT_SEASON_GATE} rosters against a 20% international cap (Canada counts as international). The line marks 80% US.</div>
+        <div class="league-sub">${sub}</div>
       </div>
     </div>
+    <div class="season-bar">${stepBtns}</div>
     <div class="cap-wrap">
-    <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap; <b>${moves}</b> players would have to move.</div>
-    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:38px;text-align:right">Over</span><span style="width:56px;text-align:right" title="Commits for 2027-28 and 2028-29 from outside the US">Ex-US cmts</span></div>
+    <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b>${moves}</b> international players above the limit${CAP_STEP ? " (a minimum, before any new commits)" : ""}.</div>
+    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:38px;text-align:right">Over</span><span style="width:56px;text-align:right" title="International spots still open under the cap">Room</span><span style="width:56px;text-align:right" title="Commits for 2027-28 and 2028-29 from outside the US">Ex-US cmts</span></div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
-    <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span></div>
+    <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span>${CAP_STEP ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
     </div>
   `;
   wireReportTabs(el);
+  el.querySelectorAll("[data-cap-step]").forEach(b=>b.addEventListener("click", ()=>{ CAP_STEP = +b.dataset.capStep; renderCapExposure(); }));
   el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToSchoolFromLeague(b.dataset.capOpen, NEXT_SEASON_GATE)));
 }
 
