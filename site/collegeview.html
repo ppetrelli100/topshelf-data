@@ -871,6 +871,8 @@
 
   /* ---- Cap exposure (proposed 20% international-roster cap) ---- */
   .cap-sum{margin:0 2px 14px; font-size:14px}
+  .cap-wrap{width:50%; min-width:460px}
+  @media (max-width:900px){ .cap-wrap{width:100%; min-width:0} }
   .cap-row{display:flex; align-items:center; gap:8px; margin-bottom:5px}
   .cap-label{width:130px; flex:none; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis; background:none; border:0; padding:0; text-align:left; cursor:pointer; font-family:inherit}
@@ -878,13 +880,15 @@
   .cap-bar{flex:1; display:flex; height:16px; border-radius:3px; overflow:hidden; background:var(--line-soft); position:relative}
   .cap-bar::after{content:""; position:absolute; top:-2px; bottom:-2px; left:80%; width:2px; background:rgba(17,24,39,.55); pointer-events:none}
   .cap-seg{height:100%}
-  .cap-pct{width:42px; flex:none; text-align:right; font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--muted)}
-  .cap-over{width:78px; flex:none; text-align:right; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums}
-  .cap-over.bad{color:#b91c1c} .cap-over.ok{color:#15803d}
+  .cap-pctlab{position:absolute; left:5px; top:0; bottom:0; display:flex; align-items:center; font-size:10px; font-weight:600;
+    color:#cfe0fd; pointer-events:none; z-index:1; font-variant-numeric:tabular-nums}
+  .cap-over{width:38px; flex:none; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:#b91c1c}
+  .cap-over.ok{color:#cbd5e1; font-weight:400}
+  .cap-cm{width:56px; flex:none; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink)}
   .cap-head{display:flex; gap:8px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#9aa1ac; margin-bottom:6px}
   .cap-legend{display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 4px; font-size:11.5px; color:var(--muted)}
   .cap-legend .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px}
-  @media (max-width:900px){ .cap-label{width:96px} .cap-over{width:62px} }
+  @media (max-width:900px){ .cap-label{width:96px} }
 
   /* ---- Custom pivot (Fill Report's "Custom" mode) ---- */
   /* Corner/Columns share the table's own column tracks (130px label column +
@@ -5507,17 +5511,20 @@ function renderCapExposure(){
     const n = c.USA + c.CAN + c.Intl + c.Unk;
     const intl = c.CAN + c.Intl;
     const allowed = Math.floor(n * CAP_PCT + 1e-9);
-    return { school, c, n, intl, over: Math.max(0, intl - allowed), usPct: n ? c.USA / n : 0 };
+    // commits for the 2027-28 and 2028-29 classes who are from outside the US
+    const cm = ["2027-28","2028-29"].reduce((t,se)=>t + (((RECRUITS[school]||{})[se])||[]).filter(r=>geoBucket(r.country)!=="USA").length, 0);
+    return { school, c, n, intl, over: Math.max(0, intl - allowed), usPct: n ? c.USA / n : 0, cm };
   }).filter(r=>r.n > 0).sort((a,b)=>a.usPct - b.usPct || a.school.localeCompare(b.school));
 
   const overSchools = rows.filter(r=>r.over > 0).length;
   const moves = rows.reduce((t,r)=>t + r.over, 0);
   const fmtPct = x=>(x * 100).toFixed(0) + "%";
+  const nm = {USA:"US", CAN:"Canada", Intl:"Intl", Unk:"Unknown"};
   const bars = rows.map(r=>{
     const segs = ["USA","CAN","Intl","Unk"].map(k=> r.c[k]
-      ? `<div class="cap-seg" style="width:${r.c[k] / r.n * 100}%; background:${CAP_COLORS[k]}" title="${k==="CAN"?"Canada":k==="USA"?"US":k==="Intl"?"Intl":"Unknown"}: ${r.c[k]}"></div>` : "").join("");
-    const over = r.over > 0 ? `<span class="cap-over bad">${r.over} above</span>` : `<span class="cap-over ok">OK</span>`;
-    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}</div><span class="cap-pct">${fmtPct(r.usPct)}</span>${over}</div>`;
+      ? `<div class="cap-seg" style="width:${r.c[k] / r.n * 100}%; background:${CAP_COLORS[k]}" title="${nm[k]}: ${r.c[k]} player${r.c[k]===1?"":"s"}"></div>` : "").join("");
+    const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
+    return `<div class="cap-row"><button class="cap-label" data-cap-open="${esc(r.school)}">${esc(r.school)}</button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div>${over}<span class="cap-cm">${r.cm}</span></div>`;
   }).join("");
 
   el.innerHTML = `
@@ -5528,10 +5535,12 @@ function renderCapExposure(){
         <div class="league-sub">${NEXT_SEASON_GATE} rosters against a 20% international cap (Canada counts as international). The line marks 80% US.</div>
       </div>
     </div>
+    <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap; <b>${moves}</b> players would have to move.</div>
-    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:42px;text-align:right">% US</span><span style="width:78px;text-align:right">Players above</span></div>
+    <div class="cap-head"><span style="width:130px">School</span><span style="flex:1">Roster mix</span><span style="width:38px;text-align:right">Over</span><span style="width:56px;text-align:right" title="Commits for 2027-28 and 2028-29 from outside the US">Ex-US cmts</span></div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span></div>
+    </div>
   `;
   wireReportTabs(el);
   el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToSchoolFromLeague(b.dataset.capOpen, NEXT_SEASON_GATE)));
