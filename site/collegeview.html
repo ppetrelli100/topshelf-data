@@ -871,7 +871,7 @@
 
   /* ---- Cap exposure (proposed 20% international-roster cap) ---- */
   .cap-sum{margin:0 2px 14px; font-size:14px}
-  .cap-wrap{width:50%; min-width:460px}
+  .cap-wrap{width:60%; min-width:552px}
   @media (max-width:900px){ .cap-wrap{width:100%; min-width:0} }
   .cap-row{display:flex; align-items:center; gap:8px; margin-bottom:5px}
   .cap-label{width:130px; flex:none; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden;
@@ -5586,7 +5586,7 @@ function renderCapExposure(){
     </div>
     <div class="season-bar">${stepBtns}${keepBox}</div>
     <div class="cap-wrap">
-    <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b>${moves}</b> international players above the limit${CAP_KEEP_INTL && CAP_STEP ? " (with all commits)" : ""}.</div>
+    <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b>${moves}</b> international players above the limit.</div>
     <div class="cap-scroll"><div class="cap-inner">
     <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">${mixTitle}</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span>${CAP_KEEP_INTL ? "" : `<span style="width:64px;text-align:right" title="Commits arriving 2027-28 or later from outside the US">Intl commits</span>`}</div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
