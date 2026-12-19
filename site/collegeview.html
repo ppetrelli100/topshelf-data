@@ -5559,7 +5559,19 @@ const CAP_SHORT = { "Boston College":"BC", "Boston University":"BU", "Robert Mor
   "New Hampshire":"UNH", "Long Island":"LIU", "Penn State":"Penn St.", "Ohio State":"Ohio St.", "Saint Anselm":"St. Anselm",
   "Saint Michael's":"St. Mike's", "Sacred Heart":"Sacred Hrt", "Northeastern":"N'eastern", "Quinnipiac":"Quinnipiac" };
 const CAP_SEASONS = ["2026-27","2027-28","2028-29","2029-30"];
-let CAP_KEEP_INTL = false; // include international commits in the bars and the excess / room math
+let CAP_KEEP27 = false, CAP_KEEP28 = false; // keep international commits of the 2027 / 2028 classes in the bars and the excess / room math (2029-30 arrivals follow the 2028 box)
+// Is an international commit arriving in season `se` kept? keep = [2027 class, 2028 class]
+function capKeepFor(se, keep){ return se === CAP_SEASONS[1] ? keep[0] : keep[1]; }
+// Title suffix for the commits that have arrived by `step`: all kept, none kept, or one class kept
+function capCommitsLabel(step, keep){
+  const arrived = CAP_SEASONS.slice(1, step + 1).map(se=>capKeepFor(se, keep));
+  if(arrived.every(Boolean)) return "incl all commits";
+  if(!arrived.some(Boolean)) return "incl US commits only";
+  return "incl US commits + " + (keep[0] ? "2027" : "2028") + " intl";
+}
+function capKeepBoxes(id27, id28, keep){
+  return `<label class="cap-keep"><input type="checkbox" id="${id27}" ${keep[0] ? "checked" : ""}> Keep 2027 international commits</label><label class="cap-keep" style="margin-left:18px"><input type="checkbox" id="${id28}" ${keep[1] ? "checked" : ""}> Keep 2028 international commits</label>`;
+}
 let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
 // Class level of a roster row: Fr 1 .. Sr 4. Redshirts take their base class's graduation date
 // (R-Jr = Jr, R-Sr = Sr); Gr / 5th are in their final season.
@@ -5577,12 +5589,14 @@ function renderCapExposure(){
     const c = { USA:0, CAN:0, Intl:0, Unk:0 };
     all.forEach(p=>{ const L = capLevel(p.y); if(L && L + CAP_STEP > 4) return; c[rosterGeoBucket(p.ctry)]++; });
     // commits join the roster from the season they arrive; US commits always, international ones only if the box is checked
-    let cm = 0;
+    let cm = 0; // international commits not kept (assumed reneged)
+    const keep = [CAP_KEEP27, CAP_KEEP28];
     CAP_SEASONS.slice(1).forEach((se,i)=>{
       const arr = ((RECRUITS[school]||{})[se]) || [];
-      arr.forEach(r=>{ if(geoBucket(r.country) !== "USA") cm++; });
+      const kp = capKeepFor(se, keep);
+      arr.forEach(r=>{ if(geoBucket(r.country) !== "USA" && !kp) cm++; });
       if(i + 1 > CAP_STEP) return; // not on the roster yet
-      arr.forEach(r=>{ const b = geoBucket(r.country); if(b === "USA" || CAP_KEEP_INTL) c[b]++; });
+      arr.forEach(r=>{ const b = geoBucket(r.country); if(b === "USA" || kp) c[b]++; });
     });
     const kept = c.USA + c.CAN + c.Intl + c.Unk;
     const den = Math.max(n, kept);
@@ -5603,11 +5617,11 @@ function renderCapExposure(){
     const open = Math.max(0, r.n - r.kept);
     const segs = seg("USA", r.c.USA, r.den) + seg("Unk", r.c.Unk, r.den) + seg("Open", open, r.den) + seg("CAN", r.c.CAN, r.den) + seg("Intl", r.c.Intl, r.den);
     const over = r.over > 0 ? `<span class="cap-over">${r.over}</span>` : `<span class="cap-over ok">–</span>`;
-    return `<div class="cap-row" data-cap-open="${esc(r.school)}"><div class="cap-left"><button class="cap-label"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP_INTL ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
+    return `<div class="cap-row" data-cap-open="${esc(r.school)}"><div class="cap-left"><button class="cap-label"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP27 && CAP_KEEP28 ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
   }).join("");
 
-  const mixTitle = CAP_STEP === 0 ? "Roster mix" : (CAP_KEEP_INTL ? "Roster mix (incl all commits)" : "Roster mix (incl US commits only)");
-  const keepBox = `<label class="cap-keep"><input type="checkbox" id="capKeepIntl" ${CAP_KEEP_INTL ? "checked" : ""}> Keep international commitments</label>`;
+  const mixTitle = CAP_STEP === 0 ? "Roster mix" : "Roster mix (" + capCommitsLabel(CAP_STEP, [CAP_KEEP27, CAP_KEEP28]) + ")";
+  const keepBox = capKeepBoxes("capKeep27", "capKeep28", [CAP_KEEP27, CAP_KEEP28]);
   const stepBtns = CAP_SEASONS.map((s,i)=>`<button class="seasonbtn ${i === CAP_STEP ? "active" : ""}" data-cap-step="${i}">${s}</button>`).join("");
   const sub = CAP_STEP === 0
     ? `${CAP_SEASONS[0]} rosters against a 20% international cap (Canada counts as international). The line marks 80%.`
@@ -5624,14 +5638,15 @@ function renderCapExposure(){
     <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b style="color:#b91c1c">${moves}</b> international players above the limit.</div>
     <div class="cap-scroll"><div class="cap-inner">
-    <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">${mixTitle}</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span>${CAP_KEEP_INTL ? `<span style="width:64px"></span>` : `<span style="width:64px;text-align:right" title="Commits arriving 2027-28 or later from outside the US">Intl commits</span>`}</div>
+    <div class="cap-head"><div class="cap-left"><span class="cap-hschool">School</span><span style="flex:1">${mixTitle}</span></div><span style="width:64px;text-align:right" title="Returning international players above the 20% cap">Excess Intl</span><span style="width:84px;text-align:right" title="How many more international players this roster could hold and still be at or under 20%">Intl room under cap</span>${CAP_KEEP27 && CAP_KEEP28 ? `<span style="width:64px"></span>` : `<span style="width:64px;text-align:right" title="International commits arriving 2027-28 or later that are not kept (assumed reneged)">Intl commits</span>`}</div>
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
     </div></div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span>${CAP_STEP ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
     </div>
   `;
   wireReportTabs(el);
-  const kb = document.getElementById("capKeepIntl"); if(kb) kb.addEventListener("change", ()=>{ CAP_KEEP_INTL = kb.checked; renderCapExposure(); });
+  const k27 = document.getElementById("capKeep27"); if(k27) k27.addEventListener("change", ()=>{ CAP_KEEP27 = k27.checked; renderCapExposure(); });
+  const k28 = document.getElementById("capKeep28"); if(k28) k28.addEventListener("change", ()=>{ CAP_KEEP28 = k28.checked; renderCapExposure(); });
   el.querySelectorAll("[data-cap-step]").forEach(b=>b.addEventListener("click", ()=>{ CAP_STEP = +b.dataset.capStep; renderCapExposure(); }));
   el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToCapSchool(b.dataset.capOpen)));
 }
@@ -5642,7 +5657,7 @@ function renderCapExposure(){
    included by default (nothing dropped) and the scenario controls let you drop commits, release
    returning players or grow the roster to see what compliance in 2029-30 takes.
 ========================================================================= */
-let CAPX_KEEP_INTL = true; // school-level tab: commits kept by default
+let CAPX_KEEP27 = true, CAPX_KEEP28 = true; // school-level tab: commits kept by default
 let CAPSC = { school:null, dropped:new Set(), released:new Set(), extra:0, open:new Set() };
 function capScReset(key){ CAPSC = { school:key, dropped:new Set(), released:new Set(), extra:0, open:new Set() }; }
 function capPid(p){ return p.pk || p.name; }
@@ -5655,8 +5670,8 @@ function capClassAfter(y, step){
 function capLastSeason(L){ if(!L) return null; const y = 2026 + (4 - L); return y + "-" + String((y + 1) % 100).padStart(2, "0"); }
 
 // Class counts for one season of one school under a scenario sc ({dropped, released, extra}).
-function capModel(school, step, sc, keepIntl){
-  if(keepIntl === undefined) keepIntl = true;
+function capModel(school, step, sc, keep){   // keep = [keep 2027 intl commits, keep 2028 intl commits]
+  if(keep === undefined) keep = [true, true];
   const all = ((COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {})[school] || [];
   const n = all.length + (step >= 1 ? sc.extra : 0);
   const c = { USA:0, CAN:0, Intl:0, Unk:0 };
@@ -5671,7 +5686,7 @@ function capModel(school, step, sc, keepIntl){
     (((RECRUITS[school]||{})[se]) || []).forEach(r=>{
       if(sc.dropped.has(capCid(r, se))) return;
       const b = geoBucket(r.country);
-      if(b !== "USA" && !keepIntl) return;
+      if(b !== "USA" && !capKeepFor(se, keep)) return;
       c[b]++;
     });
   });
@@ -5703,13 +5718,13 @@ function renderCapSchool(key){
 
   // four-season bars (scenario applied)
   const bars = CAP_SEASONS.map((se, i)=>{
-    const m = capModel(key, i, sc, CAPX_KEEP_INTL);
+    const m = capModel(key, i, sc, [CAPX_KEEP27, CAPX_KEEP28]);
     const res = m.over > 0 ? `<span class="capx-bres bad">${m.over} over</span>` : `<span class="capx-bres ok">OK</span>`;
     return `<div class="capx-brow"><span class="capx-bseason">${se}</span>${capBarHtml(m)}${res}</div>`;
   }).join("");
-  const barsCard = `<div class="capx-card"><h3>Roster mix by season (${CAPX_KEEP_INTL ? "incl all commits" : "incl US commits only"})</h3>
+  const barsCard = `<div class="capx-card"><h3>Roster mix by season (${capCommitsLabel(CAP_SEASONS.length - 1, [CAPX_KEEP27, CAPX_KEEP28])})</h3>
     <p class="capx-note" style="margin:0 0 10px">Assumed roster size: ${m0.n}</p>
-    <div style="margin:0 0 12px"><label class="cap-keep"><input type="checkbox" id="capxKeepIntl" ${CAPX_KEEP_INTL ? "checked" : ""}> Keep international commitments</label></div>
+    <div style="margin:0 0 12px">${capKeepBoxes("capxKeep27", "capxKeep28", [CAPX_KEEP27, CAPX_KEEP28])}</div>
     <div class="capx-bars">${bars}</div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span><span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span></div></div>`;
 
@@ -5773,7 +5788,8 @@ function renderCapSchool(key){
 
   el.innerHTML = barsCard + optCard;
   const rerender = ()=>{ const y = window.scrollY; renderCapSchool(key); window.scrollTo(0, y); };
-  const kb = el.querySelector("#capxKeepIntl"); if(kb) kb.addEventListener("change", ()=>{ CAPX_KEEP_INTL = kb.checked; rerender(); });
+  const k27 = el.querySelector("#capxKeep27"); if(k27) k27.addEventListener("change", ()=>{ CAPX_KEEP27 = k27.checked; rerender(); });
+  const k28 = el.querySelector("#capxKeep28"); if(k28) k28.addEventListener("change", ()=>{ CAPX_KEEP28 = k28.checked; rerender(); });
   el.querySelectorAll("[data-capx-open]").forEach(b=>b.addEventListener("click", ()=>{ const se = b.dataset.capxOpen; if(sc.open.has(se)) sc.open.delete(se); else sc.open.add(se); rerender(); }));
   el.querySelectorAll("[data-capx-release]").forEach(b=>b.addEventListener("change", ()=>{ const id = b.dataset.capxRelease; if(b.checked) sc.released.add(id); else sc.released.delete(id); rerender(); }));
   const rs = el.querySelector("[data-capx-reset]"); if(rs) rs.addEventListener("click", ()=>{ capScReset(key); rerender(); });
