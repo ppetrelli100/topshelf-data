@@ -5572,6 +5572,7 @@ function capCommitsLabel(step, keep){
 function capKeepBoxes(id27, id28, keep){
   return `<label class="cap-keep"><input type="checkbox" id="${id27}" ${keep[0] ? "checked" : ""}> Keep 2027 international commits</label><label class="cap-keep" style="margin-left:18px"><input type="checkbox" id="${id28}" ${keep[1] ? "checked" : ""}> Keep 2028 international commits</label>`;
 }
+let CAP_CONF_FILTER = null; // conference groups shown (null = all, set on first render)
 let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
 // Class level of a roster row: Fr 1 .. Sr 4. Redshirts take their base class's graduation date
 // (R-Jr = Jr, R-Sr = Sr); Gr / 5th are in their final season.
@@ -5582,7 +5583,7 @@ function capLevel(y){
 function renderCapExposure(){
   const el = document.getElementById("leagueView"); if(!el) return;
   const bySchool = (COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {};
-  const rows = Object.keys(bySchool).map(school=>{
+  const allRows = Object.keys(bySchool).map(school=>{
     const all = bySchool[school] || [];
     const n = all.length;
     // roll forward: everyone moves up CAP_STEP classes; those past Sr are gone
@@ -5605,6 +5606,22 @@ function renderCapExposure(){
     return { school, c, n, den, kept, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl),
       usPct: den ? c.USA / den : 0, intlPct: n ? intl / n : 0, cm };
   }).filter(r=>r.n > 0).sort((a,b)=>b.intlPct - a.intlPct || a.school.localeCompare(b.school));
+
+  // conference chooser: same groups as the other reports (ECAC split into Ivy / Other); everything selected by default
+  const present = new Set(allRows.map(r=>leagueGroupFor(r.school)));
+  const groupOrder = LEAGUE_GROUP_ORDER.filter(g=>present.has(g)).concat([...present].filter(g=>!LEAGUE_GROUP_ORDER.includes(g)).sort());
+  if(!CAP_CONF_FILTER) CAP_CONF_FILTER = new Set(groupOrder);
+  else CAP_CONF_FILTER = new Set([...CAP_CONF_FILTER].filter(g=>groupOrder.includes(g)));
+  const rows = allRows.filter(r=>CAP_CONF_FILTER.has(leagueGroupFor(r.school)));
+  const selGroups = groupOrder.filter(g=>CAP_CONF_FILTER.has(g));
+  const confChooser = `
+    <div class="league-conf-chooser" style="margin-left:auto">
+      <button type="button" class="league-conf-toggle" data-cap-conf-toggle>${selGroups.length === groupOrder.length ? "All conferences" : `${selGroups.length} of ${groupOrder.length} conferences`} <span class="league-conf-caret">&#9662;</span></button>
+      <div class="league-conf-panel" data-cap-conf-panel hidden>
+        <div class="league-conf-actions"><button type="button" data-cap-conf-all>Select all</button><button type="button" data-cap-conf-none>Clear</button></div>
+        ${groupOrder.map(g=>`<label class="league-conf-opt"><input type="checkbox" data-cap-conf="${esc(g)}" ${CAP_CONF_FILTER.has(g) ? "checked" : ""}><span>${esc(g)}</span></label>`).join("")}
+      </div>
+    </div>`;
 
   const overSchools = rows.filter(r=>r.over > 0).length;
   const moves = rows.reduce((t,r)=>t + r.over, 0);
@@ -5634,7 +5651,7 @@ function renderCapExposure(){
       </div>
     </div>
     <div class="season-bar" style="margin-bottom:8px">${stepBtns}</div>
-    <div style="margin:0 2px 14px">${keepBox}</div>
+    <div style="margin:0 2px 14px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 0">${keepBox}${confChooser}</div>
     <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b style="color:#b91c1c">${moves}</b> international players above the limit.</div>
     <div class="cap-scroll"><div class="cap-inner">
@@ -5647,6 +5664,15 @@ function renderCapExposure(){
   wireReportTabs(el);
   const k27 = document.getElementById("capKeep27"); if(k27) k27.addEventListener("change", ()=>{ CAP_KEEP27 = k27.checked; renderCapExposure(); });
   const k28 = document.getElementById("capKeep28"); if(k28) k28.addEventListener("change", ()=>{ CAP_KEEP28 = k28.checked; renderCapExposure(); });
+  const cct = el.querySelector("[data-cap-conf-toggle]"), ccp = el.querySelector("[data-cap-conf-panel]");
+  if(cct && ccp){
+    cct.addEventListener("click", e=>{ e.stopPropagation(); ccp.hidden = !ccp.hidden; });
+    ccp.addEventListener("click", e=>e.stopPropagation());
+    document.addEventListener("click", ()=>{ ccp.hidden = true; }, {once:true});
+  }
+  el.querySelectorAll("[data-cap-conf]").forEach(cb=>cb.addEventListener("change", ()=>{ if(cb.checked) CAP_CONF_FILTER.add(cb.dataset.capConf); else CAP_CONF_FILTER.delete(cb.dataset.capConf); renderCapExposure(); }));
+  const cca = el.querySelector("[data-cap-conf-all]"); if(cca) cca.addEventListener("click", ()=>{ CAP_CONF_FILTER = new Set(groupOrder); renderCapExposure(); });
+  const ccn = el.querySelector("[data-cap-conf-none]"); if(ccn) ccn.addEventListener("click", ()=>{ CAP_CONF_FILTER = new Set(); renderCapExposure(); });
   el.querySelectorAll("[data-cap-step]").forEach(b=>b.addEventListener("click", ()=>{ CAP_STEP = +b.dataset.capStep; renderCapExposure(); }));
   el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToCapSchool(b.dataset.capOpen)));
 }
