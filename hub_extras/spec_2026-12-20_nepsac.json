@@ -1,0 +1,20 @@
+{
+ "batch": "2026-12-20 NEPSAC TPE games Dec 19",
+ "source": "portal.tpeteam.com, captured 2026-12-20",
+ "team_ids": {
+  "Dexter Southfield School W": 9951,
+  "Brooks School Bishops W": 10009,
+  "Deerfield Academy Big Green W": 14059
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Dexter Southfield School W": "Dexter",
+  "Brooks School Bishops W": "Brooks",
+  "Deerfield Academy Big Green W": "Deerfield"
+ },
+ "games": [
+  {"tpe_id": 178492, "date": "2026-12-19", "home": "Dexter Southfield School W", "away": "Deerfield Academy Big Green W", "home_score": 5, "away_score": 0, "competition": "NE Prep W"},
+  {"tpe_id": 178493, "date": "2026-12-19", "home": "Dexter Southfield School W", "away": "Brooks School Bishops W", "home_score": 3, "away_score": 0, "competition": "NE Prep W"}
+ ]
+}

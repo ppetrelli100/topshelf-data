@@ -6626,6 +6626,24 @@
    "status": "active"
   },
   {
+   "tpe_id": 178492,
+   "gid": "59aa9743-7f95-531b-a63a-0f4bbfcc0e34",
+   "batch": "2026-12-20 NEPSAC TPE games Dec 19",
+   "game_date": "2026-12-19",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Deerfield Academy Big Green W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178493,
+   "gid": "02a8c4a9-0d3c-5afb-a2e9-4b947e05e9dc",
+   "batch": "2026-12-20 NEPSAC TPE games Dec 19",
+   "game_date": "2026-12-19",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Brooks School Bishops W",
+   "status": "active"
+  },
+  {
    "tpe_id": 178467,
    "gid": "a7678599-3eb5-56ae-94c8-022b65743f9f",
    "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
