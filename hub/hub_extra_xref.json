@@ -6624,6 +6624,24 @@
    "tracked_team": "Lawrenceville School Big Red W",
    "opponent": "Loomis Chaffee School Pelicans W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178467,
+   "gid": "a7678599-3eb5-56ae-94c8-022b65743f9f",
+   "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Taft School Rhinos W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180522,
+   "gid": "6e502f58-f71d-5a1a-b665-04a94a340211",
+   "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Tabor Academy Seawolves W",
+   "status": "active"
   }
  ],
  "absorbed": []

@@ -1,0 +1,44 @@
+{
+ "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
+ "source": "portal.tpeteam.com, captured 2026-12-20",
+ "team_ids": {
+  "Dexter Southfield School W": 9951,
+  "The Hill School Lady Blues": 5578,
+  "Kent School Lions (Prep) W": 12200,
+  "Lawrenceville School Big Red W": 6575,
+  "Taft School Rhinos W": 1924,
+  "Loomis Chaffee School Pelicans W": 14090,
+  "Tabor Academy Seawolves W": 10188
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Dexter Southfield School W": "Dexter",
+  "The Hill School Lady Blues": "Hill",
+  "Kent School Lions (Prep) W": "Kent",
+  "Lawrenceville School Big Red W": "Lawrenceville",
+  "Taft School Rhinos W": "Taft",
+  "Loomis Chaffee School Pelicans W": "Loomis",
+  "Tabor Academy Seawolves W": "Tabor"
+ },
+ "games": [
+  {
+   "tpe_id": 178467,
+   "date": "2026-12-18",
+   "home": "Taft School Rhinos W",
+   "away": "Loomis Chaffee School Pelicans W",
+   "home_score": 3,
+   "away_score": 3,
+   "competition": "NE Prep W"
+  },
+  {
+   "tpe_id": 180522,
+   "date": "2026-12-18",
+   "home": "Loomis Chaffee School Pelicans W",
+   "away": "Tabor Academy Seawolves W",
+   "home_score": 0,
+   "away_score": 0,
+   "competition": "NE Prep W"
+  }
+ ]
+}
