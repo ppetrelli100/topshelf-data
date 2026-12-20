@@ -6579,6 +6579,51 @@
    "tracked_team": "Loomis Chaffee School Pelicans W",
    "opponent": "Westminster School Martlets W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178491,
+   "gid": "f36ff21e-7d30-56f4-a425-4d56369d9933",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-18",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "The Hill School Lady Blues",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178421,
+   "gid": "d4fef9b4-159b-5167-970f-a0cdc9b3293d",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-18",
+   "tracked_team": "Kent School Lions (Prep) W",
+   "opponent": "Lawrenceville School Big Red W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178419,
+   "gid": "ab8998f6-5ee7-5281-b7e3-790d32b688d0",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Taft School Rhinos W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178420,
+   "gid": "290e8562-ea16-59a8-8b90-b4f23dc64fe0",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Kent School Lions (Prep) W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178466,
+   "gid": "70d035c2-c57f-562a-a52c-d259a9a8f36c",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Lawrenceville School Big Red W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
   }
  ],
  "absorbed": []
