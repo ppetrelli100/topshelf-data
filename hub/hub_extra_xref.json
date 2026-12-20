@@ -6626,6 +6626,15 @@
    "status": "active"
   },
   {
+   "tpe_id": 180588,
+   "gid": "07732abe-b5c0-54a6-9b99-7e666bce0a12",
+   "batch": "2026-12-20 BB&N-St Pauls (TPE, captured for bbngvh)",
+   "game_date": "2026-12-18",
+   "tracked_team": "St. Pauls School Pelicans W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
+  },
+  {
    "tpe_id": 178492,
    "gid": "59aa9743-7f95-531b-a63a-0f4bbfcc0e34",
    "batch": "2026-12-20 NEPSAC TPE games Dec 19",
