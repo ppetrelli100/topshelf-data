@@ -128,6 +128,8 @@ def main(mid, gid, teams):
         return greedy(c)[0]
     flips, pp = {}, []
     for team in set(TEAM.values()):
+        if not HP:
+            continue
         best = max(((fx, fy) for fx in (1, -1) for fy in (1, -1)), key=lambda f: len(run(team, *f)))
         flips[team] = best; pp += run(team, *best)
     uah = {i for _, i, *_ in pp}; ubt = {j for _, _, j, *_ in pp}
@@ -139,7 +141,7 @@ def main(mid, gid, teams):
         'hudlPasses': len(HP), 'tpePasses': len(TP), 'paired': len(pp), 'hudlUnpaired': len(HP) - len(pp), 'tpeUnpaired': len(TP) - len(pp),
         'hudlAccurate': sum(1 for p in HP if p['accurate']), 'tpeSuccess': sum(1 for e in TP if e['successPass']),
         'accuracyAgree': cc[(True, True)] + cc[(False, False)], 'accuracyMatrix(TPEsuccess,HudlAccurate)': {f'{k[0]}|{k[1]}': v for k, v in cc.items()},
-        'medianClockGapTenths': float(np.median([p[3] for p in pp])), 'medianPlaceGapM': round(float(np.median([p[4] for p in pp])), 2),
+        'medianClockGapTenths': float(np.median([p[3] for p in pp])) if pp else None, 'medianPlaceGapM': round(float(np.median([p[4] for p in pp])), 2) if pp else None,
         'axisFlipPerTpeTeam(fx,fy)': {str(k): v for k, v in flips.items()},
         'passerConsistency': f"{sum(c.most_common(1)[0][1] for c in pm.values())}/{len(pp)}",
         'tpeUnpairedFailed': sum(1 for j in range(len(TP)) if j not in ubt and not TP[j]['successPass']),

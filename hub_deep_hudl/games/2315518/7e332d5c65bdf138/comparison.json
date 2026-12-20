@@ -1,0 +1,88 @@
+{
+ "hudlMatch": 2315518,
+ "tpeGame": 178441,
+ "anchorsPerPeriodEqual": true,
+ "faceoffAnchors": {
+  "1": 13,
+  "2": 23,
+  "3": 23,
+  "4": 0
+ },
+ "shots": {
+  "hudlAttempts": 67,
+  "tpeAttempts": 65,
+  "paired": 54,
+  "tpeUnpaired": 11,
+  "hudlOnly": 13,
+  "meanClockGapTenths": 4.3,
+  "outcomeAgree": 44,
+  "outcomeMatrix(TPE,Hudl)": {
+   "miss|miss": 7,
+   "blocked|blocked": 12,
+   "goal|goal": 5,
+   "on_goal|miss": 5,
+   "on_goal|on_goal": 20,
+   "blocked|miss": 1,
+   "miss|blocked": 1,
+   "miss|on_goal": 1,
+   "blocked|on_goal": 1,
+   "on_goal|blocked": 1
+  },
+  "hudlOnlyByOutcome": {
+   "on_goal": 9,
+   "miss": 1,
+   "blocked": 3
+  },
+  "hudlOnlyByTeam": {
+   "HS Deerfield Academy Big Green": 11,
+   "HS Millbrook Prep School Mustangs": 2
+  },
+  "xgCorr": 0.487,
+  "xgSumHudlPaired": 3.81,
+  "xgSumTpePaired": 3.57,
+  "xgSumHudlOnly": 0.75,
+  "shotXFit": {
+   "hudlM_per_tpeCm": 0.0092,
+   "intercept": 31.37
+  },
+  "shooterConsistency": "50/54"
+ },
+ "passes": {
+  "hudlPasses": 0,
+  "tpePasses": 690,
+  "paired": 0,
+  "hudlUnpaired": 0,
+  "tpeUnpaired": 690,
+  "hudlAccurate": 0,
+  "tpeSuccess": 412,
+  "accuracyAgree": 0,
+  "accuracyMatrix(TPEsuccess,HudlAccurate)": {},
+  "medianClockGapTenths": null,
+  "medianPlaceGapM": null,
+  "axisFlipPerTpeTeam(fx,fy)": {},
+  "passerConsistency": "0/0",
+  "tpeUnpairedFailed": 278
+ },
+ "other": {
+  "faceoffs": {
+   "hudlDistinct": 59,
+   "hudlRowsBothTeams": 118,
+   "tpe": 59
+  },
+  "tpeSummaryShotsOnGoal(for,against)": [
+   27,
+   8
+  ],
+  "tpeSummaryShotAttempts(for,against)": [
+   50,
+   15
+  ],
+  "tpeGiveaways": 311,
+  "hudlPuckLosses": 0,
+  "tpeTakeaways": 242,
+  "hudlPuckRecoveries": 0,
+  "tpeRecoveries": 113,
+  "hudlEntries": 0,
+  "hudlBreakouts": 0
+ }
+}
