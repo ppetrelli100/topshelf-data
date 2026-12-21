@@ -120,7 +120,8 @@ def build_events(p, players):
     teams = {int(k): v for k, v in p['teams'].items()}
     tag = {'DEX': None, 'HIL': None}
     for k, v in E.items():
-        tag[k.split('|')[0]] = v['team']
+        if v.get('team') is not None:
+            tag[k.split('|')[0]] = v['team']
     passes, events = [], []
     for t, tid in tag.items():
         tname = teams.get(tid)
@@ -158,7 +159,7 @@ def check(p, shots, passes, events, players):
     teams = {int(k): v for k, v in p['teams'].items()}
     names = {v: k for k, v in teams.items()}
     # goals vs score
-    goals = {}
+    goals = {p['match']['home']: 0, p['match']['away']: 0}
     for s in shots:
         if s['outcome'] == 'goal':
             goals[s['team']] = goals.get(s['team'], 0) + 1
@@ -167,7 +168,7 @@ def check(p, shots, passes, events, players):
     if goals != q['scoreExpected']:
         q['status'] = 'check'; q['warnings'].append('goals in shot map differ from score')
     # shots on goal vs goalie shots against (box.goalies: [team, headers, rows])
-    sog = {}
+    sog = {p['match']['home']: 0, p['match']['away']: 0}
     for s in shots:
         if s['outcome'] in ('goal', 'on_goal'):
             sog[s['team']] = sog.get(s['team'], 0) + 1
