@@ -6669,6 +6669,15 @@
    "tracked_team": "Loomis Chaffee School Pelicans W",
    "opponent": "Tabor Academy Seawolves W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178494,
+   "gid": "fdd5639f-1354-5d40-9a6f-308868ee523a",
+   "batch": "2026-12-21 NEPSAC TPE games Dec 20",
+   "game_date": "2026-12-20",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Thayer Academy Tigers W",
+   "status": "active"
   }
  ],
  "absorbed": []

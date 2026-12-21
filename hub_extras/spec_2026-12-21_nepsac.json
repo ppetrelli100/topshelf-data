@@ -1,0 +1,17 @@
+{
+ "batch": "2026-12-21 NEPSAC TPE games Dec 20",
+ "source": "portal.tpeteam.com, captured 2026-12-21",
+ "team_ids": {
+  "Dexter Southfield School W": 9951,
+  "Thayer Academy Tigers W": 9949
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Dexter Southfield School W": "Dexter",
+  "Thayer Academy Tigers W": "Thayer"
+ },
+ "games": [
+  {"tpe_id": 178494, "date": "2026-12-20", "home": "Dexter Southfield School W", "away": "Thayer Academy Tigers W", "home_score": 3, "away_score": 1, "competition": "NE Prep W"}
+ ]
+}
