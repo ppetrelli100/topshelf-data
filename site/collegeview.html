@@ -886,6 +886,11 @@
   .cap-over{width:64px; flex:none; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:#b91c1c}
   .cap-over.ok{color:#cbd5e1; font-weight:400}
   .cap-cm.ok{color:#cbd5e1}
+  .cap-seasonrow{display:flex; align-items:center; gap:8px; margin:0 2px 8px}
+  .cap-seasonrow .season-bar{flex:1 1 auto; min-width:0; margin:0}
+  .cap-seasonrow .cap-conf{flex:none; margin-left:auto}
+  .cap-keeps{display:flex; flex-wrap:wrap; gap:6px 18px}
+  @media (max-width:600px){ .cap-keeps{flex-direction:column; gap:8px} }
   .cap-keep{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--ink); cursor:pointer}
   .cap-cm.cap-room{width:84px}
   .cap-cm{width:64px; flex:none; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink)}
@@ -5570,7 +5575,7 @@ function capCommitsLabel(step, keep){
   return "incl US commits + " + (keep[0] ? "2027" : "2028") + " intl";
 }
 function capKeepBoxes(id27, id28, keep){
-  return `<label class="cap-keep"><input type="checkbox" id="${id27}" ${keep[0] ? "checked" : ""}> Keep 2027 international commits</label><label class="cap-keep" style="margin-left:18px"><input type="checkbox" id="${id28}" ${keep[1] ? "checked" : ""}> Keep 2028 international commits</label>`;
+  return `<div class="cap-keeps"><label class="cap-keep"><input type="checkbox" id="${id27}" ${keep[0] ? "checked" : ""}> Keep 2027 international commits</label><label class="cap-keep"><input type="checkbox" id="${id28}" ${keep[1] ? "checked" : ""}> Keep 2028 international commits</label></div>`;
 }
 let CAP_CONF_FILTER = null; // conference groups shown (null = all, set on first render)
 let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
@@ -5615,7 +5620,7 @@ function renderCapExposure(){
   const rows = allRows.filter(r=>CAP_CONF_FILTER.has(leagueGroupFor(r.school)));
   const selGroups = groupOrder.filter(g=>CAP_CONF_FILTER.has(g));
   const confChooser = `
-    <div class="league-conf-chooser" style="margin-left:auto">
+    <div class="league-conf-chooser cap-conf">
       <button type="button" class="league-conf-toggle" data-cap-conf-toggle>${selGroups.length === groupOrder.length ? "All conferences" : `${selGroups.length} of ${groupOrder.length} conferences`} <span class="league-conf-caret">&#9662;</span></button>
       <div class="league-conf-panel" data-cap-conf-panel hidden>
         <div class="league-conf-actions"><button type="button" data-cap-conf-all>Select all</button><button type="button" data-cap-conf-none>Clear</button></div>
@@ -5650,8 +5655,8 @@ function renderCapExposure(){
         <div class="league-title">Cap exposure</div>
       </div>
     </div>
-    <div class="season-bar" style="margin-bottom:8px">${stepBtns}</div>
-    <div style="margin:0 2px 14px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 0">${keepBox}${confChooser}</div>
+    <div class="cap-seasonrow"><div class="season-bar">${stepBtns}</div>${confChooser}</div>
+    <div style="margin:0 2px 14px">${keepBox}</div>
     <div class="cap-wrap">
     <div class="cap-sum"><b style="color:#b91c1c">${overSchools} of ${rows.length}</b> schools are over the cap in ${CAP_SEASONS[CAP_STEP]}; <b style="color:#b91c1c">${moves}</b> international players above the limit.</div>
     <div class="cap-scroll"><div class="cap-inner">
