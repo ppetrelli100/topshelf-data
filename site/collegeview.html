@@ -5577,6 +5577,7 @@ function capCommitsLabel(step, keep){
 function capKeepBoxes(id27, id28, keep){
   return `<div class="cap-keeps"><label class="cap-keep"><input type="checkbox" id="${id27}" ${keep[0] ? "checked" : ""}> Keep 2027 international commits</label><label class="cap-keep"><input type="checkbox" id="${id28}" ${keep[1] ? "checked" : ""}> Keep 2028 international commits</label></div>`;
 }
+let CAP_CONF_TOUCHED = false; // stays false until the user edits the conference list; until then every conference is selected
 let CAP_CONF_FILTER = null; // conference groups shown (null = all, set on first render)
 let CAP_STEP = 0; // years to roll the current roster forward (no commits, transfers or roster-size changes)
 // Class level of a roster row: Fr 1 .. Sr 4. Redshirts take their base class's graduation date
@@ -5615,7 +5616,7 @@ function renderCapExposure(){
   // conference chooser: same groups as the other reports (ECAC split into Ivy / Other); everything selected by default
   const present = new Set(allRows.map(r=>leagueGroupFor(r.school)));
   const groupOrder = LEAGUE_GROUP_ORDER.filter(g=>present.has(g)).concat([...present].filter(g=>!LEAGUE_GROUP_ORDER.includes(g)).sort());
-  if(!CAP_CONF_FILTER) CAP_CONF_FILTER = new Set(groupOrder);
+  if(!CAP_CONF_FILTER || !CAP_CONF_TOUCHED) CAP_CONF_FILTER = new Set(groupOrder);
   else CAP_CONF_FILTER = new Set([...CAP_CONF_FILTER].filter(g=>groupOrder.includes(g)));
   const rows = allRows.filter(r=>CAP_CONF_FILTER.has(leagueGroupFor(r.school)));
   const selGroups = groupOrder.filter(g=>CAP_CONF_FILTER.has(g));
@@ -5675,9 +5676,9 @@ function renderCapExposure(){
     ccp.addEventListener("click", e=>e.stopPropagation());
     document.addEventListener("click", ()=>{ ccp.hidden = true; }, {once:true});
   }
-  el.querySelectorAll("[data-cap-conf]").forEach(cb=>cb.addEventListener("change", ()=>{ if(cb.checked) CAP_CONF_FILTER.add(cb.dataset.capConf); else CAP_CONF_FILTER.delete(cb.dataset.capConf); renderCapExposure(); }));
-  const cca = el.querySelector("[data-cap-conf-all]"); if(cca) cca.addEventListener("click", ()=>{ CAP_CONF_FILTER = new Set(groupOrder); renderCapExposure(); });
-  const ccn = el.querySelector("[data-cap-conf-none]"); if(ccn) ccn.addEventListener("click", ()=>{ CAP_CONF_FILTER = new Set(); renderCapExposure(); });
+  el.querySelectorAll("[data-cap-conf]").forEach(cb=>cb.addEventListener("change", ()=>{ CAP_CONF_TOUCHED = true; if(cb.checked) CAP_CONF_FILTER.add(cb.dataset.capConf); else CAP_CONF_FILTER.delete(cb.dataset.capConf); renderCapExposure(); }));
+  const cca = el.querySelector("[data-cap-conf-all]"); if(cca) cca.addEventListener("click", ()=>{ CAP_CONF_TOUCHED = true; CAP_CONF_FILTER = new Set(groupOrder); renderCapExposure(); });
+  const ccn = el.querySelector("[data-cap-conf-none]"); if(ccn) ccn.addEventListener("click", ()=>{ CAP_CONF_TOUCHED = true; CAP_CONF_FILTER = new Set(); renderCapExposure(); });
   el.querySelectorAll("[data-cap-step]").forEach(b=>b.addEventListener("click", ()=>{ CAP_STEP = +b.dataset.capStep; renderCapExposure(); }));
   el.querySelectorAll("[data-cap-open]").forEach(b=>b.addEventListener("click", ()=>goToCapSchool(b.dataset.capOpen)));
 }
