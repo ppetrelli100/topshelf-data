@@ -6671,6 +6671,24 @@
    "status": "active"
   },
   {
+   "tpe_id": 180637,
+   "gid": "1781b715-5d3a-55af-aabd-56022097552e",
+   "batch": "2026-12-21 BB&N-Milton, BB&N-Westminster (TPE, captured for bbngvh)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Buckingham Browne and Nichols School W",
+   "opponent": "Milton Academy Mustangs W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180638,
+   "gid": "a03445f1-3d36-5dc7-bd1b-e6edd4c157a1",
+   "batch": "2026-12-21 BB&N-Milton, BB&N-Westminster (TPE, captured for bbngvh)",
+   "game_date": "2026-12-19",
+   "tracked_team": "Buckingham Browne and Nichols School W",
+   "opponent": "Westminster School Martlets W",
+   "status": "active"
+  },
+  {
    "tpe_id": 178494,
    "gid": "fdd5639f-1354-5d40-9a6f-308868ee523a",
    "batch": "2026-12-21 NEPSAC TPE games Dec 20",
