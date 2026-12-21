@@ -1,0 +1,29 @@
+{
+ "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+ "source": "portal.tpeteam.com, captured 2026-12-19",
+ "team_ids": {
+  "Dexter Southfield School W": 9951,
+  "The Hill School Lady Blues": 5578,
+  "Kent School Lions (Prep) W": 12200,
+  "Lawrenceville School Big Red W": 6575,
+  "Taft School Rhinos W": 1924,
+  "Loomis Chaffee School Pelicans W": 14090
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Dexter Southfield School W": "Dexter",
+  "The Hill School Lady Blues": "Hill",
+  "Kent School Lions (Prep) W": "Kent",
+  "Lawrenceville School Big Red W": "Lawrenceville",
+  "Taft School Rhinos W": "Taft",
+  "Loomis Chaffee School Pelicans W": "Loomis"
+ },
+ "games": [
+  {"tpe_id": 178491, "date": "2026-12-18", "home": "Dexter Southfield School W", "away": "The Hill School Lady Blues", "home_score": 2, "away_score": 2, "competition": "NE Prep W"},
+  {"tpe_id": 178421, "date": "2026-12-18", "home": "Kent School Lions (Prep) W", "away": "Lawrenceville School Big Red W", "home_score": 1, "away_score": 3, "competition": "NE Prep W"},
+  {"tpe_id": 178419, "date": "2026-12-17", "home": "Taft School Rhinos W", "away": "Kent School Lions (Prep) W", "home_score": 4, "away_score": 2, "competition": "NE Prep W"},
+  {"tpe_id": 178420, "date": "2026-12-17", "home": "Kent School Lions (Prep) W", "away": "Loomis Chaffee School Pelicans W", "home_score": 1, "away_score": 4, "competition": "NE Prep W"},
+  {"tpe_id": 178466, "date": "2026-12-17", "home": "Lawrenceville School Big Red W", "away": "Loomis Chaffee School Pelicans W", "home_score": 2, "away_score": 3, "competition": "NE Prep W"}
+ ]
+}

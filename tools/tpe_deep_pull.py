@@ -23,7 +23,9 @@ def extract(har,gid,tid):
   found[kind]=value
  if set(found)!=set(PATHS):raise ValueError('Missing complete-game events, shots or summary; reopen the appropriate UI views and capture again.')
  return found
-def convert(capture,gid,tid):
+def convert(capture,gid,tid,shootout=None):
+ # shootout: {teamId: goals scored in the shootout}. NEPSGIHA records a game still tied after the one 5-min OT as a tie, so shootout goals are not game goals. TPE's summary counts them, the shot feed does not.
+ shootout={int(k):int(v) for k,v in (shootout or {}).items()}
  es=capture['events'];shots=capture['shots'];summary=capture['summary'];byid={e['id']:e for e in es}
  if len(byid)!=len(es):raise ValueError('Duplicate event IDs')
  if len({e['id'] for e in shots})!=len(shots):raise ValueError('Duplicate shot IDs')
@@ -54,11 +56,13 @@ def convert(capture,gid,tid):
   side='for' if team==tid else 'against';ss=[s for s in shots if s['teamId']==team];ee=[e for e in es if e['teamId']==team];pp=[p for p in passes if p['source']['teamId']==team]
   measured={'shotAttempts':len(ss),'shotsOnGoal':sum(bool(s['shotOnGoal']) for s in ss),'goals':sum(bool(s['goal']) for s in ss),'passes':len(pp),'successPasses':sum(bool(p['source']['successPass']) for p in pp),'puckPossessions':sum(e['actualTeamDuration'] or 0 for e in ee)}
   for key,value in measured.items():
-   expected=summary.get(key,{}).get(side);checks.append(dict(teamId=team,metric=key,actual=value,expected=expected,ok=value==expected))
+   expected=summary.get(key,{}).get(side)
+   if key=='goals' and expected is not None:expected-=shootout.get(team,0)
+   checks.append(dict(teamId=team,metric=key,actual=value,expected=expected,ok=value==expected))
   goals=sum(e['eventType']=='GOAL' for e in ee)
-  if goals!=measured['goals']:warnings.append(dict(teamId=team,issue='GOAL events differ from shot goal flags; check shootout and goal tagging',goalEvents=goals,shotGoalFlags=measured['goals']))
+  if goals-shootout.get(team,0)!=measured['goals']:warnings.append(dict(teamId=team,issue='GOAL events differ from shot goal flags; check shootout and goal tagging',goalEvents=goals,shotGoalFlags=measured['goals'],shootoutGoals=shootout.get(team,0)))
  if any(not c['ok'] for c in checks):raise ValueError('Summary validation failed: '+json.dumps([c for c in checks if not c['ok']]))
- quality=dict(gameId=gid,status='review' if warnings else 'validated',checks=checks,warnings=warnings,eventCount=len(es),shotCount=len(shots),passCount=len(passes),periods=sorted({e['period'] for e in es}),nullShotCoordinates=sum(s['x'] is None or s['y'] is None for s in shots),nullPassCoordinates=sum(p['source']['x'] is None or p['source']['y'] is None for p in passes),completedUnresolved=sum(p['inference']['status']=='completed_unresolved' for p in passes))
+ quality=dict(shootoutGoals=shootout or None,gameId=gid,status='review' if warnings else 'validated',checks=checks,warnings=warnings,eventCount=len(es),shotCount=len(shots),passCount=len(passes),periods=sorted({e['period'] for e in es}),nullShotCoordinates=sum(s['x'] is None or s['y'] is None for s in shots),nullPassCoordinates=sum(p['source']['x'] is None or p['source']['y'] is None for p in passes),completedUnresolved=sum(p['inference']['status']=='completed_unresolved' for p in passes))
  return passes,quality
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--har',required=True);ap.add_argument('--game',type=int,required=True);ap.add_argument('--team',type=int,required=True);ap.add_argument('--out',default='hub_deep');a=ap.parse_args()

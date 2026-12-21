@@ -1,0 +1,85 @@
+{
+ "hudlMatch": 2305308,
+ "tpeGame": 178414,
+ "anchorsPerPeriodEqual": true,
+ "faceoffAnchors": {
+  "1": 12,
+  "2": 17,
+  "3": 12,
+  "4": 0
+ },
+ "shots": {
+  "hudlAttempts": 89,
+  "tpeAttempts": 89,
+  "paired": 81,
+  "tpeUnpaired": 8,
+  "hudlOnly": 8,
+  "meanClockGapTenths": 4.3,
+  "outcomeAgree": 75,
+  "outcomeMatrix(TPE,Hudl)": {
+   "blocked|blocked": 23,
+   "miss|miss": 12,
+   "miss|on_goal": 3,
+   "on_goal|on_goal": 36,
+   "on_goal|blocked": 1,
+   "on_goal|miss": 1,
+   "miss|blocked": 1,
+   "goal|goal": 4
+  },
+  "hudlOnlyByOutcome": {
+   "blocked": 5,
+   "on_goal": 3
+  },
+  "hudlOnlyByTeam": {
+   "HS Berkshire School Bears": 6,
+   "HS Kent School Lions": 2
+  },
+  "xgCorr": 0.746,
+  "xgSumHudlPaired": 6.24,
+  "xgSumTpePaired": 4.12,
+  "xgSumHudlOnly": 0.48,
+  "shotXFit": {
+   "hudlM_per_tpeCm": 0.0094,
+   "intercept": 31.85
+  },
+  "shooterConsistency": "74/81"
+ },
+ "passes": {
+  "hudlPasses": 0,
+  "tpePasses": 743,
+  "paired": 0,
+  "hudlUnpaired": 0,
+  "tpeUnpaired": 743,
+  "hudlAccurate": 0,
+  "tpeSuccess": 398,
+  "accuracyAgree": 0,
+  "accuracyMatrix(TPEsuccess,HudlAccurate)": {},
+  "medianClockGapTenths": null,
+  "medianPlaceGapM": null,
+  "axisFlipPerTpeTeam(fx,fy)": {},
+  "passerConsistency": "0/0",
+  "tpeUnpairedFailed": 345
+ },
+ "other": {
+  "faceoffs": {
+   "hudlDistinct": 41,
+   "hudlRowsBothTeams": 82,
+   "tpe": 41
+  },
+  "tpeSummaryShotsOnGoal(for,against)": [
+   29,
+   15
+  ],
+  "tpeSummaryShotAttempts(for,against)": [
+   63,
+   26
+  ],
+  "tpeGiveaways": 416,
+  "hudlPuckLosses": 0,
+  "tpeTakeaways": 327,
+  "hudlPuckRecoveries": 0,
+  "tpeRecoveries": 139,
+  "hudlEntries": 0,
+  "hudlBreakouts": 0
+ }
+}

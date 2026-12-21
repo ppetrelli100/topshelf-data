@@ -1,0 +1,101 @@
+{
+ "hudlMatch": 2315627,
+ "tpeGame": 178491,
+ "anchorsPerPeriodEqual": true,
+ "faceoffAnchors": {
+  "1": 23,
+  "2": 17,
+  "3": 20,
+  "4": 6
+ },
+ "shots": {
+  "hudlAttempts": 130,
+  "tpeAttempts": 99,
+  "paired": 95,
+  "tpeUnpaired": 4,
+  "hudlOnly": 35,
+  "meanClockGapTenths": 5.1,
+  "outcomeAgree": 86,
+  "outcomeMatrix(TPE,Hudl)": {
+   "blocked|blocked": 18,
+   "on_goal|on_goal": 58,
+   "miss|miss": 6,
+   "miss|on_goal": 2,
+   "on_goal|miss": 2,
+   "blocked|on_goal": 1,
+   "goal|goal": 4,
+   "on_goal|blocked": 1,
+   "blocked|miss": 3
+  },
+  "hudlOnlyByOutcome": {
+   "blocked": 14,
+   "on_goal": 9,
+   "miss": 12
+  },
+  "hudlOnlyByTeam": {
+   "HS Dexter Southfield Upper School": 26,
+   "The Hill School Girls Hockey": 9
+  },
+  "xgCorr": 0.58,
+  "xgSumHudlPaired": 5.23,
+  "xgSumTpePaired": 4.73,
+  "xgSumHudlOnly": 2.68,
+  "shotXFit": {
+   "hudlM_per_tpeCm": 0.0088,
+   "intercept": 32.72
+  },
+  "shooterConsistency": "90/95"
+ },
+ "passes": {
+  "hudlPasses": 523,
+  "tpePasses": 869,
+  "paired": 419,
+  "hudlUnpaired": 104,
+  "tpeUnpaired": 450,
+  "hudlAccurate": 427,
+  "tpeSuccess": 514,
+  "accuracyAgree": 365,
+  "accuracyMatrix(TPEsuccess,HudlAccurate)": {
+   "False|False": 64,
+   "False|True": 46,
+   "True|True": 301,
+   "True|False": 8
+  },
+  "medianClockGapTenths": 4.0,
+  "medianPlaceGapM": 2.06,
+  "axisFlipPerTpeTeam(fx,fy)": {
+   "5578": [
+    -1,
+    1
+   ],
+   "9951": [
+    1,
+    -1
+   ]
+  },
+  "passerConsistency": "386/419",
+  "tpeUnpairedFailed": 245
+ },
+ "other": {
+  "faceoffs": {
+   "hudlDistinct": 66,
+   "hudlRowsBothTeams": 130,
+   "tpe": 66
+  },
+  "tpeSummaryShotsOnGoal(for,against)": [
+   44,
+   23
+  ],
+  "tpeSummaryShotAttempts(for,against)": [
+   70,
+   29
+  ],
+  "tpeGiveaways": 364,
+  "hudlPuckLosses": 145,
+  "tpeTakeaways": 319,
+  "hudlPuckRecoveries": 157,
+  "tpeRecoveries": 84,
+  "hudlEntries": 98,
+  "hudlBreakouts": 80
+ }
+}

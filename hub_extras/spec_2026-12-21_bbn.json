@@ -1,0 +1,12 @@
+{
+ "batch": "2026-12-21 BB&N-Milton, BB&N-Westminster (TPE, captured for bbngvh)",
+ "source": "portal.tpeteam.com, captured 2026-12-21",
+ "team_ids": {"Buckingham Browne and Nichols School W": 10249, "Milton Academy Mustangs W": 12284, "Westminster School Martlets W": 1893},
+ "alias": {},
+ "defaults": {},
+ "roster_school": {"Buckingham Browne and Nichols School W": "BB&N", "Milton Academy Mustangs W": "Milton", "Westminster School Martlets W": "Westminster"},
+ "games": [
+  {"tpe_id": 180637, "date": "2026-12-18", "home": "Buckingham Browne and Nichols School W", "away": "Milton Academy Mustangs W", "home_score": 4, "away_score": 1, "competition": "NE Prep W"},
+  {"tpe_id": 180638, "date": "2026-12-19", "home": "Buckingham Browne and Nichols School W", "away": "Westminster School Martlets W", "home_score": 5, "away_score": 1, "competition": "NE Prep W"}
+ ]
+}

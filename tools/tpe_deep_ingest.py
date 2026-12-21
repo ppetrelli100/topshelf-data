@@ -12,7 +12,7 @@ for f in sys.argv[1:]:
         p = json.loads(gzip.decompress(base64.b64decode(b['data'], validate=True)))
         keys = p['eventKeys']; ev = [dict(zip(keys, r)) for r in p['events']]; ids = set(p['shotIds'])
         cap = dict(events=ev, shots=[e for e in ev if e['id'] in ids], summary=p['summary'])
-        passes, q = D.convert(cap, p['gameId'], p['teamId'])
+        passes, q = D.convert(cap, p['gameId'], p['teamId'], p.get('shootout'))
         raw = D.dump(dict(schemaVersion=1, gameId=p['gameId'], events=cap['events'], shots=cap['shots'], summary=cap['summary']))
         rev = D.sha(raw); base = P('hub_deep') / 'games' / str(p['gameId']) / rev[:16]
         files = {'raw.json.gz': gzip.compress(raw, mtime=0), 'shots.json': D.dump(cap['shots']), 'passes.json': D.dump(passes), 'summary.json': D.dump(cap['summary']), 'quality.json': D.dump(q)}

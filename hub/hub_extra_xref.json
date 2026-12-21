@@ -6579,6 +6579,123 @@
    "tracked_team": "Loomis Chaffee School Pelicans W",
    "opponent": "Westminster School Martlets W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178491,
+   "gid": "f36ff21e-7d30-56f4-a425-4d56369d9933",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-18",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "The Hill School Lady Blues",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178421,
+   "gid": "d4fef9b4-159b-5167-970f-a0cdc9b3293d",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-18",
+   "tracked_team": "Kent School Lions (Prep) W",
+   "opponent": "Lawrenceville School Big Red W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178419,
+   "gid": "ab8998f6-5ee7-5281-b7e3-790d32b688d0",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Taft School Rhinos W",
+   "opponent": "Kent School Lions (Prep) W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178420,
+   "gid": "290e8562-ea16-59a8-8b90-b4f23dc64fe0",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Kent School Lions (Prep) W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178466,
+   "gid": "70d035c2-c57f-562a-a52c-d259a9a8f36c",
+   "batch": "2026-12-19 NEPSAC TPE games Dec 17-18",
+   "game_date": "2026-12-17",
+   "tracked_team": "Lawrenceville School Big Red W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180588,
+   "gid": "07732abe-b5c0-54a6-9b99-7e666bce0a12",
+   "batch": "2026-12-20 BB&N-St Pauls (TPE, captured for bbngvh)",
+   "game_date": "2026-12-18",
+   "tracked_team": "St. Pauls School Pelicans W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178492,
+   "gid": "59aa9743-7f95-531b-a63a-0f4bbfcc0e34",
+   "batch": "2026-12-20 NEPSAC TPE games Dec 19",
+   "game_date": "2026-12-19",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Deerfield Academy Big Green W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178493,
+   "gid": "02a8c4a9-0d3c-5afb-a2e9-4b947e05e9dc",
+   "batch": "2026-12-20 NEPSAC TPE games Dec 19",
+   "game_date": "2026-12-19",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Brooks School Bishops W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178467,
+   "gid": "a7678599-3eb5-56ae-94c8-022b65743f9f",
+   "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Taft School Rhinos W",
+   "opponent": "Loomis Chaffee School Pelicans W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180522,
+   "gid": "6e502f58-f71d-5a1a-b665-04a94a340211",
+   "batch": "2026-12-20 NEPSAC tie games settled by shootout (Dec 18)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Loomis Chaffee School Pelicans W",
+   "opponent": "Tabor Academy Seawolves W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180637,
+   "gid": "1781b715-5d3a-55af-aabd-56022097552e",
+   "batch": "2026-12-21 BB&N-Milton, BB&N-Westminster (TPE, captured for bbngvh)",
+   "game_date": "2026-12-18",
+   "tracked_team": "Buckingham Browne and Nichols School W",
+   "opponent": "Milton Academy Mustangs W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 180638,
+   "gid": "a03445f1-3d36-5dc7-bd1b-e6edd4c157a1",
+   "batch": "2026-12-21 BB&N-Milton, BB&N-Westminster (TPE, captured for bbngvh)",
+   "game_date": "2026-12-19",
+   "tracked_team": "Buckingham Browne and Nichols School W",
+   "opponent": "Westminster School Martlets W",
+   "status": "active"
+  },
+  {
+   "tpe_id": 178494,
+   "gid": "fdd5639f-1354-5d40-9a6f-308868ee523a",
+   "batch": "2026-12-21 NEPSAC TPE games Dec 20",
+   "game_date": "2026-12-20",
+   "tracked_team": "Dexter Southfield School W",
+   "opponent": "Thayer Academy Tigers W",
+   "status": "active"
   }
  ],
  "absorbed": []

@@ -1,0 +1,76 @@
+{
+ "batch": "hudl_2026-12-20_nepsac_1220",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-20 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2316656": {
+   "date": "2026-12-19",
+   "competition": "NEPSAC (W)",
+   "home": "The Hill School Girls Hockey",
+   "away": "HS Deerfield Academy Big Green",
+   "hs": 2,
+   "as": 3
+  },
+  "2316594": {
+   "date": "2026-12-19",
+   "competition": "NEPSAC (W)",
+   "home": "Brooks School Bishops",
+   "away": "The Hill School Girls Hockey",
+   "hs": 2,
+   "as": 6
+  },
+  "2312154": {
+   "date": "2026-12-11",
+   "competition": "NEPSAC (W)",
+   "home": "Noble & Greenough Bulldogs Varsity",
+   "away": "HS Choate Rosemary Hall Wild Boars",
+   "hs": 1,
+   "as": 0
+  }
+ }
+}
