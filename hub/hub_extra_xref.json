@@ -6696,6 +6696,15 @@
    "tracked_team": "Dexter Southfield School W",
    "opponent": "Thayer Academy Tigers W",
    "status": "active"
+  },
+  {
+   "tpe_id": 180687,
+   "gid": "42066acd-fd07-58ac-b561-d938c21f5f96",
+   "batch": "2026-12-22 NEPSAC TPE game Dec 20 (BB&N at Williston)",
+   "game_date": "2026-12-20",
+   "tracked_team": "Williston Northampton School Wildcats W",
+   "opponent": "Buckingham Browne and Nichols School W",
+   "status": "active"
   }
  ],
  "absorbed": []

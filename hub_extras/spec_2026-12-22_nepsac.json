@@ -1,0 +1,25 @@
+{
+ "batch": "2026-12-22 NEPSAC TPE game Dec 20 (BB&N at Williston)",
+ "source": "portal.tpeteam.com, captured 2026-12-22",
+ "team_ids": {
+  "Williston Northampton School Wildcats W": 12206,
+  "Buckingham Browne and Nichols School W": 10249
+ },
+ "alias": {},
+ "defaults": {},
+ "roster_school": {
+  "Williston Northampton School Wildcats W": "Williston",
+  "Buckingham Browne and Nichols School W": "BB&N"
+ },
+ "games": [
+  {
+   "tpe_id": 180687,
+   "date": "2026-12-20",
+   "home": "Williston Northampton School Wildcats W",
+   "away": "Buckingham Browne and Nichols School W",
+   "home_score": 3,
+   "away_score": 1,
+   "competition": "NE Prep W"
+  }
+ ]
+}
