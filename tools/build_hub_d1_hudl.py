@@ -80,6 +80,7 @@ def metrics(df):
     return M.replace([np.inf, -np.inf], np.nan)
 SHOT, BOX, ON, DEF, USE = 'Shot & chance generation', 'Box score', 'On-ice results (team-influenced)', 'Defensive actions', 'Usage'
 def cat_of(l):
+    if l.startswith('Combined'): return 'Combined score'
     if l in ('TOI per game (min)', 'Shifts per game', 'Avg shift length (s)', 'PP TOI share %', 'PK TOI share %'): return USE
     if l == 'Attack zone time share %': return ON
     if l in ('Primary assists /20', 'Secondary assists /20', 'Penalties drawn /20', 'Puck control time (s) /20'): return BOX
@@ -89,8 +90,47 @@ def cat_of(l):
     if l.startswith(('Corsi', 'Fenwick', 'On-ice')): return ON
     return SHOT
 LOWER = {'On-ice attempts against /20', 'On-ice xGA /20', 'Penalties /20', 'Penalty minutes /20'}
-KEY = {'Scoring chances /20', 'Inner slot shots /20', 'Primary assists /20', 'Puck retrievals after shots /20', 'Attack zone time share %', 'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %'}
-MF = metrics(S5); LABELS = list(MF.columns)
+KEY = {'Scoring chances /20', 'Inner slot shots /20', 'Primary assists /20', 'Puck retrievals after shots /20', 'Attack zone time share %', 'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %', 'Combined D1 score (0-100)'}
+def grad_of(pk):
+    mr = master.get(pk) or {}
+    g = mr.get('Grad') or (mr.get('BirthYr') + 18 if mr.get('BirthYr') else None)
+    return int(g) if g else 0
+# Combined D1 score: fixed metric set per position, weights fit (logistic, D1 vs not, classes 2024-27) on full-detail rows,
+# shown as a 0-100 percentile among same season, level and position. Missing when any input is missing.
+COMBO = 'Combined D1 score (0-100)'
+INPUTS = {'F': ['Points /20', 'Scoring chances /20', 'Puck retrievals after shots /20', 'Corsi share %'],
+          'D': ['Points /20', 'Puck retrievals after shots /20', 'Attack zone time share %']}
+def cells(df): return df[['season', 'lvl', 'tpos']].astype(str).agg('|'.join, axis=1)
+def logit(X, y, l=1.0):
+    X = np.c_[np.ones(len(X)), X]; w = np.zeros(X.shape[1]); P = np.eye(X.shape[1]) * l; P[0, 0] = 0
+    for _ in range(40):
+        p = 1 / (1 + np.exp(-X @ w)); w += np.linalg.solve((X * (p * (1 - p))[:, None]).T @ X + P, X.T @ (y - p) - P @ w)
+    return w
+def fit_combo(M, df):
+    fit = {}
+    for pos, cols in INPUTS.items():
+        rows = (df.tpos == pos) & M[cols].notna().all(axis=1); X = M.loc[rows, cols]; key = cells(df[rows])
+        g = X.groupby(key); n = g[cols[0]].transform('count'); mu = g.mean(); sd = g.std().replace(0, np.nan)
+        ok = set(key[n >= 15]); mu = mu.loc[sorted(ok)]; sd = sd.loc[sorted(ok)]
+        Z = ((X - g.transform('mean')) / g.transform('std').replace(0, np.nan))[n >= 15].dropna()
+        lab = pd.Series({i: outcome(df.at[i, 'pk']) for i in Z.index}); grad = pd.Series({i: grad_of(df.at[i, 'pk']) for i in Z.index})
+        tr = lab.notna() & (lab != 'D3/other') & grad.between(2024, 2027)
+        w = logit(Z[tr].values, (lab[tr] != 'none').astype(float).values)
+        lin = pd.Series(w[0] + Z.values @ w[1:], index=Z.index); ref = {k: np.sort(v.values) for k, v in lin.groupby(key.loc[Z.index])}
+        fit[pos] = (mu, sd, w, ref)
+        print(pos, 'combined score: fit on', int(tr.sum()), 'players; weights', dict(zip(cols, np.round(w[1:], 2))))
+    return fit
+def add_combo(M, df, fit):
+    out = pd.Series(np.nan, index=M.index)
+    for pos, cols in INPUTS.items():
+        mu, sd, w, ref = fit[pos]; key = cells(df); rows = (df.tpos == pos) & key.isin(mu.index) & M[cols].notna().all(axis=1)
+        Z = (M.loc[rows, cols] - mu.loc[key[rows]].values) / sd.loc[key[rows]].values
+        lin = w[0] + Z.values @ w[1:]
+        for i, k, v in zip(Z.index, key[rows], lin):
+            if v == v: out.at[i] = round(100 * (np.searchsorted(ref[k], v, 'left') + np.searchsorted(ref[k], v, 'right')) / 2 / len(ref[k]), 1)
+    M.insert(0, COMBO, out)
+    return M
+MF = metrics(S5); FIT = fit_combo(MF, S5); MF = add_combo(MF, S5, FIT); LABELS = list(MF.columns)
 def lens(M, ref, col):
     key = col[['season', 'lvl', 'tpos']].astype(str).agg('|'.join, axis=1); tk = col[['season', 'ti', 'tpos']].astype(str).agg('|'.join, axis=1)
     Z = pd.DataFrame(index=M.index); W = pd.DataFrame(index=M.index)
@@ -110,10 +150,6 @@ md = [{'label': l, 'cat': cat_of(l), 'dir': -1 if l in LOWER else 1, 'ours': l i
 out = {'meta': {'tierSchools': tier_schools, 'built': datetime.date.today().isoformat(), 'groups': GROUPS, 'levels': LV, 'seasons': hh['seasons'], 'note': 'Hudl only.'},
        'metrics': {'F': md, 'D': md, 'G': []}, 'rows': {'F': [], 'D': [], 'G': []}}
 pos_of = lambda pk, hp: (master.get(pk) or {}).get('Position') if (master.get(pk) or {}).get('Position') in ('F', 'D', 'G') else hp
-def grad_of(pk):
-    mr = master.get(pk) or {}
-    g = mr.get('Grad') or (mr.get('BirthYr') + 18 if mr.get('BirthYr') else None)
-    return int(g) if g else 0
 for idx, r in best.iterrows():
     mr = master.get(r.pk)
     if not mr: continue
@@ -122,7 +158,8 @@ for idx, r in best.iterrows():
     out['rows'][pos].append([mr.get('Name') or r.pk, r.pk, grad, GROUPS.index(g), int(r.lvl), int(r.si), int(r.gp)] + [sig(MF.at[idx, l]) for l in LABELS] + [r2(ZF.at[idx, l]) for l in LABELS] + [r2(WF.at[idx, l]) for l in LABELS])
 for p in 'FD': out['rows'][p].sort(key=lambda x: x[0])
 Sall = S[S.tpos_all.isin(['F', 'D'])] if 'tpos_all' in S else S[S['pos'].isin(['F', 'D'])]
-MA = metrics(Sall); CODE = {'F': 0, 'D': 1, 'G': 2}; pl, players, rows = {}, [], []
+Sall = Sall.assign(tpos=Sall['pos'])
+MA = add_combo(metrics(Sall), Sall, FIT); CODE = {'F': 0, 'D': 1, 'G': 2}; pl, players, rows = {}, [], []
 for idx, r in Sall.iterrows():
     if r.pk not in pl:
         pl[r.pk] = len(players)
