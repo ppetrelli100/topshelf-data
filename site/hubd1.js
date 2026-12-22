@@ -116,7 +116,7 @@
   }
   function listHtml(res){
     var M = D.metrics[S.pos], items = res.met.filter(function(o){ return shown(o, M); }), h = '';
-    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>' + (MERGED ? '<i class="d1x-tip" title="' + esc('How often a D1 player outranks a non-D1 player: Strong 70%+, Weak 60\u201369%, Not predictive under 60%. Team strength inflates it.' + (SRC === 'hudl' && S.pos === 'D' ? ' Hudl D is weak for now.' : '')) + '">Predictive?</i>' : 'Separation') + '</span></div>';
+    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>' + (MERGED ? '<i class="d1x-tip" title="' + esc('How often a D1 player outranks a non-D1 player\nStrong: 70%+\nWeak: 60\u201369%\nNot predictive: under 60%\nTeam strength inflates it.' + (SRC === 'hudl' && S.pos === 'D' ? '\nHudl D is weak for now.' : '')) + '">Predictive?</i>' : 'Separation') + '</span></div>';
     if(!items.length) return head + '<div class="ht-note">' + (MERGED && !S.showNP ? 'No predictive stats for these filters. Tick \u201cShow not-predictive stats\u201d to see them all.' : 'No metrics with enough data for these filters.') + '</div>';
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });

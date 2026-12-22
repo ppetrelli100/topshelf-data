@@ -922,15 +922,13 @@
 <script src="navupdates.js"></script>
 
 <div class="tpe-tabs" id="tpeTabs">
-  <button type="button" class="tpe-tab active" data-panel="usah">USAH camps</button>
+  <button type="button" class="tpe-tab active" data-panel="d1">D1 commits</button>
+  <button type="button" class="tpe-tab" data-panel="usah">USA camps</button>
   <button type="button" class="tpe-tab" data-panel="teamdata">Team Data</button>
-  <button type="button" class="tpe-tab" data-panel="d1">D1 commits</button>
-  <button type="button" class="tpe-tab" data-panel="d1hudl">D1-hudl</button>
-  <button type="button" class="tpe-tab" data-panel="d1new">D1 commits (merged)</button>
   <button type="button" class="tpe-tab" data-panel="avail">Data Available</button>
 </div>
 
-<div id="panel-usah">
+<div id="panel-usah" style="display:none">
 <div class="head">
   <div class="head-text">
     <h1>TPE Stat Browser</h1>
@@ -1024,9 +1022,7 @@
 </div>
 
 <div id="panel-teamdata" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubData"></div></div></div>
-<div id="panel-d1" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubD1"></div></div></div>
-<div id="panel-d1hudl" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubD1Hudl"></div></div></div>
-<div id="panel-d1new" style="display:none"><div class="tpe-soon" style="max-width:1400px">
+<div id="panel-d1"><div class="tpe-soon" style="max-width:1400px">
   <div style="padding:0 0 10px;text-align:center"><span id="d1Src"><button type="button" data-src="tpe" class="on">TPE</button><button type="button" data-src="hudl">Hudl</button></span></div>
   <div id="d1m-tpe"><div id="hubD1M"></div></div>
   <div id="d1m-hudl" style="display:none"><div id="hubD1MHudl"></div></div>
@@ -1055,16 +1051,16 @@ document.querySelectorAll('.tpe-tab').forEach(function(b){
     document.querySelectorAll('.tpe-tab').forEach(function(x){ x.classList.toggle('active', x === b); });
     if(b.dataset.panel === 'avail'){ var fr = document.getElementById('availFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
     if(b.dataset.panel === 'teamdata' && !window._hubDataInit && window.HubData){ window._hubDataInit = true; HubData.init(document.getElementById('hubData'), { masterUrl: MASTER_URL_TPE }); }
-    if(b.dataset.panel === 'd1' && !window._hubD1Init && window.HubD1){ window._hubD1Init = true; HubD1.init(document.getElementById('hubD1'), { base: HUB_BASE_TPE }); }
-    if(b.dataset.panel === 'd1hudl' && !window._hubD1HudlInit && window.HubD1Hudl){ window._hubD1HudlInit = true; HubD1Hudl.init(document.getElementById('hubD1Hudl'), { base: HUB_BASE_TPE }); }
-    if(b.dataset.panel === 'd1new') showD1Src(window._d1Src || 'tpe');
-    ['usah','teamdata','d1','d1hudl','d1new','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
-    try{ history.replaceState(null, '', b.dataset.panel === 'usah' ? location.pathname + location.search : '#' + b.dataset.panel); }catch(e){}   // remember the tab across a refresh
+    if(b.dataset.panel === 'd1') showD1Src(window._d1Src || 'tpe');
+    ['d1','usah','teamdata','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
+    try{ history.replaceState(null, '', b.dataset.panel === 'd1' ? location.pathname + location.search : '#' + b.dataset.panel); }catch(e){}   // remember the tab across a refresh
   });
 });
-(function(){   // reopen the tab named in the URL (#teamdata, #d1, #d1hudl, #avail)
-  var want = (location.hash || '').replace('#', ''), btn = want && document.querySelector('.tpe-tab[data-panel="' + want + '"]');
-  if(btn && want !== 'usah') btn.click();
+(function(){   // open the tab named in the URL (#usah, #teamdata, #avail); D1 commits otherwise. #d1hudl and #d1new are earlier names.
+  var want = (location.hash || '').replace('#', '');
+  if(want === 'd1hudl') window._d1Src = 'hudl';
+  if(want === 'd1hudl' || want === 'd1new') want = 'd1';
+  (document.querySelector('.tpe-tab[data-panel="' + want + '"]') || document.querySelector('.tpe-tab[data-panel="d1"]')).click();
 })();
 </script>
 
