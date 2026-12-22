@@ -195,7 +195,7 @@
   }
   function warnText(){
     var w = [];
-    if(S.grads[2027] || S.grads[2028]) w.push('Classes of 2027 and 2028 are still committing, so \u201cNon-D1 / uncommitted\u201d includes future commits and will understate separation.');
+    if(!MERGED && (S.grads[2027] || S.grads[2028])) w.push('Classes of 2027 and 2028 are still committing, so \u201cNon-D1 / uncommitted\u201d includes future commits and will understate separation.');
     if(S.pos === 'G') w.push('Goalie samples are small (Tier 1 has single digits), so treat these as directional.');
     return w.join(' ');
   }
