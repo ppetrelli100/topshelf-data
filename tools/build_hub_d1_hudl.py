@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""build_hub_d1_hudl.py -- Hudl twin of build_hub_d1.py. Writes hub/hub_d1_hudl.json and hub_d1_hudl_ps.json in the same
+shape, from hub_hudl.json only (never mixed with TPE). Usage: python3 tools/build_hub_d1_hudl.py [REPO_DIR]"""
+import json, re, os, sys, datetime
+import numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import d1_metrics as dm
+R = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+J = lambda p: json.load(open(os.path.join(R, p), encoding='utf-8'))
+master = {r['PersonKey']: r for r in J('master.json')}
+commits = {r['personkey']: r for r in J('commits.json')}
+d3 = {r['personkey']: r for r in J('commits_d3.json')}
+d1 = J('d1.json'); d1tier = {k: int(v['tier']) for k, v in d1.items()}
+norm = lambda s: re.sub(r'[^a-z]', '', (s or '').lower()); d1n = {norm(k): k for k in d1}
+meta = J('hub/hub_meta.json'); hh = J('hub/hub_hudl.json')
+S = pd.DataFrame(hh['rows'], columns=hh['header'])
+S['season'] = S.si.map(lambda i: hh['seasons'][i]); S['team'] = S.ti.map(lambda i: hh['teams'][i])
+S['hubpos'] = S['pos']
+def level(t):
+    mm = re.search(r'U\s?(\d\d)|(\d\d)\s?U', str(t))
+    if not mm: return 3
+    n = int(mm.group(1) or mm.group(2)); return 0 if n in (14, 15) else 1 if n in (16, 17, 18) else 2 if n in (19, 22) else 3
+S['lvl'] = S.team.map(level)
+S5 = S[(S.gp >= 5) & S['pos'].isin(['F', 'D'])].copy(); S5['tpos'] = S5['pos']
+GROUPS = ['none', 'D3/other', 'T4', 'T3', 'T2', 'T1']
+def outcome(pk):
+    c = commits.get(pk)
+    if c:
+        t = str(c.get('Tier')).strip(); col = c.get('College')
+        t = int(t) if t in ('1', '2', '3', '4') else d1tier.get(d1n.get(norm(col)))
+        return ('T%d' % t) if t else None
+    col = master.get(pk, {}).get('College')
+    if col and norm(col) in d1n: return 'T%d' % d1tier[d1n[norm(col)]]
+    if pk in d3 or col: return 'D3/other'
+    return 'none'
+
+def metrics(df):
+    toi = df.toi_seconds.replace(0, np.nan); gp = df.gp.replace(0, np.nan); nz = lambda s: s.replace(0, np.nan)
+    M = pd.DataFrame(index=df.index); p20 = lambda x: x / toi * 1200
+    M['TOI per game (min)'] = toi / gp / 60; M['Shifts per game'] = df.shifts / gp; M['Avg shift length (s)'] = toi / nz(df.shifts)
+    M['PP TOI share %'] = df.pp_toi_seconds / toi * 100; M['PK TOI share %'] = df.pk_toi_seconds / toi * 100
+    ast = (df.points_hudl - df.goals_hudl).clip(lower=0)
+    M['Points /20'] = p20(df.points_hudl); M['Points per game'] = df.points_hudl / gp; M['Goals /20'] = p20(df.goals_hudl); M['Assists /20'] = p20(ast)
+    M['Plus-minus /20'] = p20(df.plus_minus)
+    M['SOG /20'] = p20(df.shots_on_goal); M['Shot attempts /20'] = p20(df.shot_attempts); M['xG /20'] = p20(df.xg_hudl)
+    M['SOG per attempt %'] = df.shots_on_goal / nz(df.shot_attempts) * 100
+    M['Shooting % (goals/SOG)'] = df.goals_hudl / nz(df.shots_on_goal) * 100
+    M['xG per shot attempt'] = df.xg_hudl / nz(df.shot_attempts)
+    M['Goals minus xG /20'] = p20(df.goals_hudl - df.xg_hudl)
+    M['Blocked shots /20'] = p20(df.blocked_shots)
+    M['Penalties /20'] = p20(df.penalties); M['Penalty minutes /20'] = p20(df.pim_seconds / 60)
+    M['Faceoffs /20'] = p20(df.faceoffs_won + df.faceoffs_lost)
+    M['Faceoff %'] = df.faceoffs_won / nz(df.faceoffs_won + df.faceoffs_lost) * 100
+    M['Corsi share %'] = df.corsi_for / nz(df.corsi_for + df.corsi_against) * 100
+    M['Fenwick share %'] = df.fenwick_for / nz(df.fenwick_for + df.fenwick_against) * 100
+    M['On-ice attempts for /20'] = p20(df.corsi_for); M['On-ice attempts against /20'] = p20(df.corsi_against)
+    M['On-ice xGF /20'] = p20(df.xg_on_ice_for); M['On-ice xGA /20'] = p20(df.xg_on_ice_against)
+    M['On-ice xG share %'] = df.xg_on_ice_for / nz(df.xg_on_ice_for + df.xg_on_ice_against) * 100
+    M['On-ice xG diff /20'] = p20(df.xg_on_ice_for - df.xg_on_ice_against)
+    M['Player share of on-ice xGF %'] = df.xg_hudl / nz(df.xg_on_ice_for) * 100
+    return M.replace([np.inf, -np.inf], np.nan)
+SHOT, BOX, ON, DEF, USE = 'Shot & chance generation', 'Box score', 'On-ice results (team-influenced)', 'Defensive actions', 'Usage'
+def cat_of(l):
+    if l in ('TOI per game (min)', 'Shifts per game', 'Avg shift length (s)', 'PP TOI share %', 'PK TOI share %'): return USE
+    if l in ('Points /20', 'Points per game', 'Goals /20', 'Assists /20', 'Plus-minus /20', 'Faceoff %', 'Faceoffs /20'): return BOX
+    if l in ('Blocked shots /20', 'Penalties /20', 'Penalty minutes /20'): return DEF
+    if l.startswith(('Corsi', 'Fenwick', 'On-ice')): return ON
+    return SHOT
+LOWER = {'On-ice attempts against /20', 'On-ice xGA /20', 'Penalties /20', 'Penalty minutes /20'}
+KEY = {'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %'}
+MF = metrics(S5); LABELS = list(MF.columns)
+def lens(M, ref, col):
+    key = col[['season', 'lvl', 'tpos']].astype(str).agg('|'.join, axis=1); tk = col[['season', 'ti', 'tpos']].astype(str).agg('|'.join, axis=1)
+    Z = pd.DataFrame(index=M.index); W = pd.DataFrame(index=M.index)
+    for c in M.columns:
+        x = M[c]; mu = x.groupby(key).transform('mean'); sd = x.groupby(key).transform('std'); n = x.groupby(key).transform('count')
+        Z[c] = np.where(n >= 15, (x - mu) / sd.replace(0, np.nan), np.nan)
+        tn = x.groupby(tk).transform('count'); tm = (x.groupby(tk).transform('sum') - x) / (tn - 1).replace(0, np.nan)
+        W[c] = np.where((tn >= 5) & (n >= 15), (x - tm) / sd.replace(0, np.nan), np.nan)
+    return Z, W
+ZF, WF = lens(MF, None, S5)
+best = S5.sort_values(['pk', 'gp', 'si'], ascending=[True, False, False]).groupby('pk').head(1)
+sig = lambda v: None if v is None or v != v else float('%.4g' % v)
+r2 = lambda v: None if v != v else round(float(v), 2)
+tier_schools = {'T%d' % t: sorted(k for k, v in d1tier.items() if v == t) for t in (1, 2, 3, 4)}
+LV = ['14U/U15', '16U/U18', '19U/U22', 'Other']
+md = [{'label': l, 'cat': cat_of(l), 'dir': -1 if l in LOWER else 1, 'ours': l in KEY} for l in LABELS]
+out = {'meta': {'tierSchools': tier_schools, 'built': datetime.date.today().isoformat(), 'groups': GROUPS, 'levels': LV, 'seasons': hh['seasons'], 'note': 'Hudl only.'},
+       'metrics': {'F': md, 'D': md, 'G': []}, 'rows': {'F': [], 'D': [], 'G': []}}
+pos_of = lambda pk, hp: (master.get(pk) or {}).get('Position') if (master.get(pk) or {}).get('Position') in ('F', 'D', 'G') else hp
+def grad_of(pk):
+    mr = master.get(pk) or {}
+    g = mr.get('Grad') or (mr.get('BirthYr') + 18 if mr.get('BirthYr') else None)
+    return int(g) if g else 0
+for idx, r in best.iterrows():
+    mr = master.get(r.pk)
+    if not mr: continue
+    pos = pos_of(r.pk, r.hubpos); grad = grad_of(r.pk); g = outcome(r.pk)
+    if pos not in ('F', 'D') or not (2024 <= grad <= 2028) or not g: continue
+    out['rows'][pos].append([mr.get('Name') or r.pk, r.pk, grad, GROUPS.index(g), int(r.lvl), int(r.si), int(r.gp)] + [sig(MF.at[idx, l]) for l in LABELS] + [r2(ZF.at[idx, l]) for l in LABELS] + [r2(WF.at[idx, l]) for l in LABELS])
+for p in 'FD': out['rows'][p].sort(key=lambda x: x[0])
+Sall = S[S.tpos_all.isin(['F', 'D'])] if 'tpos_all' in S else S[S['pos'].isin(['F', 'D'])]
+MA = metrics(Sall); CODE = {'F': 0, 'D': 1, 'G': 2}; pl, players, rows = {}, [], []
+for idx, r in Sall.iterrows():
+    if r.pk not in pl:
+        pl[r.pk] = len(players)
+        players.append([(master.get(r.pk) or {}).get('Name') or r['name'], r.pk, CODE.get(pos_of(r.pk, r.hubpos), 0), grad_of(r.pk)])
+    rows.append([pl[r.pk], int(r.si), int(r.ti), CODE[r['pos']], int(r.lvl), int(r.gp)] + [sig(MA.at[idx, l]) for l in LABELS])
+psout = {'meta': {'built': out['meta']['built'], 'seasons': hh['seasons'], 'teams': hh['teams'], 'levels': LV, 'metrics': {'F': LABELS, 'D': LABELS, 'G': []}}, 'players': players, 'rows': rows}
+for name, obj in (('hub_d1_hudl.json', out), ('hub_d1_hudl_ps.json', psout)):
+    p = os.path.join(R, 'hub', name); json.dump(obj, open(p, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); print(name, os.path.getsize(p))
+for p in 'FD':
+    c = [sum(1 for x in out['rows'][p] if x[3] == i and x[2] <= 2026) for i in range(6)]; print(p, 'classes 2024-26', dict(zip(GROUPS, c)))

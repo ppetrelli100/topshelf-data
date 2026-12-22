@@ -925,6 +925,7 @@
   <button type="button" class="tpe-tab active" data-panel="usah">USAH camps</button>
   <button type="button" class="tpe-tab" data-panel="teamdata">Team Data</button>
   <button type="button" class="tpe-tab" data-panel="d1">D1 commits</button>
+  <button type="button" class="tpe-tab" data-panel="d1hudl">D1-hudl</button>
   <button type="button" class="tpe-tab" data-panel="avail">Data Available</button>
 </div>
 
@@ -1023,6 +1024,7 @@
 
 <div id="panel-teamdata" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubData"></div></div></div>
 <div id="panel-d1" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubD1"></div></div></div>
+<div id="panel-d1hudl" style="display:none"><div class="tpe-soon" style="max-width:1400px"><div id="hubD1Hudl"></div></div></div>
 <div id="panel-avail" style="display:none"><div class="tpe-soon" style="max-width:1400px"><iframe id="availFrame" title="TPE data available" style="width:100%;height:900px;border:0;display:block" data-src="teamview.html?view=tpegms"></iframe></div></div>
 
 <script src="hubteam.js"></script>
@@ -1038,11 +1040,12 @@ document.querySelectorAll('.tpe-tab').forEach(function(b){
     if(b.dataset.panel === 'avail'){ var fr = document.getElementById('availFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
     if(b.dataset.panel === 'teamdata' && !window._hubDataInit && window.HubData){ window._hubDataInit = true; HubData.init(document.getElementById('hubData'), { masterUrl: MASTER_URL_TPE }); }
     if(b.dataset.panel === 'd1' && !window._hubD1Init && window.HubD1){ window._hubD1Init = true; HubD1.init(document.getElementById('hubD1'), { base: HUB_BASE_TPE }); }
-    ['usah','teamdata','d1','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
+    if(b.dataset.panel === 'd1hudl' && !window._hubD1HudlInit && window.HubD1Hudl){ window._hubD1HudlInit = true; HubD1Hudl.init(document.getElementById('hubD1Hudl'), { base: HUB_BASE_TPE }); }
+    ['usah','teamdata','d1','d1hudl','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
     try{ history.replaceState(null, '', b.dataset.panel === 'usah' ? location.pathname + location.search : '#' + b.dataset.panel); }catch(e){}   // remember the tab across a refresh
   });
 });
-(function(){   // reopen the tab named in the URL (#teamdata, #d1, #avail)
+(function(){   // reopen the tab named in the URL (#teamdata, #d1, #d1hudl, #avail)
   var want = (location.hash || '').replace('#', ''), btn = want && document.querySelector('.tpe-tab[data-panel="' + want + '"]');
   if(btn && want !== 'usah') btn.click();
 })();

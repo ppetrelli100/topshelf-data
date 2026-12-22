@@ -1,10 +1,12 @@
 /* hubd1.js -- "D1 commits" tab on tpe.html: which TPE metrics separate uncommitted players from D1 tiers 4..1.
    Data: hub/hub_d1.json (built by tools/build_hub_d1.py). Left: metric list (by position) with a mini heat strip
    (standardized group means, uncommitted -> Tier 1). Right: ladder chart of the chosen metric by outcome group.
-   Needs hubteam.css (ht-seg / hd-dd styles) and hubd1.css. HubD1.init(el, {base}). */
+   Needs hubteam.css (ht-seg / hd-dd styles) and hubd1.css. HubD1.init(el, {base}) is the TPE sub-tab; HubD1Hudl.init(el, {base}) is the D1-hudl sub-tab (hub_d1_hudl*.json, built by tools/build_hub_d1_hudl.py). */
 (function(){
   'use strict';
-  var D = null, S = { base: '', pos: 'F', grads: { 2024: 1, 2025: 1, 2026: 1 }, levels: { 0: 1, 1: 1, 2: 1, 3: 1 }, lens: 1, minGp: 5, sort: 'cat', ours: true, dots: false, sel: { F: null, D: null, G: null }, el: null, res: null };
+  // One independent copy per data source, so the two sub-tabs share this code but never any state or data.
+  function makeHubD1(SRC){
+  var D = null, S = { src: SRC, base: '', pos: 'F', grads: { 2024: 1, 2025: 1, 2026: 1 }, levels: { 0: 1, 1: 1, 2: 1, 3: 1 }, lens: 1, minGp: 5, sort: 'cat', ours: true, dots: false, sel: { F: null, D: null, G: null }, el: null, res: null };
   var GLS = ['Non-D1', 'Tier 4', 'Tier 3', 'Tier 2', 'Tier 1'];
   var GL = ['Non-D1 / uncommitted', 'D1 Tier 4', 'D1 Tier 3', 'D1 Tier 2', 'D1 Tier 1'];
   var GCOL = ['#9aa3ad', '#9bbcf5', '#5b8def', '#2f5fd0', '#133a99'], NG = 5;
@@ -197,6 +199,7 @@
     el.querySelector('#d1Detail').innerHTML = detailHtml(res);
     renderOv();
     el.querySelectorAll('#d1Pos button').forEach(function(b){ b.classList.toggle('on', b.dataset.p === S.pos); });
+    el.querySelector('#d1Pos button[data-p="G"]').disabled = (S.src === 'hudl');
     el.querySelector('#d1Ours').checked = S.ours; el.querySelector('#d1Ours').disabled = !D.metrics[S.pos].some(function(m){ return m.ours; }); el.querySelector('#d1Dots').checked = S.dots;
     renderDd('grad'); renderDd('lvl');
   }
@@ -211,7 +214,7 @@
 
   function build(el){
     el.innerHTML =
-      '<div class="ht-head ht-static"><h2>D1 commits <span class="ht-sub">metrics that separate D1 commits</span></h2></div>' +
+      '<div class="ht-head ht-static"><h2>' + (SRC === 'hudl' ? 'D1-hudl' : 'D1 commits') + ' <span class="ht-sub">' + (SRC === 'hudl' ? 'Hudl metrics that separate D1 commits' : 'metrics that separate D1 commits') + '</span></h2></div>' +
       '<div class="ht-body" style="display:block">' +
         '<div class="d1x-bar">' +
           '<div class="hd-field"><label>Position</label><span class="ht-seg" id="d1Pos"><button type="button" data-p="F">F</button><button type="button" data-p="D">D</button><button type="button" data-p="G">G</button></span></div>' +
@@ -261,9 +264,9 @@
     if(OV.state === 'ready'){ if(cb) cb(); return; }
     if(OV.state === 'loading') return;
     OV.state = 'loading'; ovMsg([['info', 'Loading player data…']]);
-    fetch(S.base + 'hub_d1_ps.json', { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+    fetch(S.base + FILES[S.src][1], { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
       OV.ps = d; ovIndex(); OV.state = 'ready'; ovMsg([]); if(cb) cb();
-    }).catch(function(err){ console.error('HubD1 overlay:', err); OV.state = 'idle'; ovMsg([['warn', 'Overlay data unavailable (' + esc(String(err.message || err)) + ' for hub_d1_ps.json). It has to be pushed to topshelf-data/hub first.']]); });
+    }).catch(function(err){ console.error('HubD1 overlay:', err); OV.state = 'idle'; ovMsg([['warn', 'Overlay data unavailable (' + esc(String(err.message || err)) + ' for ' + FILES[S.src][1] + '). It has to be pushed to topshelf-data/hub first.']]); });
   }
   function ovIndex(){
     var R = ovRows(), P = OV.ps, i, r, k;
@@ -524,14 +527,24 @@
     ov.addEventListener('change', function(e){ if(e.target.id === 'pfLow'){ S.pfLow = e.target.checked; renderOv(); return; } if(/^ovSeason[012]$/.test(e.target.id)){ OV.slots[+e.target.dataset.s].row = +e.target.value; ovRefresh(); } });
   }
 
-  window.HubD1 = {
+  // TPE and Hudl are separate files and are never combined.
+  var FILES = { tpe: ['hub_d1.json', 'hub_d1_ps.json'], hudl: ['hub_d1_hudl.json', 'hub_d1_hudl_ps.json'] }, CACHE = {};
+  function load(){
+    var src = S.src;
+    if(CACHE[src]){ D = CACHE[src]; render(); return; }
+    fetch(S.base + FILES[src][0], { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+      ['F', 'D', 'G'].forEach(function(p){ d.rows[p].forEach(function(r){ r[3] = r[3] > 0 ? r[3] - 1 : 0; }); }); CACHE[src] = d; if(S.src === src){ D = d; render(); }
+    }).catch(function(err){ console.error('HubD1:', err); S.el.querySelector('#d1List').innerHTML = '<div class="ht-note">D1 commit data unavailable (' + esc(String(err.message || err)) + ' for ' + FILES[src][0] + ').</div>'; });
+  }
+  return {
     init: function(el, o){
       S.el = el; el.className = 'card ht-card open d1x'; (function(){ var last = window.innerWidth <= 700; window.addEventListener('resize', function(){ var n = window.innerWidth <= 700; if(n !== last){ last = n; if(S.res && S.el) S.el.querySelector('#d1Detail').innerHTML = detailHtml(S.res); } }); })(); S.base = (o && o.base) || ''; build(el); buildOv(el); renderDd('grad'); renderDd('lvl'); el.querySelectorAll('#d1Pos button').forEach(function(b){ b.classList.toggle('on', b.dataset.p === S.pos); }); el.querySelectorAll('#d1Sort button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === S.sort); });
-      fetch((o && o.base || '') + 'hub_d1.json', { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
-        D = d; ['F', 'D', 'G'].forEach(function(p){ D.rows[p].forEach(function(r){ r[3] = r[3] > 0 ? r[3] - 1 : 0; }); }); render();
-      }).catch(function(err){ console.error('HubD1:', err); el.querySelector('#d1List').innerHTML = '<div class="ht-note">D1 commit data unavailable (' + esc(String(err.message || err)) + ' for hub_d1.json). It has to be pushed to topshelf-data/hub first.</div>'; });
+      load();
     },
     _t: { OV: OV, ovLoad: ovLoad, zRow: zRow, colOf: colOf, ovCompute: ovCompute, compute: compute, setData: function(d){ D = d; }, S: S, ranks: ranks }
   };
+  }
+  window.HubD1 = makeHubD1('tpe');
+  window.HubD1Hudl = makeHubD1('hudl');
   if(typeof module !== 'undefined') module.exports = window.HubD1;
 })();
