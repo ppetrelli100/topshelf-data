@@ -55,7 +55,7 @@
 .d1x .d1x-foot{margin-top:14px;font-size:11.5px;color:var(--ink-soft);line-height:1.5}
 @media (max-width:900px){ .d1x .d1x-chartwrap{overflow-x:auto} .d1x .d1x-chartwrap .d1x-svg{min-width:560px} .d1x .d1x-layout{flex-direction:column} .d1x .d1x-left{flex:1 1 auto;width:100%} .d1x .d1x-list{max-height:380px} .d1x .d1x-right{position:static;width:100%} }
 
-.d1x .d1x-ti{color:#7a1f2b;font-weight:700;text-transform:none;letter-spacing:0}
+.d1x .d1x-ti{color:#e11d1d;font-weight:700;text-transform:none;letter-spacing:0}
 .d1x .d1x-gl.tip,.d1x .d1x-gn.tip{cursor:help}
 
 .d1x .d1x-mk{stroke:#e8590c;stroke-width:2.5}
@@ -174,3 +174,7 @@
 #d1Src button{font:inherit;font-size:13.5px;padding:7px 22px;border:0;background:#fff;color:#5f6773;cursor:pointer}
 #d1Src button.on{background:#1d4ed8;color:#fff;font-weight:600}
 .d1x .d1x-tip{font-style:normal;border-bottom:1px dotted currentColor;cursor:help}
+/* merged tab profile: "Show weak" box, and faded rows for stats that are not strong */
+.d1x-ov .pf-weakbox{font-size:12px;font-weight:400;color:var(--ink-soft);display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.d1x-ov .pf-r.pf-weak .pf-n{color:#9aa3ad;font-style:italic;font-size:11.5px}
+.d1x-ov .pf-r.pf-weak .pf-t,.d1x-ov .pf-r.pf-weak .pf-p{opacity:.4}

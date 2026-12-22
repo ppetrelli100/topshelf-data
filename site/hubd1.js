@@ -16,6 +16,7 @@
     return o.aucD1 >= STRONG ? 'strong' : o.aucD1 >= WEAK ? 'weak' : 'none';
   }
   function shown(o, M){ return o.ok && (!oursOn(M) || M[o.k].ours) && (!MERGED || S.showNP || tierOf(o) !== 'none'); }
+  var TI = /team-influenced/i;
   if(SRC === 'hudl') S.grads[2027] = 1;   // the full box-score columns come from 2024–25 and 2026–27 games, so 2027s carry most of them
   var GLS = ['Non-D1', 'Tier 4', 'Tier 3', 'Tier 2', 'Tier 1'];
   var GL = ['Non-D1 / uncommitted', 'D1 Tier 4', 'D1 Tier 3', 'D1 Tier 2', 'D1 Tier 1'];
@@ -121,7 +122,8 @@
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
     var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
-    cats.sort(function(a, b){ return at(a) - at(b); });
+    var rank = function(c){ return at(c) + (MERGED && TI.test(c) ? 1000 : 0); };
+    cats.sort(function(a, b){ return rank(a) - rank(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
       h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (/\(team-influenced\)/i.test(c) ? ' <span class="d1x-ti">(Team influenced)</span>' : '') + '</div>' + by[c].map(function(o){ return rowHtml(o, M); }).join('');
@@ -392,19 +394,22 @@
     if(pl.every(function(p){ return POSL[p[2]] !== S.pos; })) return '';
     var items = res.met.filter(function(o){ return shown(o, M); });
     if(!items.length) return '';
+    if(MERGED && !S.pfWeak) items = items.filter(function(o){ return tierOf(o) === 'strong'; });
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
     var h = '<div class="pf ' + (pct ? 'pf-pct' : 'pf-sd') + '@@CLS@@"><div class="pf-h">Profile — all metrics ' +
       '<span class="ht-seg pf-mode"><button type="button" data-pm="pct"' + (pct ? ' class="on"' : '') + '>Percentile</button><button type="button" data-pm="sd"' + (pct ? '' : ' class="on"') + '>SD</button></span>' +
-      '</div>';
+      (MERGED ? '<label class="pf-weakbox"><input type="checkbox" id="pfWeak"' + (S.pfWeak ? ' checked' : '') + '> Show weak</label>' : '') + '</div>';
+    if(MERGED && !items.length) return h + '<div class="ov-hint">No strong stats under this comparison. Tick \u201cShow weak\u201d to see the others.</div></div>';
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
     act.forEach(function(a){ sums[a] = 0; cnts[a] = 0; });
     var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
-    cats.sort(function(a, b){ return at(a) - at(b); });
+    var rank = function(c){ return at(c) + (MERGED && TI.test(c) ? 1000 : 0); };
+    cats.sort(function(a, b){ return rank(a) - rank(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
-      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + '</div>';
+      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (TI.test(c) ? ' <span class="d1x-ti">(Team influenced)</span>' : '') + '</div>';
       by[c].forEach(function(o){
         var m = M[o.k], dir = m.dir >= 0 ? 1 : -1, n = o.v.length, sum = 0, ss = 0, i, sorted = o.v.slice().sort(numSort);
         for(i = 0; i < n; i++){ sum += o.v[i]; ss += o.v[i] * o.v[i]; }
@@ -433,7 +438,7 @@
           mks += '<i class="pf-m" style="left:' + p.x.toFixed(1) + '%;background:' + OVCS[a] + '" title="' + esc(pl[ai][0] + ': ' + fmtVal(m.label, v) + ' · ' + pdisp(p.p) + 'th percentile') + '"></i>';
           pcs[a] = '<span class="pf-pp" style="color:' + OVCS[a] + '">' + pdisp(p.p) + '</span>'; sums[a] += p.p; cnts[a]++;
         });
-        h += '<div class="pf-r' + (ri++ % 2 ? ' alt' : '') + '"><span class="pf-n">' + esc(m.label) + '</span><span class="pf-t">' + bands + dots + mks + '</span><span class="pf-p">@@P' + pcsList.length + '@@</span></div>';
+        h += '<div class="pf-r' + (ri++ % 2 ? ' alt' : '') + (MERGED && tierOf(o) !== 'strong' ? ' pf-weak' : '') + '"><span class="pf-n">' + esc(m.label) + '</span><span class="pf-t">' + bands + dots + mks + '</span><span class="pf-p">@@P' + pcsList.length + '@@</span></div>';
         pcsList.push(pcs);
       });
     });
@@ -544,7 +549,7 @@
         return;
       }
     });
-    ov.addEventListener('change', function(e){ if(e.target.id === 'pfLow'){ S.pfLow = e.target.checked; renderOv(); return; } if(/^ovSeason[012]$/.test(e.target.id)){ OV.slots[+e.target.dataset.s].row = +e.target.value; ovRefresh(); } });
+    ov.addEventListener('change', function(e){ if(e.target.id === 'pfLow'){ S.pfLow = e.target.checked; renderOv(); return; } if(e.target.id === 'pfWeak'){ S.pfWeak = e.target.checked; renderOv(); return; } if(/^ovSeason[012]$/.test(e.target.id)){ OV.slots[+e.target.dataset.s].row = +e.target.value; ovRefresh(); } });
   }
 
   // TPE and Hudl are separate files and are never combined.
