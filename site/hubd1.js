@@ -116,7 +116,7 @@
   }
   function listHtml(res){
     var M = D.metrics[S.pos], items = res.met.filter(function(o){ return shown(o, M); }), h = '';
-    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>' + (MERGED ? 'Predictive?' : 'Separation') + '</span></div>';
+    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>' + (MERGED ? '<i class="d1x-tip" title="' + esc('How often a D1 player outranks a non-D1 player: Strong 70%+, Weak 60\u201369%, Not predictive under 60%. Team strength inflates it.' + (SRC === 'hudl' && S.pos === 'D' ? ' Hudl D is weak for now.' : '')) + '">Predictive?</i>' : 'Separation') + '</span></div>';
     if(!items.length) return head + '<div class="ht-note">' + (MERGED && !S.showNP ? 'No predictive stats for these filters. Tick \u201cShow not-predictive stats\u201d to see them all.' : 'No metrics with enough data for these filters.') + '</div>';
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
@@ -211,7 +211,7 @@
     el.querySelector('#d1Lens').value = String(S.lens); el.querySelector('#d1Lens').querySelector('option[value="2"]').disabled = (S.pos === 'G');
     var res = S.res = compute(); pickDefault(res); syncScale();
     el.querySelector('#d1Warn').textContent = warnText();
-    if(MERGED){ el.querySelector('#d1Weak').textContent = (SRC === 'hudl' && S.pos === 'D') ? 'Hudl stats for D are weak predictors for now: in a test on newly added players (only 20 D1 defenders), ice time share and pass accuracy fell to near a coin flip. Team strength affects these numbers.' : ''; el.querySelector('#d1NP').checked = !!S.showNP; }
+    if(MERGED) el.querySelector('#d1NP').checked = !!S.showNP;
     el.querySelector('#d1List').innerHTML = listHtml(res);
     el.querySelector('#d1Detail').innerHTML = detailHtml(res);
     renderOv();
@@ -241,7 +241,6 @@
           '<div class="hd-field"><label>Min games</label><select id="d1Gp" class="d1x-sel"><option value="5">5+</option><option value="10">10+</option><option value="15">15+</option><option value="20">20+</option></select></div>' +
         '</div>' +
         '<div class="hd-warn" id="d1Warn"></div>' +
-        (MERGED ? '<div class="d1x-note">Strong: a D1 player ranks above a non-D1 player at least 70% of the time on this stat. Weak: 60\u201369%. Not predictive: under 60% (50% is a coin flip). Labels follow the filters above. Stats depend on team strength: under Compare \u2192 Relative to teammates, most labels drop to Weak or Not predictive. For a player\u2019s D1 chance, use the D1 outlook on her player page.</div><div class="hd-warn" id="d1Weak"></div>' : '') +
         '<div class="d1x-layout">' +
           '<div class="d1x-left"><div class="d1x-tools"><label class="d1x-chk"><input type="checkbox" id="d1Ours"> \u2605 Key metrics only</label>' + (MERGED ? '<label class="d1x-chk"><input type="checkbox" id="d1NP"> Show not-predictive stats</label>' : '') + '</div><div id="d1List" class="d1x-list"><div class="ht-note">Loading\u2026</div></div></div>' +
           '<div class="d1x-right"><div id="d1Detail"></div><label class="d1x-chk d1x-dotchk"><input type="checkbox" id="d1Dots"> Show individual players</label><div class="d1x-scale"><span class="ht-seg" id="d1Scale"><button type="button" data-sc="pct">Percentile</button><button type="button" data-sc="val">SD</button></span></div></div>' +

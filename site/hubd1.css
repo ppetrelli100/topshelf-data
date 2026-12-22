@@ -173,3 +173,4 @@
 #d1Src{display:inline-flex;border:1px solid #d9dde3;border-radius:9px;overflow:hidden;background:#fff}
 #d1Src button{font:inherit;font-size:13.5px;padding:7px 22px;border:0;background:#fff;color:#5f6773;cursor:pointer}
 #d1Src button.on{background:#1d4ed8;color:#fff;font-weight:600}
+.d1x .d1x-tip{font-style:normal;border-bottom:1px dotted currentColor;cursor:help}
