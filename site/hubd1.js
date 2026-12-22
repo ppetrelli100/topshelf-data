@@ -98,10 +98,25 @@
   function sgn(x, d){ return (x >= 0 ? '+' : '\u2212') + Math.abs(x).toFixed(d == null ? 2 : d); }
 
   // ---------- rendering ----------
+  function firstActive(){ for(var a = 0; a < OV.n; a++) if(OV.state === 'ready' && OV.slots[a].row != null && POSL[OV.ps.players[ovRows()[OV.slots[a].row][0]][2]] === S.pos) return a; return null; }
+  // the player's highest-percentile strong stat; team-influenced ones only if nothing else is available
+  function bestFor(a, res, M){
+    if(a == null || !res) return null;
+    var best = null, bp = -1, bt = true;
+    res.met.forEach(function(o){
+      if(!shown(o, M) || tierOf(o) !== 'strong') return;
+      var v = ovPlayerVal(a, M[o.k].label); if(v == null) return;
+      var less = 0, eq = 0, i; for(i = 0; i < o.v.length; i++){ if(o.v[i] < v) less++; else if(o.v[i] === v) eq++; }
+      var p = 100 * (less + eq / 2) / o.v.length; if(M[o.k].dir < 0) p = 100 - p;
+      var t = TI.test(M[o.k].cat);
+      if(best == null || (bt && !t) || (bt === t && p > bp)){ best = o.k; bp = p; bt = t; }
+    });
+    return best;
+  }
   function pickDefault(res){
     var M = D.metrics[S.pos], cur = S.sel[S.pos];
+    if(MERGED && !S.manual){ var b0 = bestFor(firstActive(), res, M); if(b0 != null){ S.sel[S.pos] = b0; return; } }
     if(cur != null && res.met[cur] && shown(res.met[cur], M)) return;
-    if(MERGED){ S.sel[S.pos] = null; return; }
     var want = { F: 'Shot attempts /20' }[S.pos];
     if(want){ for(var wi = 0; wi < M.length; wi++){ if(M[wi].label === want && shown(res.met[wi], M)){ S.sel[S.pos] = wi; return; } } }
     var best = null;
@@ -256,7 +271,7 @@
       if((b = t.closest('.hd-ddb'))){ var dd = b.parentNode, was = dd.classList.contains('open'); el.querySelectorAll('.hd-dd.open').forEach(function(x){ x.classList.remove('open'); }); if(!was) dd.classList.add('open'); return; }
       if((b = t.closest('#d1Scale button'))){ S.d1Scale = b.dataset.sc; syncScale(); if(S.res) el.querySelector('#d1Detail').innerHTML = detailHtml(S.res); return; }
       if((b = t.closest('#d1Pos button'))){ S.pos = b.dataset.p; render(); return; }
-      if((b = t.closest('.d1x-m'))){ S.sel[S.pos] = +b.dataset.k; var r = S.res; el.querySelector('#d1List').innerHTML = listHtml(r); el.querySelector('#d1Detail').innerHTML = detailHtml(r); renderOv(); }
+      if((b = t.closest('.d1x-m'))){ S.sel[S.pos] = +b.dataset.k; S.manual = true; var r = S.res; el.querySelector('#d1List').innerHTML = listHtml(r); el.querySelector('#d1Detail').innerHTML = detailHtml(r); renderOv(); }
     });
     el.addEventListener('change', function(e){
       var t = e.target;
@@ -406,6 +421,7 @@
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
     act.forEach(function(a){ sums[a] = 0; cnts[a] = 0; });
+    var top = {}; act.forEach(function(a){ if(MERGED) top[a] = bestFor(a, res, M); });
     var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
     var rank = function(c){ return at(c) + (MERGED && TI.test(c) ? 1000 : 0); };
     cats.sort(function(a, b){ return rank(a) - rank(b); });
@@ -438,7 +454,7 @@
           var p = pos(v);
           if(pct){ if(p.x < rowLo) needLo = true; if(p.x > rowHi) needHi = true; }
           mks += '<i class="pf-m" style="left:' + p.x.toFixed(1) + '%;background:' + OVCS[a] + '" title="' + esc(pl[ai][0] + ': ' + fmtVal(m.label, v) + ' · ' + pdisp(p.p) + 'th percentile') + '"></i>';
-          pcs[a] = '<span class="pf-pp" style="color:' + OVCS[a] + '">' + pdisp(p.p) + '</span>'; sums[a] += p.p; cnts[a]++;
+          pcs[a] = top[a] === o.k ? '<span class="pf-pp pf-best" style="background:' + OVCS[a] + '" title="Best strong stat">' + pdisp(p.p) + '</span>' : '<span class="pf-pp" style="color:' + OVCS[a] + '">' + pdisp(p.p) + '</span>'; sums[a] += p.p; cnts[a]++;
         });
         h += '<div class="pf-r' + (ri++ % 2 ? ' alt' : '') + (MERGED && tierOf(o) !== 'strong' ? ' pf-weak' : '') + '"><span class="pf-n">' + esc(m.label) + '</span><span class="pf-t">' + bands + dots + mks + '</span><span class="pf-p">@@P' + pcsList.length + '@@</span></div>';
         pcsList.push(pcs);
@@ -506,12 +522,12 @@
     OV.slots[s] = { pidx: null, row: null }; OV.el.querySelector('#ovInp' + s).value = '';
     if(!ovAny()) ovDotsRestore();
   }
-  function ovClear(){ ovClearSlot(0); ovClearSlot(1); ovClearSlot(2); OV.n = 1; ovSyncControls(); ovMsg([]); ovRefresh(); }
+  function ovClear(){ ovClearSlot(0); ovClearSlot(1); ovClearSlot(2); OV.n = 1; ovSyncControls(); ovMsg([]); S.manual = false; render(); }
   function ovRemove(s){
     OV.slots.splice(s, 1); OV.slots.push({ pidx: null, row: null }); OV.n = Math.max(1, OV.n - 1);
     for(var i = 0; i < 3; i++) OV.el.querySelector('#ovInp' + i).value = OV.slots[i].pidx != null ? OV.ps.players[OV.slots[i].pidx][0] : '';
     if(!ovAny()) ovDotsRestore();
-    ovSyncControls(); ovMsg([]); ovRefresh();
+    ovSyncControls(); ovMsg([]); S.manual = false; render();
   }
   function slotHtml(s){
     return '<div class="hd-field hd-combo-wrap"><label>' + '<i class="ov-dot" style="background:' + OVCS[s] + '"></i>' + (s ? 'Player ' + (s + 1) : 'Player') + '</label><div class="hd-combo"><input id="ovInp' + s + '" type="search" autocomplete="off" placeholder="Search players…"><div class="hd-list" id="ovList' + s + '"></div></div></div>' +
@@ -520,10 +536,10 @@
   }
   function buildOv(host){
     var ov = document.createElement('div'); ov.className = 'card ht-card d1x d1x-ov'; ov.id = 'd1Ov'; OV.el = ov;
-    if(MERGED){ ov.classList.add('open', 'd1x-ovin'); var lay = host.querySelector('.d1x-layout'); lay.parentNode.insertBefore(ov, lay); }
-    else host.parentNode.insertBefore(ov, host.nextSibling);
+    if(MERGED) ov.classList.add('open');
+    host.parentNode.insertBefore(ov, host.nextSibling);
     ov.innerHTML =
-      '<div class="ht-head" id="ovHead"><h2>' + (MERGED ? 'Players <span class="ht-sub">add up to three</span>' : 'Overlay <span class="ht-sub">add up to three players to the chart above</span>') + '</h2><span class="ov-hr"><button type="button" class="ov-clear" id="ovClear">Reset</button><span class="ht-chev">▾</span></span></div>' +
+      '<div class="ht-head" id="ovHead"><h2>' + 'Overlay <span class="ht-sub">add up to three players to the chart above</span>' + '</h2><span class="ov-hr"><button type="button" class="ov-clear" id="ovClear">Reset</button><span class="ht-chev">▾</span></span></div>' +
       '<div class="ht-body"><div class="d1x-bar">' + slotHtml(0) +
               '</div><div class="d1x-bar" id="ovSlot1" style="display:none">' + slotHtml(1) +
         '<div class="hd-field"><label>&nbsp;</label><button type="button" class="ov-clear ov-del" data-s="1" title="Remove player 2">×</button></div>' +
@@ -548,12 +564,12 @@
       if((b = t.closest('.hd-item[data-p]'))){
         var s = +b.dataset.s, pi = +b.dataset.p;
         OV.slots[s] = { pidx: pi, row: OV.latest[pi] };
-        ov.querySelector('#ovInp' + s).value = OV.ps.players[pi][0]; ov.querySelector('#ovList' + s).classList.remove('open'); ovSyncControls(); ovDotsOff();
-        var want = POSL[OV.ps.players[pi][2]]; if(S.pos !== want){ S.pos = want; render(); } else { ovRefresh(); }
+        ov.querySelector('#ovInp' + s).value = OV.ps.players[pi][0]; ov.querySelector('#ovList' + s).classList.remove('open'); ovSyncControls(); ovDotsOff(); S.manual = false;
+        var want = POSL[OV.ps.players[pi][2]]; S.pos = want; render();
         return;
       }
     });
-    ov.addEventListener('change', function(e){ if(e.target.id === 'pfLow'){ S.pfLow = e.target.checked; renderOv(); return; } if(e.target.id === 'pfWeak'){ S.pfWeak = e.target.checked; renderOv(); return; } if(/^ovSeason[012]$/.test(e.target.id)){ OV.slots[+e.target.dataset.s].row = +e.target.value; ovRefresh(); } });
+    ov.addEventListener('change', function(e){ if(e.target.id === 'pfLow'){ S.pfLow = e.target.checked; renderOv(); return; } if(e.target.id === 'pfWeak'){ S.pfWeak = e.target.checked; renderOv(); return; } if(/^ovSeason[012]$/.test(e.target.id)){ OV.slots[+e.target.dataset.s].row = +e.target.value; S.manual = false; render(); } });
   }
 
   // TPE and Hudl are separate files and are never combined.

@@ -200,3 +200,4 @@
   .d1x-ov .pf-axis{grid-template-columns:minmax(0,1fr) auto}
   .d1x-ov .pf-axis>span:first-child{display:none}
 }
+.d1x-ov .pf-best{color:#fff;border-radius:9px;padding:1px 6px}
