@@ -2,6 +2,16 @@
  "_note": "Hand-edited personkey fixes, applied by tools/hub_pk_fixes.py in build_hub_json.py and build_hub_hudl.py. 'merge' = a misspelling / nickname filed as its own person (all seasons). 'season_team' = only rows of one season on a team whose name matches the regex.",
  "merge": [
   {
+   "from": "polcari|guiliana",
+   "to": "polcari|giuliana",
+   "why": "Hudl misspelling of Giuliana Polcari"
+  },
+  {
+   "from": "polcari|guliana",
+   "to": "polcari|giuliana",
+   "why": "Hudl misspelling of Giuliana Polcari"
+  },
+  {
    "from": "vanvliet|ace",
    "to": "vanvliet|aislin",
    "why": "Ace = Aislin VanVliet (BB&N); TPE has 'Ace Vanvliet'"
