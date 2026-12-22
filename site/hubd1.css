@@ -169,3 +169,7 @@
   .d1x .d1x-mv{font-size:11.5px}
 }
 .d1x .ht-seg button:disabled{opacity:.35;cursor:default}
+/* source switch on the merged D1 commits sub-tab */
+#d1Src{display:inline-flex;border:1px solid #d9dde3;border-radius:9px;overflow:hidden;background:#fff}
+#d1Src button{font:inherit;font-size:13.5px;padding:7px 22px;border:0;background:#fff;color:#5f6773;cursor:pointer}
+#d1Src button.on{background:#1d4ed8;color:#fff;font-weight:600}

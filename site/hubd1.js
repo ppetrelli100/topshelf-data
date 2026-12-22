@@ -5,8 +5,17 @@
 (function(){
   'use strict';
   // One independent copy per data source, so the two sub-tabs share this code but never any state or data.
-  function makeHubD1(SRC){
+  function makeHubD1(SRC, MERGED){
   var D = null, S = { src: SRC, base: '', pos: 'F', grads: { 2024: 1, 2025: 1, 2026: 1 }, levels: { 0: 1, 1: 1, 2: 1, 3: 1 }, lens: 1, minGp: 5, sort: 'cat', ours: true, dots: false, sel: { F: null, D: null, G: null }, el: null, res: null };
+  // MERGED (the "D1 commits (merged)" sub-tab): each stat is labelled by how well it separates D1 from non-D1 under the current filters,
+  // not-predictive stats are hidden unless asked for, and the Hudl combined score is left out (the D1 outlook is where a player is rated).
+  var STRONG = 0.70, WEAK = 0.60, MIN_D1 = 20, TIER_TXT = { strong: 'Strong', weak: 'Weak', none: 'Not predictive', few: 'Too few' };
+  function tierOf(o){
+    var n1 = 0, i; for(i = 0; i < o.gr.length; i++) if(o.gr[i] >= 1) n1++;
+    if(n1 < MIN_D1 || o.gr.length - n1 < MIN_D1 || isNaN(o.aucD1)) return 'few';
+    return o.aucD1 >= STRONG ? 'strong' : o.aucD1 >= WEAK ? 'weak' : 'none';
+  }
+  function shown(o, M){ return o.ok && (!oursOn(M) || M[o.k].ours) && (!MERGED || S.showNP || tierOf(o) !== 'none'); }
   if(SRC === 'hudl') S.grads[2027] = 1;   // the full box-score columns come from 2024–25 and 2026–27 games, so 2027s carry most of them
   var GLS = ['Non-D1', 'Tier 4', 'Tier 3', 'Tier 2', 'Tier 1'];
   var GL = ['Non-D1 / uncommitted', 'D1 Tier 4', 'D1 Tier 3', 'D1 Tier 2', 'D1 Tier 1'];
@@ -90,21 +99,25 @@
   // ---------- rendering ----------
   function pickDefault(res){
     var M = D.metrics[S.pos], cur = S.sel[S.pos];
-    if(cur != null && res.met[cur] && res.met[cur].ok && (!oursOn(M) || M[cur].ours)) return;
+    if(cur != null && res.met[cur] && shown(res.met[cur], M)) return;
     var want = { F: 'Shot attempts /20' }[S.pos];
-    if(want){ for(var wi = 0; wi < M.length; wi++){ if(M[wi].label === want && res.met[wi].ok && (!oursOn(M) || M[wi].ours)){ S.sel[S.pos] = wi; return; } } }
+    if(want){ for(var wi = 0; wi < M.length; wi++){ if(M[wi].label === want && shown(res.met[wi], M)){ S.sel[S.pos] = wi; return; } } }
     var best = null;
-    res.met.forEach(function(o){ if(o.ok && (!oursOn(M) || M[o.k].ours) && (best == null || (M[o.k].ours ? 1 : 0) > (M[best.k].ours ? 1 : 0) || ((M[o.k].ours ? 1 : 0) === (M[best.k].ours ? 1 : 0) && Math.abs(o.rho) > Math.abs(best.rho)))) best = o; });
+    res.met.forEach(function(o){ if(shown(o, M) && (best == null || (M[o.k].ours ? 1 : 0) > (M[best.k].ours ? 1 : 0) || ((M[o.k].ours ? 1 : 0) === (M[best.k].ours ? 1 : 0) && Math.abs(o.rho) > Math.abs(best.rho)))) best = o; });
     S.sel[S.pos] = best ? best.k : null;
   }
   function rowHtml(o, M){
     var m = M[o.k];
+    if(MERGED){
+      var t = tierOf(o), tip = t === 'few' ? 'Fewer than ' + MIN_D1 + ' D1 or non-D1 players with this stat' : 'A D1 player ranks above a non-D1 player ' + Math.round(100 * o.aucD1) + '% of the time (50% is a coin flip)';
+      return '<div class="d1x-m' + (S.sel[S.pos] === o.k ? ' sel' : '') + '" data-k="' + o.k + '"><span class="d1x-star">' + (m.ours ? '\u2605' : '') + '</span><span class="d1x-mn">' + esc(m.label) + '</span><span class="d1x-sep ' + (t === 'strong' ? 'hi' : t === 'weak' ? 'mid' : '') + '" title="' + esc(tip) + '">' + TIER_TXT[t] + '</span></div>';
+    }
     return '<div class="d1x-m' + (S.sel[S.pos] === o.k ? ' sel' : '') + '" data-k="' + o.k + '"><span class="d1x-star" title="' + (m.ours ? 'In our recommended set' : '') + '">' + (m.ours ? '\u2605' : '') + '</span><span class="d1x-mn">' + esc(m.label) + '</span><span class="d1x-sep ' + (o.sep >= 0.3 ? 'hi' : o.sep >= 0.15 ? 'mid' : o.sep <= -0.15 ? 'neg' : '') + '">' + sgn(o.sep) + '</span></div>';
   }
   function listHtml(res){
-    var M = D.metrics[S.pos], items = res.met.filter(function(o){ return o.ok && (!oursOn(M) || M[o.k].ours); }), h = '';
-    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>Separation</span></div>';
-    if(!items.length) return head + '<div class="ht-note">No metrics with enough data for these filters.</div>';
+    var M = D.metrics[S.pos], items = res.met.filter(function(o){ return shown(o, M); }), h = '';
+    var head = '<div class="d1x-lh"><span></span><span>Metric</span><span>' + (MERGED ? 'Predictive?' : 'Separation') + '</span></div>';
+    if(!items.length) return head + '<div class="ht-note">' + (MERGED && !S.showNP ? 'No predictive stats for these filters. Tick \u201cShow not-predictive stats\u201d to see them all.' : 'No metrics with enough data for these filters.') + '</div>';
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
     var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
@@ -170,7 +183,7 @@
   function chip(label, val, tip){ return '<div class="d1x-chip" title="' + esc(tip) + '"><span>' + label + '</span><b>' + val + '</b></div>'; }
   function detailHtml(res){
     var k = S.sel[S.pos], M = D.metrics[S.pos];
-    if(k == null || !res.met[k] || !res.met[k].ok) return '<div class="ht-note">Pick a metric on the left.</div>';
+    if(k == null || !res.met[k] || !shown(res.met[k], M)) return '<div class="ht-note">Pick a metric on the left.</div>';
     var o = res.met[k], m = M[k], dirTxt = m.dir > 0 ? 'higher is better' : 'lower is better';
     var h = '<div class="d1x-dh"><h3>' + esc(m.label) + '</h3><span class="d1x-dc">Box = middle 50%, whisker = 10th\u201390th percentile' + (S.d1Scale !== 'pct' && m.dir < 0 ? '. Scale flipped: lower is better, so better is to the right.' : '') + '</span></div>';
     h += '<div class="d1x-chartwrap">' + chartSvg(res, o, m) + '</div>';
@@ -198,6 +211,7 @@
     el.querySelector('#d1Lens').value = String(S.lens); el.querySelector('#d1Lens').querySelector('option[value="2"]').disabled = (S.pos === 'G');
     var res = S.res = compute(); pickDefault(res); syncScale();
     el.querySelector('#d1Warn').textContent = warnText();
+    if(MERGED){ el.querySelector('#d1Weak').textContent = (SRC === 'hudl' && S.pos === 'D') ? 'Hudl stats for D are weak predictors for now: in a test on newly added players (only 20 D1 defenders), ice time share and pass accuracy fell to near a coin flip. Team strength affects these numbers.' : ''; el.querySelector('#d1NP').checked = !!S.showNP; }
     el.querySelector('#d1List').innerHTML = listHtml(res);
     el.querySelector('#d1Detail').innerHTML = detailHtml(res);
     renderOv();
@@ -217,7 +231,7 @@
 
   function build(el){
     el.innerHTML =
-      '<div class="ht-head ht-static"><h2>' + (SRC === 'hudl' ? 'D1-hudl' : 'D1 commits') + ' <span class="ht-sub">' + (SRC === 'hudl' ? 'Hudl metrics that separate D1 commits' : 'metrics that separate D1 commits') + '</span></h2></div>' +
+      '<div class="ht-head ht-static"><h2>' + (MERGED ? 'D1 commits' : SRC === 'hudl' ? 'D1-hudl' : 'D1 commits') + ' <span class="ht-sub">' + (MERGED ? (SRC === 'hudl' ? 'Hudl stats' : 'TPE stats') + ' that separate D1 commits' : SRC === 'hudl' ? 'Hudl metrics that separate D1 commits' : 'metrics that separate D1 commits') + '</span></h2></div>' +
       '<div class="ht-body" style="display:block">' +
         '<div class="d1x-bar">' +
           '<div class="hd-field"><label>Position</label><span class="ht-seg" id="d1Pos"><button type="button" data-p="F">F</button><button type="button" data-p="D">D</button><button type="button" data-p="G">G</button></span></div>' +
@@ -227,8 +241,9 @@
           '<div class="hd-field"><label>Min games</label><select id="d1Gp" class="d1x-sel"><option value="5">5+</option><option value="10">10+</option><option value="15">15+</option><option value="20">20+</option></select></div>' +
         '</div>' +
         '<div class="hd-warn" id="d1Warn"></div>' +
+        (MERGED ? '<div class="d1x-note">Strong: a D1 player ranks above a non-D1 player at least 70% of the time on this stat. Weak: 60\u201369%. Not predictive: under 60% (50% is a coin flip). Labels follow the filters above. Stats depend on team strength: under Compare \u2192 Relative to teammates, most labels drop to Weak or Not predictive. For a player\u2019s D1 chance, use the D1 outlook on her player page.</div><div class="hd-warn" id="d1Weak"></div>' : '') +
         '<div class="d1x-layout">' +
-          '<div class="d1x-left"><div class="d1x-tools"><label class="d1x-chk"><input type="checkbox" id="d1Ours"> \u2605 Key metrics only</label></div><div id="d1List" class="d1x-list"><div class="ht-note">Loading\u2026</div></div></div>' +
+          '<div class="d1x-left"><div class="d1x-tools"><label class="d1x-chk"><input type="checkbox" id="d1Ours"> \u2605 Key metrics only</label>' + (MERGED ? '<label class="d1x-chk"><input type="checkbox" id="d1NP"> Show not-predictive stats</label>' : '') + '</div><div id="d1List" class="d1x-list"><div class="ht-note">Loading\u2026</div></div></div>' +
           '<div class="d1x-right"><div id="d1Detail"></div><label class="d1x-chk d1x-dotchk"><input type="checkbox" id="d1Dots"> Show individual players</label><div class="d1x-scale"><span class="ht-seg" id="d1Scale"><button type="button" data-sc="pct">Percentile</button><button type="button" data-sc="val">SD</button></span></div></div>' +
         '</div>' +
       '</div>';
@@ -252,6 +267,7 @@
       if(t.id === 'd1Lens'){ S.lens = +t.value; render(); }
       else if(t.id === 'd1Gp'){ S.minGp = +t.value; render(); }
       else if(t.id === 'd1Ours'){ S.ours = t.checked; render(); }
+      else if(t.id === 'd1NP'){ S.showNP = t.checked; render(); }
       else if(t.id === 'd1Dots'){ S.dots = t.checked; S.dotsPrev = null; var r = S.res; el.querySelector('#d1Detail').innerHTML = detailHtml(r); }
     });
   }
@@ -375,7 +391,7 @@
     for(s = 0; s < OV.n; s++) if(OV.slots[s].row != null){ act.push(s); pl.push(OV.ps.players[ovRows()[OV.slots[s].row][0]]); }
     if(!act.length) return '';
     if(pl.every(function(p){ return POSL[p[2]] !== S.pos; })) return '';
-    var items = res.met.filter(function(o){ return o.ok && (!oursOn(M) || M[o.k].ours); });
+    var items = res.met.filter(function(o){ return shown(o, M); });
     if(!items.length) return '';
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
@@ -538,7 +554,13 @@
     var src = S.src;
     if(CACHE[src]){ D = CACHE[src]; render(); return; }
     fetch(S.base + FILES[src][0], { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
-      ['F', 'D', 'G'].forEach(function(p){ d.rows[p].forEach(function(r){ r[3] = r[3] > 0 ? r[3] - 1 : 0; }); }); CACHE[src] = d; if(S.src === src){ D = d; render(); }
+      ['F', 'D', 'G'].forEach(function(p){ d.rows[p].forEach(function(r){ r[3] = r[3] > 0 ? r[3] - 1 : 0; }); });
+      if(MERGED) ['F', 'D', 'G'].forEach(function(p){   // drop the combined score column (stored once per lens)
+        var M = d.metrics[p], K = M.length, drop = -1; M.forEach(function(m, i){ if(m.cat === 'Combined score') drop = i; });
+        if(drop < 0) return;
+        d.rows[p] = d.rows[p].map(function(r){ return r.filter(function(_, i){ return i < HDR || (i - HDR) % K !== drop; }); });
+        M.splice(drop, 1);
+      }); CACHE[src] = d; if(S.src === src){ D = d; render(); }
     }).catch(function(err){ console.error('HubD1:', err); S.el.querySelector('#d1List').innerHTML = '<div class="ht-note">D1 commit data unavailable (' + esc(String(err.message || err)) + ' for ' + FILES[src][0] + ').</div>'; });
   }
   return {
@@ -551,5 +573,7 @@
   }
   window.HubD1 = makeHubD1('tpe');
   window.HubD1Hudl = makeHubD1('hudl');
+  window.HubD1M = makeHubD1('tpe', true);
+  window.HubD1MHudl = makeHubD1('hudl', true);
   if(typeof module !== 'undefined') module.exports = window.HubD1;
 })();
