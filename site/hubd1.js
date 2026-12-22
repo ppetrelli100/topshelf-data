@@ -51,7 +51,7 @@
     for(k = 0; k < K; k++){
       var v = [], gr = [], ri = [];
       for(i = 0; i < rows.length; i++){ var x = rows[i][off + k]; if(x != null){ v.push(x); gr.push(rows[i][3]); ri.push(i); } }
-      var o = { k: k, ok: v.length >= 30, n: v.length, grp: [], rho: NaN, sep: NaN, aucD1: NaN, aucTop: NaN, steps: 0, v: v, gr: gr, ri: ri, off: off };
+      var o = { k: k, ok: v.length >= (M[k].cat === 'Limited data' ? 10 : 30), n: v.length, grp: [], rho: NaN, sep: NaN, aucD1: NaN, aucTop: NaN, steps: 0, v: v, gr: gr, ri: ri, off: off };
       if(!o.ok){ res.met.push(o); continue; }
       var dir = M[k].dir, by = [[], [], [], [], []], sum = 0, ss = 0;
       for(i = 0; i < v.length; i++){ by[gr[i]].push(v[i]); sum += v[i]; ss += v[i] * v[i]; }
@@ -107,6 +107,8 @@
     if(!items.length) return head + '<div class="ht-note">No metrics with enough data for these filters.</div>';
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
+    var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
+    cats.sort(function(a, b){ return at(a) - at(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
       h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (/\(team-influenced\)/i.test(c) ? ' <span class="d1x-ti">(Team influenced)</span>' : '') + '</div>' + by[c].map(function(o){ return rowHtml(o, M); }).join('');
@@ -383,6 +385,8 @@
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
     act.forEach(function(a){ sums[a] = 0; cnts[a] = 0; });
+    var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
+    cats.sort(function(a, b){ return at(a) - at(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
       h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + '</div>';

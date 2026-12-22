@@ -33,11 +33,33 @@ PK={x['n']:x['pk'] for x in json.load(open(TMP))}; os.remove(TMP)
 
 COLS=['Scoring chances - total','Scoring chances - scored','Inner slot shots - total','Outer slot shots - total','Shots 5 v 5','Power play shots',
       'Blocked shots from the slot','Puck retrievals after shots','Penalties drawn','First assist','Second assist','Playing in attack','Playing in defense','Puck control time','Hits']
+# Team context (ice-time shares, on-vs-off) and the two thinly tagged skills: season sums per player, added as a 5th row item
+TC=['toi','game','sh','team_sh','pp','team_pp','cf_on','ca_on','cf_off','ca_off','pass_ok','passes','battles_won','battles']
+def num(x): return 0 if x in (None,'-') else sec(str(x).replace('%','').replace(' ',''))
+TM={}
+for f in sorted(glob.glob(A+'/hub_hudl_full/games/*.json.gz')):
+    g=json.loads(gzip.decompress(open(f,'rb').read()))
+    m=re.match(r'(\d\d)\.(\d\d)\.(\d{4})',g['meta'].get('date') or ''); d=f'{m[3]}-{m[2]}-{m[1]}' if m else g['meta'].get('date')
+    y,mo=int(d[:4]),int(d[5:7]); s=y if mo>=8 else y-1; season=f'{s}\u2013{str(s+1)[2:]}'
+    T=[]
+    for t in g['skaters']:
+        cols=[c.split('~')[0] for c in t['columns']]
+        T.append([v for v in (dict(zip(cols,p)) for p in t['players']) if num(v.get('Time on ice'))>0])
+    if len(T)!=2: continue
+    for i,P in enumerate(T):
+        tot=lambda L,c:sum(num(v.get(c)) for v in L)
+        game=tot(P,'Time on ice')/5; full=game>=1500 and len(P)>=10   # a partial capture can't give team totals
+        cf,ca=tot(P,'Shots'),tot(T[1-i],'Shots'); tsh=tot(P,'Short-handed time')/4; tpp=tot(P,'Power play time')/5
+        for v in P:
+            n=lambda c:num(v.get(c)); e=TM.setdefault((PK[v['name']],season),[0]*len(TC))
+            vals=[n('Time on ice'),game,n('Short-handed time'),tsh,n('Power play time'),tpp,n('CORSI+'),n('CORSI-'),max(cf-n('CORSI+'),0),max(ca-n('CORSI-'),0)] if full else [0]*10
+            vals+=[n('Accurate passes'),n('Passes'),n('Puck battles won'),n('Puck battles')]
+            for j,x in enumerate(vals): e[j]+=x
 S={}
 for name,season,live,v in rows:
     e=S.setdefault((PK[name],season),{'gp':0,'c':[[0,0] for _ in COLS]}); e['gp']+=1; toi=sec(v['Time on ice'])
     for i,c in enumerate(COLS):
         if c not in live: continue
         x=v.get(c); e['c'][i][0]+=0 if x is None else sec(x); e['c'][i][1]+=toi
-out={'cols':COLS,'header':['pk','season','gp','sums'],'rows':[[pk,s,e['gp'],[[round(a),round(b)] for a,b in e['c']]] for (pk,s),e in sorted(S.items())]}
+out={'cols':COLS,'team_cols':TC,'header':['pk','season','gp','sums','team'],'rows':[[pk,s,e['gp'],[[round(a),round(b)] for a,b in e['c']],[round(x) for x in TM.get((pk,s),[0]*len(TC))]] for (pk,s),e in sorted(S.items())]}
 p=os.path.join(R,'hub','hub_hudl_ext.json'); json.dump(out,open(p,'w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False); print(len(out['rows']),os.path.getsize(p))

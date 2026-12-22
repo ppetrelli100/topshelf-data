@@ -19,10 +19,10 @@ S['hubpos'] = S['pos']
 # extra box-score columns (hub_hudl_ext.json, from full captures): joined to the player's biggest row of that season
 EXT = J('hub/hub_hudl_ext.json'); EC = EXT['cols']
 ext = {(r[0], r[1]): r for r in EXT['rows']}
-S['ext'] = None; S['egp'] = 0
+S['ext'] = None; S['egp'] = 0; S['tm'] = None; TC = EXT['team_cols']
 for ix in S.sort_values('gp', ascending=False).drop_duplicates(['pk', 'season']).index:
     e = ext.get((S.at[ix, 'pk'], S.at[ix, 'season']))
-    if e is not None and e[2] >= 5: S.at[ix, 'ext'] = e[3]; S.at[ix, 'egp'] = e[2]
+    if e is not None and e[2] >= 5: S.at[ix, 'ext'] = e[3]; S.at[ix, 'egp'] = e[2]; S.at[ix, 'tm'] = e[4]
 def level(t):
     mm = re.search(r'U\s?(\d\d)|(\d\d)\s?U', str(t))
     if not mm: return 3
@@ -77,20 +77,43 @@ def metrics(df):
     att = s_('Playing in attack'); dfn = s_('Playing in defense')
     M['Attack zone time share %'] = att / nz(att + dfn) * 100
     M['Puck control time (s) /20'] = r20('Puck control time')
+    t_ = lambda n: pd.Series([x[TC.index(n)] if isinstance(x, list) else np.nan for x in df.tm], index=df.index, dtype=float)
+    on, game = t_('toi'), t_('game'); off = game - on
+    M['Ice time share %'] = on / nz(game) * 100
+    M['Power-play share %'] = t_('pp') / nz(t_('team_pp')) * 100
+    M['Penalty-kill share %'] = t_('sh') / nz(t_('team_sh')) * 100
+    cf, ca, xf, xa = t_('cf_on'), t_('ca_on'), t_('cf_off'), t_('ca_off')
+    M['Shot share, on vs off'] = (cf / nz(cf + ca) - xf / nz(xf + xa)) * 100
+    M['Attempts against /20, on vs off'] = ca / nz(on) * 1200 - xa / nz(off) * 1200
+    M['Pass accuracy %'] = t_('pass_ok') / t_('passes').where(t_('passes') >= 10) * 100
+    M['Puck battle win %'] = t_('battles_won') / t_('battles').where(t_('battles') >= 10) * 100
     return M.replace([np.inf, -np.inf], np.nan)
 SHOT, BOX, ON, DEF, USE = 'Shot & chance generation', 'Box score', 'On-ice results (team-influenced)', 'Defensive actions', 'Usage'
 def cat_of(l):
-    if l.startswith('Combined'): return 'Combined score'
     if l in ('TOI per game (min)', 'Shifts per game', 'Avg shift length (s)', 'PP TOI share %', 'PK TOI share %'): return USE
-    if l == 'Attack zone time share %': return ON
     if l in ('Primary assists /20', 'Secondary assists /20', 'Penalties drawn /20', 'Puck control time (s) /20'): return BOX
     if l in ('Blocked shots from slot /20', 'Puck retrievals after shots /20', 'Hits /20'): return DEF
     if l in ('Points /20', 'Points per game', 'Goals /20', 'Assists /20', 'Plus-minus /20', 'Faceoff %', 'Faceoffs /20'): return BOX
     if l in ('Blocked shots /20', 'Penalties /20', 'Penalty minutes /20'): return DEF
-    if l.startswith(('Corsi', 'Fenwick', 'On-ice')): return ON
+    if l.startswith(('Corsi', 'Fenwick', 'On-ice', 'Attack zone', 'Shot share', 'Attempts against')): return ON
     return SHOT
-LOWER = {'On-ice attempts against /20', 'On-ice xGA /20', 'Penalties /20', 'Penalty minutes /20'}
-KEY = {'Scoring chances /20', 'Inner slot shots /20', 'Primary assists /20', 'Puck retrievals after shots /20', 'Attack zone time share %', 'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %', 'Combined D1 score (0-100)'}
+LOWER = {'On-ice attempts against /20', 'On-ice xGA /20', 'Penalties /20', 'Penalty minutes /20', 'Attempts against /20, on vs off'}
+# Recommended ("key") metrics by position, grouped the way the tab shows them. Metrics not listed keep the general categories.
+TRUST = "Coach's trust"
+KEYSET = {
+    'F': [('Combined score', ['Combined D1 score (0-100)']), (TRUST, ['Power-play share %', 'Ice time share %']),
+          ('Creating shots', ['Shot attempts /20', 'SOG /20', 'xG /20', 'Scoring chances /20']),
+          ('Winning it back', ['Puck retrievals after shots /20']), ('Production', ['Points /20', 'Goals /20', 'Primary assists /20']),
+          ('Driving play (team-influenced)', ['Shot share, on vs off', 'Corsi share %'])],
+    'D': [('Combined score', ['Combined D1 score (0-100)']), (TRUST, ['Ice time share %', 'Power-play share %', 'Penalty-kill share %']),
+          ('Driving play (team-influenced)', ['Attack zone time share %', 'Shot share, on vs off']),
+          ('Shot suppression (team-influenced)', ['Attempts against /20, on vs off', 'On-ice attempts against /20']),
+          ('Offense', ['Puck retrievals after shots /20', 'SOG /20', 'Points /20']),
+          ('Limited data', ['Pass accuracy %', 'Puck battle win %'])]}
+def meta_for(pos, labels):
+    key = {l: c for c, ls in KEYSET[pos] for l in ls}
+    assert set(key) <= set(labels), set(key) - set(labels)
+    return [{'label': l, 'cat': key.get(l) or cat_of(l), 'dir': -1 if l in LOWER else 1, 'ours': l in key} for l in labels]
 def grad_of(pk):
     mr = master.get(pk) or {}
     g = mr.get('Grad') or (mr.get('BirthYr') + 18 if mr.get('BirthYr') else None)
@@ -98,8 +121,8 @@ def grad_of(pk):
 # Combined D1 score: fixed metric set per position, weights fit (logistic, D1 vs not, classes 2024-27) on full-detail rows,
 # shown as a 0-100 percentile among same season, level and position. Missing when any input is missing.
 COMBO = 'Combined D1 score (0-100)'
-INPUTS = {'F': ['Points /20', 'Scoring chances /20', 'Puck retrievals after shots /20', 'Corsi share %'],
-          'D': ['Points /20', 'Puck retrievals after shots /20', 'Attack zone time share %']}
+INPUTS = {'F': ['Points /20', 'Scoring chances /20', 'Puck retrievals after shots /20', 'Corsi share %', 'Ice time share %'],
+          'D': ['Points /20', 'Puck retrievals after shots /20', 'Attack zone time share %', 'Ice time share %']}
 def cells(df): return df[['season', 'lvl', 'tpos']].astype(str).agg('|'.join, axis=1)
 def logit(X, y, l=1.0):
     X = np.c_[np.ones(len(X)), X]; w = np.zeros(X.shape[1]); P = np.eye(X.shape[1]) * l; P[0, 0] = 0
@@ -146,9 +169,8 @@ sig = lambda v: None if v is None or v != v else float('%.4g' % v)
 r2 = lambda v: None if v != v else round(float(v), 2)
 tier_schools = {'T%d' % t: sorted(k for k, v in d1tier.items() if v == t) for t in (1, 2, 3, 4)}
 LV = ['14U/U15', '16U/U18', '19U/U22', 'Other']
-md = [{'label': l, 'cat': cat_of(l), 'dir': -1 if l in LOWER else 1, 'ours': l in KEY} for l in LABELS]
-out = {'meta': {'tierSchools': tier_schools, 'built': datetime.date.today().isoformat(), 'groups': GROUPS, 'levels': LV, 'seasons': hh['seasons'], 'note': 'Hudl only.'},
-       'metrics': {'F': md, 'D': md, 'G': []}, 'rows': {'F': [], 'D': [], 'G': []}}
+out = {'meta': {'tierSchools': tier_schools, 'built': datetime.date.today().isoformat(), 'groups': GROUPS, 'levels': LV, 'seasons': hh['seasons'], 'note': 'Hudl only.', 'catOrder': {p: [c for c, _ in KEYSET[p]] for p in 'FD'}},
+       'metrics': {'F': meta_for('F', LABELS), 'D': meta_for('D', LABELS), 'G': []}, 'rows': {'F': [], 'D': [], 'G': []}}
 pos_of = lambda pk, hp: (master.get(pk) or {}).get('Position') if (master.get(pk) or {}).get('Position') in ('F', 'D', 'G') else hp
 for idx, r in best.iterrows():
     mr = master.get(r.pk)
