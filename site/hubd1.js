@@ -7,6 +7,7 @@
   // One independent copy per data source, so the two sub-tabs share this code but never any state or data.
   function makeHubD1(SRC){
   var D = null, S = { src: SRC, base: '', pos: 'F', grads: { 2024: 1, 2025: 1, 2026: 1 }, levels: { 0: 1, 1: 1, 2: 1, 3: 1 }, lens: 1, minGp: 5, sort: 'cat', ours: true, dots: false, sel: { F: null, D: null, G: null }, el: null, res: null };
+  if(SRC === 'hudl') S.grads[2027] = 1;   // the full box-score columns come from 2024–25 and 2026–27 games, so 2027s carry most of them
   var GLS = ['Non-D1', 'Tier 4', 'Tier 3', 'Tier 2', 'Tier 1'];
   var GL = ['Non-D1 / uncommitted', 'D1 Tier 4', 'D1 Tier 3', 'D1 Tier 2', 'D1 Tier 1'];
   var GCOL = ['#9aa3ad', '#9bbcf5', '#5b8def', '#2f5fd0', '#133a99'], NG = 5;

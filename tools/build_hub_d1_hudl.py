@@ -16,6 +16,13 @@ meta = J('hub/hub_meta.json'); hh = J('hub/hub_hudl.json')
 S = pd.DataFrame(hh['rows'], columns=hh['header'])
 S['season'] = S.si.map(lambda i: hh['seasons'][i]); S['team'] = S.ti.map(lambda i: hh['teams'][i])
 S['hubpos'] = S['pos']
+# extra box-score columns (hub_hudl_ext.json, from full captures): joined to the player's biggest row of that season
+EXT = J('hub/hub_hudl_ext.json'); EC = EXT['cols']
+ext = {(r[0], r[1]): r for r in EXT['rows']}
+S['ext'] = None; S['egp'] = 0
+for ix in S.sort_values('gp', ascending=False).drop_duplicates(['pk', 'season']).index:
+    e = ext.get((S.at[ix, 'pk'], S.at[ix, 'season']))
+    if e is not None and e[2] >= 5: S.at[ix, 'ext'] = e[3]; S.at[ix, 'egp'] = e[2]
 def level(t):
     mm = re.search(r'U\s?(\d\d)|(\d\d)\s?U', str(t))
     if not mm: return 3
@@ -58,16 +65,31 @@ def metrics(df):
     M['On-ice xG share %'] = df.xg_on_ice_for / nz(df.xg_on_ice_for + df.xg_on_ice_against) * 100
     M['On-ice xG diff /20'] = p20(df.xg_on_ice_for - df.xg_on_ice_against)
     M['Player share of on-ice xGF %'] = df.xg_hudl / nz(df.xg_on_ice_for) * 100
+    col = lambda n, j: pd.Series([x[EC.index(n)][j] if isinstance(x, list) else np.nan for x in df.ext], index=df.index, dtype=float)
+    s_ = lambda n: col(n, 0).where(col(n, 1) > 0); r20 = lambda n: s_(n) / nz(col(n, 1)) * 1200
+    M['Scoring chances /20'] = r20('Scoring chances - total')
+    M['Scoring chance conversion %'] = s_('Scoring chances - scored') / nz(s_('Scoring chances - total')) * 100
+    M['Inner slot shots /20'] = r20('Inner slot shots - total')
+    M['Inner slot share of shots %'] = s_('Inner slot shots - total') / nz(s_('Inner slot shots - total') + s_('Outer slot shots - total')) * 100
+    M['5v5 shots /20'] = r20('Shots 5 v 5'); M['Power play shots /20'] = r20('Power play shots')
+    M['Primary assists /20'] = r20('First assist'); M['Secondary assists /20'] = r20('Second assist'); M['Penalties drawn /20'] = r20('Penalties drawn')
+    M['Blocked shots from slot /20'] = r20('Blocked shots from the slot'); M['Puck retrievals after shots /20'] = r20('Puck retrievals after shots'); M['Hits /20'] = r20('Hits')
+    att = s_('Playing in attack'); dfn = s_('Playing in defense')
+    M['Attack zone time share %'] = att / nz(att + dfn) * 100
+    M['Puck control time (s) /20'] = r20('Puck control time')
     return M.replace([np.inf, -np.inf], np.nan)
 SHOT, BOX, ON, DEF, USE = 'Shot & chance generation', 'Box score', 'On-ice results (team-influenced)', 'Defensive actions', 'Usage'
 def cat_of(l):
     if l in ('TOI per game (min)', 'Shifts per game', 'Avg shift length (s)', 'PP TOI share %', 'PK TOI share %'): return USE
+    if l == 'Attack zone time share %': return ON
+    if l in ('Primary assists /20', 'Secondary assists /20', 'Penalties drawn /20', 'Puck control time (s) /20'): return BOX
+    if l in ('Blocked shots from slot /20', 'Puck retrievals after shots /20', 'Hits /20'): return DEF
     if l in ('Points /20', 'Points per game', 'Goals /20', 'Assists /20', 'Plus-minus /20', 'Faceoff %', 'Faceoffs /20'): return BOX
     if l in ('Blocked shots /20', 'Penalties /20', 'Penalty minutes /20'): return DEF
     if l.startswith(('Corsi', 'Fenwick', 'On-ice')): return ON
     return SHOT
 LOWER = {'On-ice attempts against /20', 'On-ice xGA /20', 'Penalties /20', 'Penalty minutes /20'}
-KEY = {'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %'}
+KEY = {'Scoring chances /20', 'Inner slot shots /20', 'Primary assists /20', 'Puck retrievals after shots /20', 'Attack zone time share %', 'Points /20', 'SOG /20', 'Shot attempts /20', 'xG /20', 'Corsi share %', 'On-ice xG share %'}
 MF = metrics(S5); LABELS = list(MF.columns)
 def lens(M, ref, col):
     key = col[['season', 'lvl', 'tpos']].astype(str).agg('|'.join, axis=1); tk = col[['season', 'ti', 'tpos']].astype(str).agg('|'.join, axis=1)
@@ -79,7 +101,7 @@ def lens(M, ref, col):
         W[c] = np.where((tn >= 5) & (n >= 15), (x - tm) / sd.replace(0, np.nan), np.nan)
     return Z, W
 ZF, WF = lens(MF, None, S5)
-best = S5.sort_values(['pk', 'gp', 'si'], ascending=[True, False, False]).groupby('pk').head(1)
+best = S5.assign(has=S5.egp > 0).sort_values(['pk', 'has', 'gp', 'si'], ascending=[True, False, False, False]).groupby('pk').head(1)
 sig = lambda v: None if v is None or v != v else float('%.4g' % v)
 r2 = lambda v: None if v != v else round(float(v), 2)
 tier_schools = {'T%d' % t: sorted(k for k, v in d1tier.items() if v == t) for t in (1, 2, 3, 4)}
