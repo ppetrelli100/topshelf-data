@@ -142,7 +142,7 @@
     cats.sort(function(a, b){ return rank(a) - rank(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
-      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (/\(team-influenced\)/i.test(c) ? ' <span class="d1x-ti">(Team influenced)</span>' : '') + '</div>' + by[c].map(function(o){ return rowHtml(o, M); }).join('');
+      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (/\(team-influenced\)/i.test(c) ? ' <span class="d1x-ti">(Mostly reflects team)</span>' : '') + '</div>' + by[c].map(function(o){ return rowHtml(o, M); }).join('');
     });
     return head + h;
   }
@@ -427,7 +427,7 @@
     cats.sort(function(a, b){ return rank(a) - rank(b); });
     cats.forEach(function(c){
       by[c].sort(function(a, b){ return Math.abs(b.rho) - Math.abs(a.rho); });
-      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (TI.test(c) ? ' <span class="d1x-ti">(Team influenced)</span>' : '') + '</div>';
+      h += '<div class="d1x-cat">' + esc(c.replace(/\s*\(team-influenced\)/i, '')) + (TI.test(c) ? ' <span class="d1x-ti">(Mostly reflects team)</span>' : '') + '</div>';
       by[c].forEach(function(o){
         var m = M[o.k], dir = m.dir >= 0 ? 1 : -1, n = o.v.length, sum = 0, ss = 0, i, sorted = o.v.slice().sort(numSort);
         for(i = 0; i < n; i++){ sum += o.v[i]; ss += o.v[i] * o.v[i]; }
