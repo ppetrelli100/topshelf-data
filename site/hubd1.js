@@ -421,7 +421,6 @@
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
     act.forEach(function(a){ sums[a] = 0; cnts[a] = 0; });
-    var top = {}; act.forEach(function(a){ if(MERGED) top[a] = bestFor(a, res, M); });
     var order = (D.meta && D.meta.catOrder && D.meta.catOrder[S.pos]) || [], at = function(c){ var i = order.indexOf(c); return i < 0 ? order.length : i; };
     var rank = function(c){ return at(c) + (MERGED && TI.test(c) ? 1000 : 0); };
     cats.sort(function(a, b){ return rank(a) - rank(b); });
@@ -454,7 +453,7 @@
           var p = pos(v);
           if(pct){ if(p.x < rowLo) needLo = true; if(p.x > rowHi) needHi = true; }
           mks += '<i class="pf-m" style="left:' + p.x.toFixed(1) + '%;background:' + OVCS[a] + '" title="' + esc(pl[ai][0] + ': ' + fmtVal(m.label, v) + ' · ' + pdisp(p.p) + 'th percentile') + '"></i>';
-          pcs[a] = top[a] === o.k ? '<span class="pf-pp pf-best" style="background:' + OVCS[a] + '" title="Best strong stat">' + pdisp(p.p) + '</span>' : '<span class="pf-pp" style="color:' + OVCS[a] + '">' + pdisp(p.p) + '</span>'; sums[a] += p.p; cnts[a]++;
+          pcs[a] = '<span class="pf-pp" style="color:' + OVCS[a] + '">' + pdisp(p.p) + '</span>'; sums[a] += p.p; cnts[a]++;
         });
         h += '<div class="pf-r' + (ri++ % 2 ? ' alt' : '') + (MERGED && tierOf(o) !== 'strong' ? ' pf-weak' : '') + '"><span class="pf-n">' + esc(m.label) + '</span><span class="pf-t">' + bands + dots + mks + '</span><span class="pf-p">@@P' + pcsList.length + '@@</span></div>';
         pcsList.push(pcs);
