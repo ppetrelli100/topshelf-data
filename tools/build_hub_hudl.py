@@ -321,8 +321,26 @@ for (si_, hn_), hs_ in _hdl.items():
 _srcg = collections.Counter()
 for (ti_, si_), v_ in counts.items():
     if v_[1]: nm_ = _TN[ti_]; _srcg['%d|%s' % (si_, _link.get((si_, nm_), nm_))] += v_[1]
+# who each of those team-games was against, for the green/black tooltip on the Hudl count: {"si|team": {opponent: n}}
+# A match where only one side has a lineup: name the other side from the export's opponent_id, learned from matches that hold both sides.
+_oid = rd('game.csv', usecols=['id', 'opponent_id']); _oid = dict(zip(_oid.id, _oid.opponent_id))
+_ov = collections.defaultdict(collections.Counter); _gid = {}
+for r_, tn_, g_ in pgs[['real', 'team_name', 'game_id']].drop_duplicates(['real', 'team_name']).itertuples(index=False):
+    _gid[(r_, tn_)] = g_
+    other = [t for t in _sides[r_] if t != tn_]
+    trk = HGM.get(g_, (None,))[0]
+    if other and isinstance(_oid.get(g_), str) and ALIAS.get(trk, trk) == tn_: _ov[_oid[g_]][other[0]] += 1
+_srco = collections.defaultdict(collections.Counter)
+for r_, tn_, si_ in hud_tg.itertuples(index=False):
+    k_ = '%d|%s' % (int(si_), _link.get((int(si_), tn_), tn_))
+    other = [t for t in _sides[r_] if t != tn_]
+    opp = other[0] if other else None
+    if opp is None:
+        seen_ = _ov.get(_oid.get(_gid[(r_, tn_)]))
+        if seen_: opp = seen_.most_common(1)[0][0]
+    _srco[k_][_link.get((int(si_), opp), opp) if opp else 'Unknown'] += 1
 json.dump({'note': 'Hudl team-games per season|TPE-linked team (a game counts once for each side; games paired with a TPE game included). Built by build_hub_hudl.py.',
-           'hudl': dict(_srcg)}, open(os.path.join(OUT, 'hub_srcgames.json'), 'w'), separators=(',', ':'))
+           'hudl': dict(_srcg), 'hudl_opps': _srco}, open(os.path.join(OUT, 'hub_srcgames.json'), 'w'), separators=(',', ':'))
 print('hub_srcgames.json written')
 print('hub_toi.json: %d rows, %.2f MiB, %d extra teams (Hudl only)' % (len(rows), os.path.getsize(p) / 1048576, len(extra_teams)))
 

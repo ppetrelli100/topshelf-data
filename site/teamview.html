@@ -1311,16 +1311,17 @@ function teamPowerScore(t){
   return summarize(players, t.country).score;
 }
 
-function gmsCells(gms, hms, opps, t){
+function gmsCells(gms, hms, opps, hopps, t){
   const cell = (n, tip) => n==null ? `<td class="num"><span class="gms-zero">–</span></td>`
     : `<td class="num"><span class="${n>=5?'gms-ok':n>0?'gms-n':'gms-zero'}"${tip}>${n>0?n:'–'}</span></td>`;
   const tipAttr = (opps&&opps.length) ? (GMS_TIPS[t.team+'|'+season]=tipHtml(opps), ` data-gt="${esc(t.team+'|'+season)}"`) : '';
+  const htipAttr = (hopps&&hopps.length) ? (GMS_TIPS[t.team+'|'+season+'|h']=tipHtml(hopps), ` data-gt="${esc(t.team+'|'+season+'|h')}"`) : '';
   const tpe = gms==null ? `<td class="num">${HUB_STATE==="error" ? `<a href="#" class="gms-retry">retry</a>` : `<span class="gms-wait">loading…</span>`}</td>` : cell(gms, tipAttr);
-  return tpe + cell(hms, '');
+  return tpe + cell(hms, htipAttr);
 }
 function atPanelHtml(key){
   buildHubDisp();
-  const teams = atTeamsForLevel(key).map(t=>({t, score:teamPowerScore(t), mhr:mhrRatingFor(t.team), gms: GMSV && window.HubTeam ? HubTeam.api.gamesFor(t, season) : null, hms: GMSV && window.HubTeam ? HubTeam.api.hudlFor(t, season) : null, opps: GMSV && window.HubTeam ? HubTeam.api.oppsFor(t, season) : []}));
+  const teams = atTeamsForLevel(key).map(t=>({t, score:teamPowerScore(t), mhr:mhrRatingFor(t.team), gms: GMSV && window.HubTeam ? HubTeam.api.gamesFor(t, season) : null, hms: GMSV && window.HubTeam ? HubTeam.api.hudlFor(t, season) : null, opps: GMSV && window.HubTeam ? HubTeam.api.oppsFor(t, season) : [], hopps: GMSV && window.HubTeam ? HubTeam.api.hudlOppsFor(t, season) : []}));
   const st = atSort[key];
   // Dynamic rank: position by the displayed value (MHR rating or Power) among the teams
   // currently shown, so it changes with the US/CAN filter. Ties share a rank; unrated = dash.
@@ -1365,11 +1366,11 @@ function atPanelHtml(key){
   if(!teams.length){
     h += `<tr><td colspan="${cols.length}" class="empty">No teams at this level for ${esc(season)}.</td></tr>`;
   }
-  teams.forEach(({t,score,mhr,rank,gms,hms,opps})=>{
+  teams.forEach(({t,score,mhr,rank,gms,hms,opps,hopps})=>{
     h += `<tr${PICK && pickSel===t.team ? ' class="pick-sel"' : ''}>
       <td class="num rk">${rank==null ? dash : rank}</td>
       <td class="name"><a href="teamview.html?team=${encodeURIComponent(t.team)}&season=${encodeURIComponent(season)}${GMSV?'&tpe=1':''}"${GMSV?' target="_top"':''}${PICK?` data-pick="${esc(t.team)}"`:''}>${esc(t.team)}</a></td>
-      ${GMSV ? gmsCells(gms, hms, opps, t) : `<td><span class="pill ${t.country==="CAN"?"can":"us"}">${esc(t.country)}</span></td><td class="num">${atMode==="mhr" ? (mhr==null ? dash : mhr.toFixed(2)) : Math.round(score)}</td>`}
+      ${GMSV ? gmsCells(gms, hms, opps, hopps, t) : `<td><span class="pill ${t.country==="CAN"?"can":"us"}">${esc(t.country)}</span></td><td class="num">${atMode==="mhr" ? (mhr==null ? dash : mhr.toFixed(2)) : Math.round(score)}</td>`}
     </tr>`;
   });
   return h + `</tbody></table></div></div>`;

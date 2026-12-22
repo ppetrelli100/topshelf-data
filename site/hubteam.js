@@ -213,6 +213,10 @@
       // Hudl team-games (hub_srcgames.json, optional): per season|canonical team, same merge as the TPE counts above
       d.hudlN = new Map();
       if(a[4] && a[4].hudl) Object.keys(a[4].hudl).forEach(function(k){ var i = k.indexOf('|'), kk = k.slice(0, i) + '|' + canonKey(k.slice(i + 1)); d.hudlN.set(kk, (d.hudlN.get(kk) || 0) + a[4].hudl[k]); });
+      // Hudl opponents behind those counts, and Hudl games per club (for the subscriber colouring)
+      d.hudlOpps = new Map(); d.hudlClubN = new Map();
+      if(a[4] && a[4].hudl) Object.keys(a[4].hudl).forEach(function(k){ var i = k.indexOf('|'), kk = k.slice(0, i) + '|' + clubKey(k.slice(i + 1)); d.hudlClubN.set(kk, (d.hudlClubN.get(kk) || 0) + a[4].hudl[k]); });
+      if(a[4] && a[4].hudl_opps) Object.keys(a[4].hudl_opps).forEach(function(k){ var i = k.indexOf('|'), kk = k.slice(0, i) + '|' + canonKey(k.slice(i + 1)); var om = d.hudlOpps.get(kk); if(!om){ om = new Map(); d.hudlOpps.set(kk, om); } var src = a[4].hudl_opps[k]; Object.keys(src).forEach(function(nm){ om.set(nm, (om.get(nm) || 0) + src[nm]); }); });
       d.games.forEach(function(n, k){ var i = k.indexOf('|'), cl = d.clubOf.get(k.slice(i + 1)); if(cl == null) return; var kk = k.slice(0, i) + '|' + cl; d.clubN.set(kk, (d.clubN.get(kk) || 0) + n); });
       D = d; return d;
     });
@@ -286,6 +290,32 @@
         v.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name); });
       }
       ofCache.set(k, v);
+    }
+    return v;
+  }
+
+  // Opponents for the games counted by hudlFor, same shape and subscriber rule as oppsFor (Hudl game counts).
+  var hoCache = new Map();
+  function hudlOppsFor(team, season){
+    if(!D) return [];
+    var k = team.team + '|' + season, v = hoCache.get(k);
+    if(v === undefined){
+      var m = matchTeam(team, season), si = D.meta.seasons.indexOf(String(season).replace('-', '\u2013'));
+      var key = m.error ? (si >= 0 ? si + '|' + canonKey(team.team) : null) : m.si + '|' + canonKey(m.name);
+      var om = key == null ? null : D.hudlOpps.get(key);
+      v = [];
+      if(om){
+        var by = new Map();
+        om.forEach(function(n, nm){
+          var ck = canonKey(nm), o = by.get(ck);
+          if(!o){ o = { name: nm, n: 0, best: 0 }; by.set(ck, o); }
+          o.n += n; if(n > o.best){ o.best = n; o.name = nm; }
+        });
+        var s = key.slice(0, key.indexOf('|'));
+        by.forEach(function(o){ var tn = D.hudlClubN.get(s + '|' + clubKey(o.name)) || 0; v.push({ name: o.name, n: o.n, sub: tn >= SUB_MIN, tn: tn }); });
+        v.sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name); });
+      }
+      hoCache.set(k, v);
     }
     return v;
   }
@@ -465,6 +495,6 @@
     hide: function(){ token++; S.el = null; }
     ,
     // shared with hubdata.js (Team Data tab on tpe.html)
-    api: { matchTeam: matchTeam, gamesFor: gamesFor, hudlFor: hudlFor, oppsFor: oppsFor, hubNameFor: hubNameFor, canonKey: canonKey, SUB_MIN: SUB_MIN, COLS: COLS, CAT_ORDER: CAT_ORDER, colsFor: colsFor, clock: clock, load: load, posOf: posOf, esc: esc, MIN_GP: MIN_GP }
+    api: { matchTeam: matchTeam, gamesFor: gamesFor, hudlFor: hudlFor, oppsFor: oppsFor, hudlOppsFor: hudlOppsFor, hubNameFor: hubNameFor, canonKey: canonKey, SUB_MIN: SUB_MIN, COLS: COLS, CAT_ORDER: CAT_ORDER, colsFor: colsFor, clock: clock, load: load, posOf: posOf, esc: esc, MIN_GP: MIN_GP }
   };
 })();
