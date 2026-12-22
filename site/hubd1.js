@@ -400,8 +400,8 @@
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
     var h = '<div class="pf ' + (pct ? 'pf-pct' : 'pf-sd') + '@@CLS@@"><div class="pf-h">' + (!MERGED ? 'Profile — all metrics ' : act.length ? 'Player profile ' : 'Overview by D1 group ') +
       '<span class="ht-seg pf-mode"><button type="button" data-pm="pct"' + (pct ? ' class="on"' : '') + '>Percentile</button><button type="button" data-pm="sd"' + (pct ? '' : ' class="on"') + '>SD</button></span>' +
-      (MERGED ? '<label class="pf-weakbox"><input type="checkbox" id="pfWeak"' + (S.pfWeak ? ' checked' : '') + '> Show weak</label>' : '') + '</div>';
-    if(MERGED && !items.length) return h + '<div class="ov-hint">No strong stats under this comparison. Tick \u201cShow weak\u201d to see the others.</div></div>';
+      (MERGED ? '<label class="pf-weakbox"><input type="checkbox" id="pfWeak"' + (S.pfWeak ? ' checked' : '') + '> Show weaker predictors</label>' : '') + '</div>';
+    if(MERGED && !items.length) return h + '<div class="ov-hint">No strong stats under this comparison. Tick \u201cShow weaker predictors\u201d to see the others.</div></div>';
     if(MERGED) h += '<div class="d1x-note pf-line">Individual stats, not a player rating. See D1 outlook for that.</div>';
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
@@ -525,11 +525,11 @@
     ov.innerHTML =
       '<div class="ht-head" id="ovHead"><h2>' + (MERGED ? 'Players <span class="ht-sub">add up to three</span>' : 'Overlay <span class="ht-sub">add up to three players to the chart above</span>') + '</h2><span class="ov-hr"><button type="button" class="ov-clear" id="ovClear">Reset</button><span class="ht-chev">▾</span></span></div>' +
       '<div class="ht-body"><div class="d1x-bar">' + slotHtml(0) +
-              '</div><div class="ov-addrow"><button type="button" class="ov-clear ov-plus" id="ovAdd" title="Add another player">+</button></div><div class="d1x-bar" id="ovSlot1" style="display:none">' + slotHtml(1) +
+              '</div><div class="d1x-bar" id="ovSlot1" style="display:none">' + slotHtml(1) +
         '<div class="hd-field"><label>&nbsp;</label><button type="button" class="ov-clear ov-del" data-s="1" title="Remove player 2">×</button></div>' +
       '</div><div class="d1x-bar" id="ovSlot2" style="display:none">' + slotHtml(2) +
         '<div class="hd-field"><label>&nbsp;</label><button type="button" class="ov-clear ov-del" data-s="2" title="Remove player 3">×</button></div>' +
-      '</div>' +
+      '</div><div class="ov-addrow"><button type="button" class="ov-clear ov-plus" id="ovAdd" title="Add another player">+</button></div>' +
       '<div id="ovMsg"></div><div id="ovOut"><div class="ov-hint">Pick a player to add a marker to the chart above.</div></div></div>';
     ovSyncControls();
     document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('#d1Ov .hd-combo')) ov.querySelectorAll('.hd-list').forEach(function(l){ l.classList.remove('open'); }); });
