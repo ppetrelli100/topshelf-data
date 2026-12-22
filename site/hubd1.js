@@ -101,6 +101,7 @@
   function pickDefault(res){
     var M = D.metrics[S.pos], cur = S.sel[S.pos];
     if(cur != null && res.met[cur] && shown(res.met[cur], M)) return;
+    if(MERGED){ S.sel[S.pos] = null; return; }
     var want = { F: 'Shot attempts /20' }[S.pos];
     if(want){ for(var wi = 0; wi < M.length; wi++){ if(M[wi].label === want && shown(res.met[wi], M)){ S.sel[S.pos] = wi; return; } } }
     var best = null;
@@ -185,7 +186,7 @@
   function chip(label, val, tip){ return '<div class="d1x-chip" title="' + esc(tip) + '"><span>' + label + '</span><b>' + val + '</b></div>'; }
   function detailHtml(res){
     var k = S.sel[S.pos], M = D.metrics[S.pos];
-    if(k == null || !res.met[k] || !shown(res.met[k], M)) return '<div class="ht-note">Pick a metric on the left.</div>';
+    if(k == null || !res.met[k] || !shown(res.met[k], M)) return '<div class="ht-note">' + (MERGED ? 'Pick a stat from the list to see its chart.' : 'Pick a metric on the left.') + '</div>';
     var o = res.met[k], m = M[k], dirTxt = m.dir > 0 ? 'higher is better' : 'lower is better';
     var h = '<div class="d1x-dh"><h3>' + esc(m.label) + '</h3><span class="d1x-dc">Box = middle 50%, whisker = 10th\u201390th percentile' + (S.d1Scale !== 'pct' && m.dir < 0 ? '. Scale flipped: lower is better, so better is to the right.' : '') + '</span></div>';
     h += '<div class="d1x-chartwrap">' + chartSvg(res, o, m) + '</div>';
@@ -390,17 +391,18 @@
   function profileHtml(res, M){
     var s, act = [], pl = [], pct = S.pfMode === 'pct';
     for(s = 0; s < OV.n; s++) if(OV.slots[s].row != null){ act.push(s); pl.push(OV.ps.players[ovRows()[OV.slots[s].row][0]]); }
-    if(!act.length) return '';
-    if(pl.every(function(p){ return POSL[p[2]] !== S.pos; })) return '';
+    if(!act.length && !MERGED) return '';
+    if(act.length && pl.every(function(p){ return POSL[p[2]] !== S.pos; })){ if(!MERGED) return ''; act = []; pl = []; }
     var items = res.met.filter(function(o){ return shown(o, M); });
     if(!items.length) return '';
     if(MERGED && !S.pfWeak) items = items.filter(function(o){ return tierOf(o) === 'strong'; });
     var cats = [], by = {};
     items.forEach(function(o){ var c = M[o.k].cat; if(!by[c]){ by[c] = []; cats.push(c); } by[c].push(o); });
-    var h = '<div class="pf ' + (pct ? 'pf-pct' : 'pf-sd') + '@@CLS@@"><div class="pf-h">Profile — all metrics ' +
+    var h = '<div class="pf ' + (pct ? 'pf-pct' : 'pf-sd') + '@@CLS@@"><div class="pf-h">' + (!MERGED ? 'Profile — all metrics ' : act.length ? 'Player profile ' : 'Overview by D1 group ') +
       '<span class="ht-seg pf-mode"><button type="button" data-pm="pct"' + (pct ? ' class="on"' : '') + '>Percentile</button><button type="button" data-pm="sd"' + (pct ? '' : ' class="on"') + '>SD</button></span>' +
       (MERGED ? '<label class="pf-weakbox"><input type="checkbox" id="pfWeak"' + (S.pfWeak ? ' checked' : '') + '> Show weak</label>' : '') + '</div>';
     if(MERGED && !items.length) return h + '<div class="ov-hint">No strong stats under this comparison. Tick \u201cShow weak\u201d to see the others.</div></div>';
+    if(MERGED) h += '<div class="d1x-note pf-line">Individual stats, not a player rating. See D1 outlook for that.</div>';
     h += '@@AX@@';
     var ri = 0, pcsList = [], sums = {}, cnts = {}, needLo = false, needHi = false;
     act.forEach(function(a){ sums[a] = 0; cnts[a] = 0; });
@@ -465,8 +467,8 @@
       if(r[4] === 0) warns.push(['warn', nm + U14TXT]);
       if(r[5] < MINREF) warns.push(['warn', nm + 'Only ' + r[5] + ' game' + (r[5] === 1 ? '' : 's') + ' of data - risk of non-representative.']);
     }
-    if(!any){ out.innerHTML = '<div class="ov-hint">Pick a player to add a marker to the chart above.</div>'; ovMsg([]); return; }
-    if(!res || k == null || !M){ out.innerHTML = html; ovMsg(warns); return; }
+    if(!any){ out.innerHTML = MERGED ? (res && M ? profileHtml(res, M) : '') : '<div class="ov-hint">Pick a player to add a marker to the chart above.</div>'; ovMsg([]); return; }
+    if(!res || k == null || !M){ out.innerHTML = html + (MERGED && res && M ? profileHtml(res, M) : ''); ovMsg(warns); return; }
     var c = ovCompute(M[k].label); warns = warns.concat(c.msgs);
     if(c.mks.length && S.lens === 0) warns.push(['info', 'Raw values are not adjusted for level or season. Switch Compare to “Adjusted” for a like-for-like marker.']);
     out.innerHTML = html + profileHtml(res, M); ovMsg(warns);
@@ -517,9 +519,11 @@
       '<div class="hd-field"><label>&nbsp;</label><span class="ov-mt" id="ovMeta' + s + '"></span></div>';
   }
   function buildOv(host){
-    var ov = document.createElement('div'); ov.className = 'card ht-card d1x d1x-ov'; ov.id = 'd1Ov'; host.parentNode.insertBefore(ov, host.nextSibling); OV.el = ov;
+    var ov = document.createElement('div'); ov.className = 'card ht-card d1x d1x-ov'; ov.id = 'd1Ov'; OV.el = ov;
+    if(MERGED){ ov.classList.add('open', 'd1x-ovin'); var lay = host.querySelector('.d1x-layout'); lay.parentNode.insertBefore(ov, lay); }
+    else host.parentNode.insertBefore(ov, host.nextSibling);
     ov.innerHTML =
-      '<div class="ht-head" id="ovHead"><h2>Overlay <span class="ht-sub">add up to three players to the chart above</span></h2><span class="ov-hr"><button type="button" class="ov-clear" id="ovClear">Reset</button><span class="ht-chev">▾</span></span></div>' +
+      '<div class="ht-head" id="ovHead"><h2>' + (MERGED ? 'Players <span class="ht-sub">add up to three</span>' : 'Overlay <span class="ht-sub">add up to three players to the chart above</span>') + '</h2><span class="ov-hr"><button type="button" class="ov-clear" id="ovClear">Reset</button><span class="ht-chev">▾</span></span></div>' +
       '<div class="ht-body"><div class="d1x-bar">' + slotHtml(0) +
               '</div><div class="ov-addrow"><button type="button" class="ov-clear ov-plus" id="ovAdd" title="Add another player">+</button></div><div class="d1x-bar" id="ovSlot1" style="display:none">' + slotHtml(1) +
         '<div class="hd-field"><label>&nbsp;</label><button type="button" class="ov-clear ov-del" data-s="1" title="Remove player 2">×</button></div>' +
@@ -569,7 +573,7 @@
   }
   return {
     init: function(el, o){
-      S.el = el; el.className = 'card ht-card open d1x'; (function(){ var last = window.innerWidth <= 700; window.addEventListener('resize', function(){ var n = window.innerWidth <= 700; if(n !== last){ last = n; if(S.res && S.el) S.el.querySelector('#d1Detail').innerHTML = detailHtml(S.res); } }); })(); S.base = (o && o.base) || ''; build(el); buildOv(el); renderDd('grad'); renderDd('lvl'); el.querySelectorAll('#d1Pos button').forEach(function(b){ b.classList.toggle('on', b.dataset.p === S.pos); }); el.querySelectorAll('#d1Sort button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === S.sort); });
+      S.el = el; el.className = 'card ht-card open d1x'; (function(){ var last = window.innerWidth <= 700; window.addEventListener('resize', function(){ var n = window.innerWidth <= 700; if(n !== last){ last = n; if(S.res && S.el) S.el.querySelector('#d1Detail').innerHTML = detailHtml(S.res); } }); })(); S.base = (o && o.base) || ''; build(el); buildOv(el); if(MERGED) ovLoad(function(){ renderOv(); }); renderDd('grad'); renderDd('lvl'); el.querySelectorAll('#d1Pos button').forEach(function(b){ b.classList.toggle('on', b.dataset.p === S.pos); }); el.querySelectorAll('#d1Sort button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === S.sort); });
       load();
     },
     _t: { OV: OV, ovLoad: ovLoad, zRow: zRow, colOf: colOf, ovCompute: ovCompute, compute: compute, setData: function(d){ D = d; }, S: S, ranks: ranks }
