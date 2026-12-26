@@ -43,6 +43,7 @@
     {"personkey": "johnson|sarah", "field": "Grad", "value": 2027, "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
     {"personkey": "johnson|sarah", "field": "Team2024", "value": "MN Elite Blue 16U", "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
     {"personkey": "johnson|sarah", "field": "Team2026", "value": "MN Elite Vegas 19U", "notes": "Anaheim Sarah Johnson (2028, #15) is a different player sharing this PK; ours is Mounds View/MN Elite"},
-    {"personkey": "cruciano|elliana", "field": "Position", "value": "F", "notes": "Forward per rosters (Belle Tire, Little Caesars) and EP; NDC had D"}
+    {"personkey": "cruciano|elliana", "field": "Position", "value": "F", "notes": "Forward per rosters (Belle Tire, Little Caesars) and EP; NDC had D"},
+    {"personkey": "vavrova|adela", "field": "College", "value": "Morrisville", "notes": "Decommit from Lindenwood; committed D3 Morrisville, announced 12/19/26"}
   ]
 }
