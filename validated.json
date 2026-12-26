@@ -1632,6 +1632,21 @@
           ],
           "fields": {},
           "at": "2026-11-29T18:32:29.314Z"
+        },
+        {
+          "result": "changes",
+          "n": 27,
+          "added": [
+            "Oda Austefjord"
+          ],
+          "removed": [
+            "Oda Bruland Austefjord"
+          ],
+          "fields": {
+            "st": 2,
+            "home": 1
+          },
+          "at": "2026-12-26T20:25:46.200Z"
         }
       ],
       "at": "2026-10-13T19:59:40.225Z"
