@@ -2719,6 +2719,24 @@
           ],
           "fields": {},
           "at": "2026-11-29T18:38:46.262Z"
+        },
+        {
+          "result": "changes",
+          "n": 30,
+          "added": [
+            "Maddie Smith",
+            "Katie Downey"
+          ],
+          "removed": [
+            "Maddie Smith",
+            "Katie Downey"
+          ],
+          "fields": {
+            "st": 2,
+            "home": 1,
+            "ctry": 1
+          },
+          "at": "2026-12-26T20:33:44.440Z"
         }
       ],
       "at": "2026-10-13T19:59:40.225Z"
