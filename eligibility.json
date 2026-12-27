@@ -1,60 +1,68 @@
 {
- "_note": "Exceptions for the Cap exposure report: players with a non-US home who count as US (status 'US'). 'confirm' marks an open question. Anyone not listed is judged by roster/commit country.",
+ "_note": "Exceptions for the Cap exposure report: players with a non-US home who count as US (status 'US'). 'source' records where the information came from; 'confirm' marks an open question. Anyone not listed is judged by roster/commit country.",
  "players": [
   {
    "personkey": "milani|adrianna",
    "name": "Adrianna Milani",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)",
-   "confirm": "Plays for Canada: US citizenship and no Canadian Olympic committee funding not confirmed"
+   "basis": "Dual citizen",
+   "source": "Dual citizenship confirmed (per Paulash, 2026-12-26); also commits.json NOTABLE. Web search found no foreign Olympic committee funding (not proof there is none)."
   },
   {
    "personkey": "thompson|true",
    "name": "True Thompson",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   },
   {
    "personkey": "aspaas|anneka",
    "name": "Anneka Aspaas",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   },
   {
    "personkey": "zunn|chloe",
    "name": "Chloe Zunn",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   },
   {
    "personkey": "chaulk|capri",
    "name": "Caprie Chaulk",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   },
   {
    "personkey": "rawlick|eleanor",
    "name": "Ellie Rawlick",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   },
   {
    "personkey": "pankova|adela",
    "name": "Adela Pankova",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Team Czechia U18 2024,2025,2026 (3X); Dual citizen (CZE/USA)"
   },
   {
    "personkey": "bjergstad|caroline",
    "name": "Caroline Bjergstad",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Team Denmark U18 2022,2023 (2X); Dual citizen (DNK/USA)"
   },
   {
    "personkey": "green|pippa",
    "name": "Pippa Green",
    "status": "US",
-   "basis": "Dual citizen (commits.json note)"
+   "basis": "Dual citizen",
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
   }
  ]
 }
