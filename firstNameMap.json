@@ -1573,7 +1573,8 @@
     {
       "from": "palmer|brinely",
       "to": "palmer|brinley"
-    }
+    },
+    {"from": "xi|zhenru", "to": "xi|elsa"}
   ],
   "pkExceptions": [
     {
