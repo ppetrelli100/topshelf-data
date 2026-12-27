@@ -2337,6 +2337,7 @@ function forceRefresh(){ fetchCommits(); }
   loadMasterForRosters();
   loadSchoolFacts();
   loadColRosters();
+  loadEligibility();
   loadValidated();
   loadXPFeed();
 })();
@@ -5554,10 +5555,32 @@ function renderScan(){
    Canada counts as international. Colors match Trends > Geography
    (US blue, Canada red, Intl yellow). Sorted by lowest % US = most exposed.
    Allowed internationals = floor(20% x roster); "above" = how many would have
-   to move. Country comes from the roster's ctry field, so dual citizens living
-   abroad are a rounding error we can't see.
+   to move. Country comes from the roster's ctry field, except players listed in
+   eligibility.json (dual citizens / green cards), who count as US.
 ========================================================================= */
 const CAP_PCT = 0.20;
+// eligibility.json: personkey -> entry, for players with a non-US home who count as US (dual citizens, green cards)
+let CAP_ELIG = {};
+function loadEligibility(){
+  return fetch("/data/eligibility.json", { cache: "no-store" })
+    .then(r=>r.ok ? r.json() : Promise.reject(r.status))
+    .then(src=>{
+      (src.players||[]).forEach(e=>[e.personkey].concat(e.alsoKeys||[]).forEach(k=>{ CAP_ELIG[k] = e; }));
+      if(typeof renderLeagueView === "function") renderLeagueView();
+      const tab = document.querySelector('.tab[data-tab="capexp"]');
+      if(tab && tab.classList.contains("active")) renderCapSchool(CURRENT);
+    })
+    .catch(err=>console.error("eligibility.json fetch failed (cap report uses home country only):", err));
+}
+function capCountsUS(pk){ return !!(CAP_ELIG[pk] && CAP_ELIG[pk].status === "US"); }
+function capRosterBucket(p){ return capCountsUS(p.pk) ? "USA" : rosterGeoBucket(p.ctry); }
+function capCommitBucket(r){ return capCountsUS(r.personkey) ? "USA" : geoBucket(r.country); }
+// "Name (School), ..." note for listed players; * marks an open question
+function capDualNote(list){
+  if(!list.length) return "";
+  const open = list.filter(x=>x.e.confirm);
+  return `<p class="capx-note" style="margin:8px 2px">Counted as US despite a non-US home: ${list.map(x=>esc(x.name) + (x.school ? " (" + esc(x.school) + ")" : "") + (x.e.confirm ? "*" : "")).join(", ")}.${open.map(x=>`<br>* ${esc(x.name)}: ${esc(x.e.confirm)}.`).join("")}</p>`;
+}
 const CAP_COLORS = { USA:"#4285F4", CAN:"#EA4335", Intl:"#FBBC04", Unk:"#cbd5e1", Open:"#eef1f5" };
 const CAP_SHORT = { "Boston College":"BC", "Boston University":"BU", "Robert Morris":"RMU", "Minnesota State":"Minn. State",
   "Minnesota -Duluth":"UMD", "St. Cloud State":"St. Cloud", "Bemidji State":"Bemidji", "Franklin Pierce":"Frank. Pierce",
@@ -5594,16 +5617,16 @@ function renderCapExposure(){
     const n = all.length;
     // roll forward: everyone moves up CAP_STEP classes; those past Sr are gone
     const c = { USA:0, CAN:0, Intl:0, Unk:0 };
-    all.forEach(p=>{ const L = capLevel(p.y); if(L && L + CAP_STEP > 4) return; c[rosterGeoBucket(p.ctry)]++; });
+    all.forEach(p=>{ const L = capLevel(p.y); if(L && L + CAP_STEP > 4) return; c[capRosterBucket(p)]++; });
     // commits join the roster from the season they arrive; US commits always, international ones only if the box is checked
     let cm = 0; // international commits not kept (assumed reneged)
     const keep = [CAP_KEEP27, CAP_KEEP28];
     CAP_SEASONS.slice(1).forEach((se,i)=>{
       const arr = ((RECRUITS[school]||{})[se]) || [];
       const kp = capKeepFor(se, keep);
-      arr.forEach(r=>{ if(geoBucket(r.country) !== "USA" && !kp) cm++; });
+      arr.forEach(r=>{ if(capCommitBucket(r) !== "USA" && !kp) cm++; });
       if(i + 1 > CAP_STEP) return; // not on the roster yet
-      arr.forEach(r=>{ const b = geoBucket(r.country); if(b === "USA" || kp) c[b]++; });
+      arr.forEach(r=>{ const b = capCommitBucket(r); if(b === "USA" || kp) c[b]++; });
     });
     const kept = c.USA + c.CAN + c.Intl + c.Unk;
     const den = Math.max(n, kept);
@@ -5643,6 +5666,9 @@ function renderCapExposure(){
     return `<div class="cap-row" data-cap-open="${esc(r.school)}"><div class="cap-left"><button class="cap-label"><span class="cap-full">${esc(r.school)}</span><span class="cap-short">${esc(CAP_SHORT[r.school]||r.school)}</span></button><div class="cap-bar">${segs}<span class="cap-pctlab">${fmtPct(r.usPct)}</span></div></div>${over}<span class="cap-cm cap-room${r.room?"":" ok"}">${r.room || "–"}</span>${CAP_KEEP27 && CAP_KEEP28 ? `<span class="cap-cm"></span>` : `<span class="cap-cm${r.cm?"":" ok"}">${r.cm || "–"}</span>`}</div>`;
   }).join("");
 
+  const duals = [];
+  rows.forEach(r=>{ (bySchool[r.school]||[]).forEach(p=>{ const L = capLevel(p.y); if(L && L + CAP_STEP > 4) return; if(capCountsUS(p.pk) && rosterGeoBucket(p.ctry) !== "USA") duals.push({ name:p.name, school:r.school, e:CAP_ELIG[p.pk] }); });
+    CAP_SEASONS.slice(1, CAP_STEP + 1).forEach(se=>(((RECRUITS[r.school]||{})[se]) || []).forEach(x=>{ if(capCountsUS(x.personkey) && geoBucket(x.country) !== "USA" && !duals.some(d=>d.name === x.name)) duals.push({ name:x.name, school:r.school, e:CAP_ELIG[x.personkey] }); })); });
   const mixTitle = CAP_STEP === 0 ? "Roster mix" : "Roster mix (" + capCommitsLabel(CAP_STEP, [CAP_KEEP27, CAP_KEEP28]) + ")";
   const keepBox = capKeepBoxes("capKeep27", "capKeep28", [CAP_KEEP27, CAP_KEEP28]);
   const stepBtns = CAP_SEASONS.map((s,i)=>`<button class="seasonbtn ${i === CAP_STEP ? "active" : ""}" data-cap-step="${i}">${s}</button>`).join("");
@@ -5665,6 +5691,7 @@ function renderCapExposure(){
     ${bars || '<p class="league-sub">No roster data loaded yet.</p>'}
     </div></div>
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span>${CAP_STEP ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
+    ${capDualNote(duals)}
     </div>
   `;
   wireReportTabs(el);
@@ -5711,13 +5738,13 @@ function capModel(school, step, sc, keep){   // keep = [keep 2027 intl commits, 
     const L = capLevel(p.y);
     if(L && L + step > 4) return;
     if(step >= 1 && sc.released.has(capPid(p))) return;
-    c[rosterGeoBucket(p.ctry)]++;
+    c[capRosterBucket(p)]++;
   });
   CAP_SEASONS.slice(1).forEach((se, i)=>{
     if(i + 1 > step) return;
     (((RECRUITS[school]||{})[se]) || []).forEach(r=>{
       if(sc.dropped.has(capCid(r, se))) return;
-      const b = geoBucket(r.country);
+      const b = capCommitBucket(r);
       if(b !== "USA" && !capKeepFor(se, keep)) return;
       c[b]++;
     });
@@ -5761,7 +5788,7 @@ function renderCapSchool(key){
     <div class="cap-legend"><span><span class="dot" style="background:${CAP_COLORS.USA}"></span>US</span><span><span class="dot" style="background:${CAP_COLORS.CAN}"></span>Canada</span><span><span class="dot" style="background:${CAP_COLORS.Intl}"></span>Intl</span><span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span></div></div>`;
 
   // ex-US players
-  const players = rosterAll.filter(p=>rosterGeoBucket(p.ctry) !== "USA").map(p=>{
+  const players = rosterAll.filter(p=>capRosterBucket(p) !== "USA").map(p=>{
     const L = capLevel(p.y), last = capLastSeason(L);
     const stays = !L || L + TARGET <= 4;
     return { p, id:capPid(p), last, stays };
@@ -5777,7 +5804,7 @@ function renderCapSchool(key){
 
   // international commits, grouped by arrival season
   const commits = [];
-  CAP_SEASONS.slice(1).forEach(se=>{ (((RECRUITS[key]||{})[se]) || []).forEach(r=>{ if(geoBucket(r.country) !== "USA") commits.push({ r, se }); }); });
+  CAP_SEASONS.slice(1).forEach(se=>{ (((RECRUITS[key]||{})[se]) || []).forEach(r=>{ if(capCommitBucket(r) !== "USA") commits.push({ r, se }); }); });
   const cmSeasons = CAP_SEASONS.slice(1).filter(se=>commits.some(x=>x.se === se));
 
   // options to comply in the target season, from the unchanged baseline
@@ -5818,7 +5845,9 @@ function renderCapSchool(key){
   const stepper = scenarioOn ? `<div class="capx-opt" style="margin-top:10px"><button class="capx-reset" data-capx-reset="1" style="margin-left:0">Reset scenario</button></div>` : "";
   const optCard = `<div class="capx-card"><h3 style="margin-bottom:12px">Options to get in compliance with 20% cap by ${CAP_SEASONS[TARGET]}</h3>${optBody}${stepper}</div>`;
 
-  el.innerHTML = barsCard + optCard;
+  const duals = rosterAll.filter(p=>capCountsUS(p.pk) && rosterGeoBucket(p.ctry) !== "USA").map(p=>({ name:p.name, e:CAP_ELIG[p.pk] }));
+  CAP_SEASONS.slice(1).forEach(se=>(((RECRUITS[key]||{})[se]) || []).forEach(r=>{ if(capCountsUS(r.personkey) && geoBucket(r.country) !== "USA" && !duals.some(d=>d.name === r.name)) duals.push({ name:r.name, e:CAP_ELIG[r.personkey] }); }));
+  el.innerHTML = barsCard + optCard + capDualNote(duals);
   const rerender = ()=>{ const y = window.scrollY; renderCapSchool(key); window.scrollTo(0, y); };
   const k27 = el.querySelector("#capxKeep27"); if(k27) k27.addEventListener("change", ()=>{ CAPX_KEEP27 = k27.checked; rerender(); });
   const k28 = el.querySelector("#capxKeep28"); if(k28) k28.addEventListener("change", ()=>{ CAPX_KEEP28 = k28.checked; rerender(); });

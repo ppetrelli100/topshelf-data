@@ -1,0 +1,60 @@
+{
+ "_note": "Exceptions for the Cap exposure report: players with a non-US home who count as US (status 'US'). 'confirm' marks an open question. Anyone not listed is judged by roster/commit country.",
+ "players": [
+  {
+   "personkey": "milani|adrianna",
+   "name": "Adrianna Milani",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)",
+   "confirm": "Plays for Canada: US citizenship and no Canadian Olympic committee funding not confirmed"
+  },
+  {
+   "personkey": "thompson|true",
+   "name": "True Thompson",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "aspaas|anneka",
+   "name": "Anneka Aspaas",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "zunn|chloe",
+   "name": "Chloe Zunn",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "chaulk|capri",
+   "name": "Caprie Chaulk",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "rawlick|eleanor",
+   "name": "Ellie Rawlick",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "pankova|adela",
+   "name": "Adela Pankova",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "bjergstad|caroline",
+   "name": "Caroline Bjergstad",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  },
+  {
+   "personkey": "green|pippa",
+   "name": "Pippa Green",
+   "status": "US",
+   "basis": "Dual citizen (commits.json note)"
+  }
+ ]
+}
