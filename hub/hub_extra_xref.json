@@ -6705,6 +6705,15 @@
    "tracked_team": "Williston Northampton School Wildcats W",
    "opponent": "Buckingham Browne and Nichols School W",
    "status": "active"
+  },
+  {
+   "tpe_id": 178443,
+   "gid": "a9e9d6c1-a0c0-5e98-b46b-8b48122ad737",
+   "batch": "2026-12-26 NEPSAC TPE game Dec 17 (Groton at Millbrook)",
+   "game_date": "2026-12-17",
+   "tracked_team": "Millbrook School Mustangs (Prep) W",
+   "opponent": "Groton School Zebras W",
+   "status": "active"
   }
  ],
  "absorbed": []

@@ -1,0 +1,68 @@
+{
+ "batch": "hudl_2026-12-27_nepsac_1226",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2026-12-27 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2315254": {
+   "date": "2026-12-17",
+   "competition": "NEPSAC (W)",
+   "home": "HS North Yarmouth Academy Upper School Panthers",
+   "away": "HS Berkshire School Bears",
+   "hs": 3,
+   "as": 5
+  },
+  "2307922": {
+   "date": "2026-12-09",
+   "competition": "NEPSAC (W)",
+   "home": "HS Choate Rosemary Hall Wild Boars",
+   "away": "HS The Hotchkiss School Bearcats",
+   "hs": 5,
+   "as": 2
+  }
+ }
+}

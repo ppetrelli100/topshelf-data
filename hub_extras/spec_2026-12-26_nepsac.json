@@ -1,0 +1,9 @@
+{
+ "batch": "2026-12-26 NEPSAC TPE game Dec 17 (Groton at Millbrook)",
+ "source": "portal.tpeteam.com, captured 2026-12-26",
+ "team_ids": {"Millbrook School Mustangs (Prep) W": 1768, "Groton School Zebras W": 14060},
+ "alias": {},
+ "defaults": {},
+ "roster_school": {"Millbrook School Mustangs (Prep) W": "Millbrook", "Groton School Zebras W": "Groton"},
+ "games": [{"tpe_id": 178443, "date": "2026-12-17", "home": "Millbrook School Mustangs (Prep) W", "away": "Groton School Zebras W", "home_score": 0, "away_score": 3, "competition": "NE Prep W"}]
+}
