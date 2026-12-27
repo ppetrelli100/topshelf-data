@@ -6,28 +6,28 @@
    "name": "Adrianna Milani",
    "status": "US",
    "basis": "Dual citizen",
-   "source": "Dual citizenship confirmed (per Paulash, 2026-12-26); also commits.json NOTABLE. Web search found no foreign Olympic committee funding (not proof there is none)."
+   "source": "Dual citizenship confirmed (per Paulash, 2026-12-26); also commits.json NOTABLE. Web search found no foreign Olympic committee funding (not proof there is none). USA Hockey camp 2024 U18 (ndc.json); camps require US citizenship (USA Hockey Girls U18 development guide)."
   },
   {
    "personkey": "thompson|true",
    "name": "True Thompson",
    "status": "US",
    "basis": "Dual citizen",
-   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA). USA Hockey camp 2021 U15, 2022 U18, 2023 U18 (ndc.json); camps require US citizenship (USA Hockey Girls U18 development guide)."
   },
   {
    "personkey": "aspaas|anneka",
    "name": "Anneka Aspaas",
    "status": "US",
    "basis": "Dual citizen",
-   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA). USA Hockey camp 2023 U15, 2024 U1617 (ndc.json); camps require US citizenship (USA Hockey Girls U18 development guide)."
   },
   {
    "personkey": "zunn|chloe",
    "name": "Chloe Zunn",
    "status": "US",
    "basis": "Dual citizen",
-   "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
+   "source": "commits.json NOTABLE: Dual citizen (CAN/USA). USA Hockey camp 2024 U15 (ndc.json); camps require US citizenship (USA Hockey Girls U18 development guide)."
   },
   {
    "personkey": "chaulk|capri",
@@ -63,6 +63,13 @@
    "status": "US",
    "basis": "Dual citizen",
    "source": "commits.json NOTABLE: Dual citizen (CAN/USA)"
+  },
+  {
+   "personkey": "fischler|avigail",
+   "name": "Avigail Fischler",
+   "status": "US",
+   "basis": "Dual citizen",
+   "source": "USA Hockey camp 2024 U15 (ndc.json); camps require US citizenship (USA Hockey Girls U18 development guide)."
   }
  ]
 }
