@@ -4,7 +4,7 @@
   out: ncaa/games.json   {games, skaters:{header,rows}, goalies:{header,rows}}   positions and names from the college roster
        ncaa/unmatched.csv  players not found on their school's 2026-27 roster
 Usage: python3 tools/build_ncaa.py"""
-import os, json, glob, re, csv, subprocess, tempfile, unicodedata
+import os, json, glob, re, csv, subprocess, tempfile, unicodedata, difflib
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 J = lambda p: json.load(open(os.path.join(R, p), encoding='utf-8'))
 ROST = J('colrosters.json')['2026-27']
@@ -41,6 +41,7 @@ def match(sch, raw):
     ro = ROST[sch]; pk = PK[nm]; last = fold(nm.split()[-1])
     for how, test in (('key', lambda p: p['pk'] == pk), ('name', lambda p: fold(p['name']) == fold(nm)),
                       ('number+last', lambda p: str(p.get('no')) == no and fold(p['name']).endswith(last)),
+                      ('number+spelling', lambda p: str(p.get('no')) == no and difflib.SequenceMatcher(None, fold(p['name']), fold(nm)).ratio() >= 0.8),
                       ('last+initial', lambda p: fold(p['name'].split()[-1]) == last and fold(p['name'])[0] == fold(nm)[0])):
         h = [p for p in ro if test(p)]
         if len(h) == 1: return no, h[0]['name'], h[0]['pk'], h[0]['pos'], how
