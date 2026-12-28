@@ -456,6 +456,19 @@ body{min-height:0}
 .card-h{flex-wrap:wrap}
 .season-radios label{cursor:default}
 @media(max-width:700px){.wrap{padding:4px 10px 16px}.nc-ctl .ctl,.nc-ctl .ctl select{width:100%;min-width:0}}
+  /* Three-column school picker, same as the college page: every school on one screen, A-Z down each column. */
+  .school-wrap{position:relative;display:inline-block;min-width:260px}
+  .school-wrap select{width:100%}
+  .school-hit{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;border:0;padding:0}
+  .school-wrap:focus-within:has(.school-hit:focus-visible){outline:2px solid var(--accent);border-radius:8px}
+  .school-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:min(780px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);
+    border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:10px;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,1fr);gap:2px 8px}
+  .school-panel[hidden]{display:none}
+  .school-opt{font:inherit; font-size:14.5px; font-weight:600; text-align:left; color:var(--ink);
+    background:transparent; border:0; border-radius:8px; padding:6px 10px; cursor:pointer}
+  .school-opt:hover, .school-opt.cur{background:var(--accent-soft); color:var(--accent)}
+  .school-opt.all{grid-column:1 / -1; grid-row:1; border-bottom:1px solid var(--line-soft); border-radius:8px 8px 0 0; margin-bottom:4px}
+  @media(max-width:700px){.school-wrap{width:100%;min-width:0}.school-panel{padding:6px;gap:1px 2px}.school-panel .school-opt{font-size:12.5px;padding:6px 4px;line-height:1.25;min-width:0}}
 </style>
 </head>
 <body>
@@ -966,16 +979,36 @@ function postHeight(){
 new ResizeObserver(postHeight).observe(document.querySelector(".wrap"));
 new MutationObserver(postHeight).observe(document.getElementById("view"), {childList:true, subtree:true});
 
+function schoolPicker(sel){
+  const host = sel.parentElement; host.style.position = "relative";
+  const wrap = document.createElement("span"); wrap.className = "school-wrap";
+  host.insertBefore(wrap, sel); wrap.appendChild(sel); sel.tabIndex = -1;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "school-hit"; btn.setAttribute("aria-label", "Choose a school"); wrap.appendChild(btn);
+  const panel = document.createElement("div"); panel.className = "school-panel"; panel.hidden = true; wrap.appendChild(panel);
+  const onDoc = e=>{ if(!panel.contains(e.target) && e.target !== btn) close(); };
+  const onKey = e=>{ if(e.key === "Escape"){ close(); btn.focus(); } };
+  function close(){ panel.hidden = true; document.removeEventListener("mousedown", onDoc, true); document.removeEventListener("keydown", onKey, true); }
+  function open(){
+    const opts = Array.from(sel.options);
+    panel.innerHTML = opts.map(o=>`<button type="button" class="school-opt${o.value === sel.value ? " cur" : ""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");
+    panel.style.gridTemplateRows = "repeat(" + Math.ceil(opts.length / 3) + ", auto)";
+    panel.style.left = "0px"; panel.hidden = false;
+    const left = wrap.getBoundingClientRect().left, vw = document.documentElement.clientWidth;
+    panel.style.left = (Math.max(8, Math.min(left, vw - panel.offsetWidth - 8)) - left) + "px";
+    document.addEventListener("mousedown", onDoc, true); document.addEventListener("keydown", onKey, true);
+  }
+  btn.addEventListener("click", ()=>{ if(panel.hidden) open(); else close(); });
+  panel.addEventListener("click", e=>{ const b = e.target.closest(".school-opt"); if(!b) return; sel.value = b.dataset.v; close(); sel.dispatchEvent(new Event("change", {bubbles:true})); });
+}
+
 const getJson = f => fetch(f, {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(f+" "+r.status); return r.json(); });
 NepScout.init({ base: BASE, getMaster: ()=>({}) });
 Promise.all([getJson(BASE+"rosters.json"), getJson("/data/d1.json"), getJson(BASE+"hudl_games.json"), getJson(BASE+"tpe_games.json")]).then(([ro,d1,hudl,tpe])=>{
   ROSTERS = ro; D1 = d1; GHC.hudl = hudl; GHC.tpe = tpe;
   [["hudl",hudl],["tpe",tpe]].forEach(([k,j])=>j.games.forEach(g=>[g.home,g.away].forEach(s=>{ const c = COUNTS[s] || (COUNTS[s]={}); c[k] = (c[k]||0)+1; })));
   const sel = document.getElementById("school");
-  const conf = s => (D1[s] && D1[s].conference) || "Other";
-  const byConf = {};
-  Object.keys(ROSTERS).sort().forEach(s=>(byConf[conf(s)] = byConf[conf(s)] || []).push(s));
-  sel.innerHTML = Object.keys(byConf).sort().map(c=>`<optgroup label="${esc(c)}">${byConf[c].map(s=>`<option>${esc(s)}</option>`).join("")}</optgroup>`).join("");
+  sel.innerHTML = Object.keys(ROSTERS).sort((a,b)=>a.localeCompare(b)).map(s=>`<option>${esc(s)}</option>`).join("");
+  schoolPicker(sel);
   let want = ""; try{ want = localStorage.getItem("ncaaSchool") || ""; }catch(e){}
   teamName = ROSTERS[want] ? want : (ROSTERS["Boston College"] ? "Boston College" : Object.keys(ROSTERS)[0]);
   sel.value = teamName;
