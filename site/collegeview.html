@@ -5789,11 +5789,12 @@ function capModel(school, step, sc, keep){   // keep = [keep 2027 intl commits, 
   const all = ((COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {})[school] || [];
   const n = all.length + (step >= 1 ? sc.extra : 0);
   const c = { USA:0, CAN:0, Intl:0, Unk:0 };
+  const who = { USA:[], CAN:[], Intl:[], Unk:[] };
   all.forEach(p=>{
     const L = capLevel(p.y);
     if(L && L + step > 4) return;
     if(step >= 1 && sc.released.has(capPid(p))) return;
-    c[capRosterBucket(p)]++;
+    c[capRosterBucket(p)]++; who[capRosterBucket(p)].push(p.name);
   });
   CAP_SEASONS.slice(1).forEach((se, i)=>{
     if(i + 1 > step) return;
@@ -5801,17 +5802,17 @@ function capModel(school, step, sc, keep){   // keep = [keep 2027 intl commits, 
       if(sc.dropped.has(capCid(r, se))) return;
       const b = capCommitBucket(r);
       if(b !== "USA" && !capKeepFor(se, keep)) return;
-      c[b]++;
+      c[b]++; who[b].push(r.name);
     });
   });
   const kept = c.USA + c.CAN + c.Intl + c.Unk;
   const intl = c.CAN + c.Intl;
   const allowed = Math.floor(n * CAP_PCT + 1e-9);
-  return { c, n, den: Math.max(n, kept), kept, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
+  return { c, who, n, den: Math.max(n, kept), kept, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
 }
-function capBarHtml(m){
+function capBarHtml(m, listNames){ // listNames: tooltip lists the players instead of the count
   const lab = { USA:"#cfe0fd", CAN:"#fdd3cf", Intl:"#7a5600", Unk:"#64748b" }; // subtle count colors per segment
-  const seg = (k, cnt)=> cnt ? `<div class="cap-seg capx-seg" style="width:${cnt / m.den * 100}%; background:${CAP_COLORS[k]}; color:${lab[k]||"inherit"}" title="${({USA:"US",CAN:"Canada",Intl:"Intl",Unk:"Unknown",Open:"Open spots"})[k]}: ${cnt}">${k !== "Open" && cnt / m.den >= 0.03 ? cnt : ""}</div>` : "";
+  const seg = (k, cnt)=> cnt ? `<div class="cap-seg capx-seg" style="width:${cnt / m.den * 100}%; background:${CAP_COLORS[k]}; color:${lab[k]||"inherit"}" title="${({USA:"US",CAN:"Canada",Intl:"Intl",Unk:"Unknown",Open:"Open spots"})[k]}: ${listNames && m.who && m.who[k] ? "&#10;" + m.who[k].map(esc).join("&#10;") : cnt}">${k !== "Open" && cnt / m.den >= 0.03 ? cnt : ""}</div>` : "";
   return `<div class="capx-bar">${seg("USA", m.c.USA)}${seg("Unk", m.c.Unk)}${seg("Open", Math.max(0, m.n - m.kept))}${seg("CAN", m.c.CAN)}${seg("Intl", m.c.Intl)}</div>`;
 }
 
@@ -6072,9 +6073,10 @@ function rosterCapCard(school, season, players){
     m = capModel(school, step, sc, [CAPX_KEEP27, CAPX_KEEP28]);
   } else {
     const c = { USA:0, CAN:0, Intl:0, Unk:0 };
-    players.forEach(p=>{ c[capRosterBucket(p)]++; });
+    const who = { USA:[], CAN:[], Intl:[], Unk:[] };
+    players.forEach(p=>{ c[capRosterBucket(p)]++; who[capRosterBucket(p)].push(p.name); });
     const n = players.length, intl = c.CAN + c.Intl, allowed = Math.floor(n * CAP_PCT + 1e-9);
-    m = { c, n, den:n, kept:n, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
+    m = { c, who, n, den:n, kept:n, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
   }
   if(!m.n) return "";
   const res = m.over > 0 ? `<span class="rcap-res bad">${m.over} over</span>`
@@ -6083,7 +6085,7 @@ function rosterCapCard(school, season, players){
   return `<div class="capx-card rcap-card">
     <div class="rcap-top"><h3>Cap exposure ${esc(season)}</h3>${res}</div>
     <div class="rcap-line"><b>${m.intl}</b> international of <b>${m.allowed}</b> allowed (20% of ${m.n}, rounded down)</div>
-    <div class="rcap-bar">${capBarHtml(m)}<span class="rcap-limit"></span><span class="rcap-limit-lab">20% limit</span></div>
+    <div class="rcap-bar">${capBarHtml(m, true)}<span class="rcap-limit"></span><span class="rcap-limit-lab">20% limit</span></div>
     <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span></div>
     <p class="capx-note rcap-note"><button type="button" class="capx-cmtoggle" data-cap-go>Details</button></p>
   </div>`;
