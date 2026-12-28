@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""ncaa/games.json -> ncaa/site/: the files the NCAA D1 page (site/ncaa.html) reads, in the same layouts the NEPSAC Teams
+page reads for its Scouting report and Game Data cards. Run by build_ncaa.py; nothing here feeds hub/ or NEPSAC.
+  scout_toi.json, scout_games.json  Scouting report (site/ncaa_scout.js, a copy of nepsac's scout.js)
+  tpe_games.json, hudl_games.json   Game Data
+  rosters.json                      {school:[{pk,name,no,pos,cls,camp:[Fr,So,Jr,Sr],yob}]} from colrosters + master
+TPE first, then Hudl: a game is counted once per team (scout.js masks: bit 1 TPE, 2 Hudl)."""
+import json, os, re, glob, sys
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+J = lambda *p: json.load(open(os.path.join(R, *p), encoding='utf-8'))
+OUT = os.path.join(R, 'ncaa', 'site'); os.makedirs(OUT, exist_ok=True)
+def dump(n, o): json.dump(o, open(os.path.join(OUT, n), 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+SEASON = '2026-27'
+D = J('ncaa', 'games.json'); ROST = J('colrosters.json')[SEASON]
+MASTER = {m['PersonKey']: m for m in J('master.json')}
+sys.path.insert(0, os.path.join(R, 'tools')); import tpe_capture_to_rows as T
+
+def secs(v):
+    m = re.match(r'^(\d+):(\d\d)$', str(v)); return int(m[1]) * 60 + int(m[2]) if m else None
+def num(v):
+    s = str(v).replace('%', '').strip()
+    if s in ('', '-'): return None
+    try: f = float(s)
+    except ValueError: return None
+    return int(f) if f == int(f) else round(f, 3)
+
+def position(pk, fallback):
+    p = str((MASTER.get(pk) or {}).get('Position') or '').strip().upper()
+    if p in ('F', 'D', 'G'): return p
+    return str(fallback or '').split('/')[0]
+rosters = {s: [{'pk': p['pk'], 'name': (MASTER.get(p['pk']) or {}).get('Name') or p['name'], 'no': str(p.get('no') or ''), 'pos': position(p['pk'], p.get('pos')), 'cls': p.get('y') or '',
+                'camp': [(MASTER.get(p['pk']) or {}).get(k) or '' for k in ('Fresh', 'Soph', 'Jr', 'Sr')], 'yob': (MASTER.get(p['pk']) or {}).get('BirthYr') or ''} for p in ro] for s, ro in ROST.items()}
+dump('rosters.json', rosters)
+NAME = {(s, p['pk']): p['name'] for s, ro in rosters.items() for p in ro}
+
+# Hudl column (name without its short code) -> Game Data metric key, as nepsac/tools/import_hudl.py
+HK = {'Time on ice': 'toi', 'All shifts': 'shifts', 'Power play time': 'ppt', 'Short-handed time': 'sht', 'Puck control time': 'pct', 'Playing in attack': 'att', 'Playing in defense': 'def',
+      'Goals': 'g', 'First assist': 'a1', 'Second assist': 'a2', 'Assists': 'a', 'Points': 'pts', '+/-': 'pm', 'Plus': 'plus', 'Minus': 'minus', 'Shots': 'sh', 'Shots on goal': 'sog', 'Missed shots': 'miss',
+      'Blocked shots': 'blk', 'Shots 5 v 5': 'sh5', 'Power play shots': 'ppsh', 'Short-handed shots': 'shsh', 'Slapshot': 'slap', 'Wrist shot': 'wrist', 'Scoring chances - total': 'sc',
+      'Inner slot shots - total': 'inner', 'Outer slot shots - total': 'outer', 'xG (Expected goals)': 'xg', 'xG with a player on': 'xgon', "Opponent's xG with a player on": 'xgopp',
+      "Net xG (xG player on - opp. team's xG)": 'nxg', 'CORSI+': 'cf', 'CORSI-': 'ca', 'CORSI': 'corsi', 'Fenwick for': 'ff', 'Fenwick against': 'fa', 'Hits': 'hits', 'Hits against': 'hitsag',
+      'Shots blocking': 'sblk', 'Puck retrievals after shots': 'ret', 'Blocked shots from the slot': 'bslot', 'Penalties': 'pen', 'Penalty time': 'pent', 'Penalties drawn': 'pend',
+      'Faceoffs': 'fo', 'Faceoffs won': 'fow', 'Faceoffs lost': 'fol', 'Faceoffs in DZ': 'fodz', 'Faceoffs won in DZ': 'fodzw', 'Faceoffs in NZ': 'fonz', 'Faceoffs won in NZ': 'fonzw',
+      'Faceoffs in OZ': 'fooz', 'Faceoffs won in OZ': 'foozw'}
+TIMES = {'toi', 'ppt', 'sht', 'pct', 'att', 'def', 'pent'}
+def colkey(label): return HK.get('+/-' if label.startswith('+/-') else label.rsplit(' ', 1)[0])
+lost = set(HK.values()) - {colkey(h) for h in D['skaters']['header'][6:]}
+if lost: raise SystemExit('Hudl columns not found for: %s' % sorted(lost))
+
+G = D['games']
+meta = lambda g, gid: {'id': gid, 'date': g['date'], 'season': SEASON, 'home': g['home'], 'away': g['away'], 'hs': g['hs'], 'as': g['as']}
+hudl = {'games': [], 'players': [], 'goalies': [], 'maps': {}}; tpe = {'games': [], 'players': [], 'goalies': [], 'maps': {}}
+for g in G:
+    if g.get('id'): hudl['games'].append(meta(g, str(g['id'])))
+    if g.get('tpeId'): tpe['games'].append(meta(g, str(g['tpeId'])))
+H = D['skaters']['header']
+for r in D['skaters']['rows']:
+    gi, school, pk, name, no = r[:5]; m = {}
+    for h, v in zip(H[6:], r[6:]):
+        k = colkey(h)
+        if not k: continue
+        x = secs(v) if k in TIMES else num(v)
+        if x is not None: m[k] = x
+    pos = position(pk, r[5])
+    if not m.get('toi') or pos == 'G': continue
+    hudl['players'].append({'gid': str(G[gi]['id']), 'team': school, 'pk': pk, 'name': NAME.get((school, pk), name), 'pos': pos, 'n': no, 'm': m})
+H = D['goalies']['header']
+for r in D['goalies']['rows']:
+    gi, school, pk, name, no = r[:5]; v = dict(zip(H[6:], r[6:]))
+    toi = secs(v['Time on ice TOI'])
+    if not toi: continue
+    hudl['goalies'].append({'gid': str(G[gi]['id']), 'team': school, 'pk': pk, 'name': NAME.get((school, pk), name), 'n': no, 'toi': toi,
+        'ga': num(v['Goals against GA']) or 0, 'sa': num(v['Shots on goal SA']) or 0, 'sv': num(v['Saves SV']) or 0, 'xgc': num(v.get('xG conceded xG', '')) or 0})
+H = D['tpe']['header']
+for r in D['tpe']['rows']:
+    gi, school, pk, name, no = r[:5]; v = dict(zip(H[6:], r[6:])); gid = str(G[gi]['tpeId']); pos = position(pk, r[5])
+    base = {'gid': gid, 'team': school, 'pk': pk, 'name': NAME.get((school, pk), name), 'n': no}
+    if pos == 'G' or r[5] == 'G':
+        tpe['goalies'].append(dict(base, toi=v['toi_seconds'], ga=v['goals_against'], sa=v['shots_against'], sv=v['saves']))
+    else:
+        tpe['players'].append(dict(base, pos=pos, m={k: num(x) for k, x in v.items() if k not in ('saves', 'shots_against', 'goals_against') and num(x) is not None}))
+
+# TPE shot maps from the deep captures (same frame as the Hudl rink image)
+import tpe_shotmap
+caps = {str(J('ncaa', 'captures', os.path.basename(f))['gid']): J('ncaa', 'captures', os.path.basename(f))['meta'] for f in glob.glob(os.path.join(R, 'ncaa', 'captures', 'tpe_game_*.json'))}
+for g in tpe['games']:
+    base = os.path.join(R, 'ncaa', 'deep', 'games', g['id'])
+    if not os.path.exists(os.path.join(base, 'latest.json')): continue
+    rev = J('ncaa', 'deep', 'games', g['id'], 'latest.json')['revision']; ev = J('ncaa', 'deep', 'games', g['id'], rev, 'shots.json')
+    m = caps[g['id']]; home, away = m['homeId'], m['awayId']
+    d = tpe_shotmap.from_events(ev, home, away)
+    if abs(d['goals'][0] - g['hs']) + abs(d['goals'][1] - g['as']) > 1: print('shot map skipped', g['id'], d['goals'], g['hs'], g['as']); continue
+    tpe['maps'][g['id']] = {g['home']: d['h'], g['away']: d['a']}
+dump('tpe_games.json', tpe); dump('hudl_games.json', hudl)
+
+# ---- Scouting report: one team per school, one season ----
+TI = {s: i for i, s in enumerate(sorted(ROST))}
+own = {}
+for src, data in ((0, tpe), (1, hudl)):
+    gm = {g['id']: g for g in data['games']}
+    rows = [(0, p) for p in data['players']] + [(1, p) for p in data['goalies']]
+    for gk, p in rows:
+        g = gm[p['gid']]
+        key = (g['date'], g['home'], g['away'])
+        e = own.setdefault(p['team'], {}).setdefault(key, {'src': {}})
+        s = e['src'].setdefault(src, {'g': g, 'r': [], 'gl': []})
+        if gk: s['gl'].append([p['pk'], p['name'], src, p['toi'], p['sa'], p['ga']])
+        else:
+            m = p['m']
+            if src == 0:
+                if m.get('toi_seconds') is None: continue
+                v = [m['toi_seconds'], m.get('shifts') or 0, m.get('pp_toi_seconds') or 0, m.get('pk_toi_seconds') or 0, m.get('goals') or 0, m.get('assists') or 0, m.get('shots_on_goal') or 0, m.get('on_ice_xg_for'), m.get('on_ice_xg_against')]
+            else:
+                v = [m['toi'], m.get('shifts') or 0, m.get('ppt') or 0, m.get('sht') or 0, m.get('g') or 0, m.get('a') or 0, m.get('sog') or 0, m.get('xgon', 0), m.get('xgopp', 0)]
+            s['r'].append([p['pk'], p['name'], p['pos'], src] + v)
+games, glist, per, rows, gls = {}, {}, {}, [], []
+for school, gg in own.items():
+    ti = TI[school]; k = '%d|0' % ti; n = [0, 0]; lst = []; dat = {}; agg = {}; gagg = {}
+    for (date, home, away), e in sorted(gg.items()):
+        have = sorted(e['src']); mask = sum(1 << s for s in have)
+        g = e['src'][have[0]]['g']; ish = g['home'] == school; gid = g['id']
+        lst.append([gid, date, g['away'] if ish else g['home'], 1 if ish else 0, g['hs'] if ish else g['as'], g['as'] if ish else g['hs'], mask])
+        dat[gid] = {'m': mask, 'r': [], 'g': []}
+        for s in have:
+            n[s] += 1; x = e['src'][s]; dat[gid]['r'] += x['r']; dat[gid]['g'] += x['gl']
+            for row in x['r']:
+                pk, nm, pos = row[:3]; v = row[4:]
+                a = agg.setdefault((pk, nm, pos, s, mask), [0] * 11); a[0] += 1
+                for i in range(6): a[i + 1] += v[i]
+                a[7] += v[6]
+                if v[7] is not None and v[8] is not None: a[8] += v[7]; a[9] += v[8]; a[10] += 1
+            for row in x['gl']:
+                a = gagg.setdefault((row[0], row[1], s, mask), [0, 0, 0, 0]); a[0] += 1; a[1] += row[3]; a[2] += row[4]; a[3] += row[5]
+    games[k] = n; glist[k] = lst; per[k] = dat
+    rows += [[ti, 0, pk, nm, pos, s, mask] + a[:8] + [round(a[8], 2), round(a[9], 2), a[10]] for (pk, nm, pos, s, mask), a in sorted(agg.items())]
+    gls += [[ti, 0, pk, nm, s, mask, a[0], a[1], a[2], a[3], a[1]] for (pk, nm, s, mask), a in sorted(gagg.items())]
+dump('scout_toi.json', {'header': ['ti', 'si', 'pk', 'name', 'pos', 'src', 'mask', 'gp', 'toi', 'shifts', 'pp', 'pk2', 'g', 'a', 'sog', 'xgf', 'xga', 'xn'], 'seasons': ['2026–27'],
+                        'teams': sorted(ROST), 'games': games, 'glist': glist, 'rows': rows, 'goalies': gls})
+dump('scout_games.json', {'games': per})
+print('ncaa/site: tpe %d games, hudl %d games, %d shot maps, scout %d rows %d goalie rows' % (len(tpe['games']), len(hudl['games']), len(tpe['maps']), len(rows), len(gls)))

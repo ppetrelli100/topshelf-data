@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="hubteam.css">
 <link rel="stylesheet" href="hubd1.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TPE Stat Browser</title>
+<title>TPE/Hudl</title>
 <style>
   :root{
     /* Shared tokens with the rest of the site (camps.html etc.) */
@@ -899,7 +899,7 @@
   .tpe-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .tpe-tab:hover:not(.active){background:#f9fafb}
   .tpe-soon{max-width:720px;margin:16px auto 60px;padding:0 16px}
-  @media(max-width:700px){.tpe-tabs{gap:8px}.tpe-tab{flex:1;text-align:center;padding:9px 6px}}
+  @media(max-width:700px){.tpe-tabs{gap:6px}.tpe-tab{flex:1;text-align:center;padding:9px 4px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -915,7 +915,7 @@
     <a href="clubview.html">Clubs</a>
     <a href="camps.html">Camps</a>
     <a href="playerview.html">Players</a>
-    <a href="tpe.html" class="here">TPE</a>
+    <a href="tpe.html" class="here">TPE/Hudl</a>
     <a href="updates.html" id="navUpdates" style="display:none">Updates</a>
   </div>
 </nav>
@@ -926,6 +926,7 @@
   <button type="button" class="tpe-tab" data-panel="usah">USA camps</button>
   <button type="button" class="tpe-tab" data-panel="teamdata">Team Data</button>
   <button type="button" class="tpe-tab" data-panel="avail">Data Available</button>
+  <button type="button" class="tpe-tab" data-panel="ncaa">NCAA D1</button>
 </div>
 
 <div id="panel-usah" style="display:none">
@@ -1028,6 +1029,7 @@
   <div id="d1m-hudl" style="display:none"><div id="hubD1MHudl"></div></div>
 </div></div>
 <div id="panel-avail" style="display:none"><div class="tpe-soon" style="max-width:1400px"><iframe id="availFrame" title="TPE data available" style="width:100%;height:900px;border:0;display:block" data-src="teamview.html?view=tpegms"></iframe></div></div>
+<div id="panel-ncaa" style="display:none"><div class="tpe-soon" style="max-width:1440px;padding:0"><iframe id="ncaaFrame" title="NCAA D1 scouting report and game data" style="width:100%;height:900px;border:0;display:block" data-src="ncaa.html"></iframe></div></div>
 
 <script src="hubteam.js"></script>
 <script src="hubdata.js"></script>
@@ -1035,6 +1037,7 @@
 <script>
 var HUB_BASE_TPE = "/data/hub/", MASTER_URL_TPE = "/data/master.json";
 if(window.HubTeam) HubTeam.init({ base: HUB_BASE_TPE, getMaster: function(){ return window.HubData ? HubData.getMaster() : {}; } });
+window.addEventListener('message', function(e){ if(e.data && e.data.ncaaH){ document.getElementById('ncaaFrame').style.height = Math.max(500, e.data.ncaaH + 40) + 'px'; } });
 window.addEventListener('message', function(e){ if(e.data && e.data.tpeAvailH){ document.getElementById('availFrame').style.height = Math.max(400, e.data.tpeAvailH + 8) + 'px'; } });
 // merged D1 commits tab: one layout, a switch between the two sources; each is loaded on first use and they are never mixed
 function showD1Src(src){
@@ -1050,13 +1053,14 @@ document.querySelectorAll('.tpe-tab').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('.tpe-tab').forEach(function(x){ x.classList.toggle('active', x === b); });
     if(b.dataset.panel === 'avail'){ var fr = document.getElementById('availFrame'); if(!fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
+    if(b.dataset.panel === 'ncaa'){ var nf = document.getElementById('ncaaFrame'); if(!nf.getAttribute('src')) nf.setAttribute('src', nf.dataset.src); }
     if(b.dataset.panel === 'teamdata' && !window._hubDataInit && window.HubData){ window._hubDataInit = true; HubData.init(document.getElementById('hubData'), { masterUrl: MASTER_URL_TPE }); }
     if(b.dataset.panel === 'd1') showD1Src(window._d1Src || 'tpe');
-    ['d1','usah','teamdata','avail'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
+    ['d1','usah','teamdata','avail','ncaa'].forEach(function(p){ document.getElementById('panel-' + p).style.display = (p === b.dataset.panel) ? '' : 'none'; });
     try{ history.replaceState(null, '', b.dataset.panel === 'd1' ? location.pathname + location.search : '#' + b.dataset.panel); }catch(e){}   // remember the tab across a refresh
   });
 });
-(function(){   // open the tab named in the URL (#usah, #teamdata, #avail); D1 commits otherwise. #d1hudl and #d1new are earlier names.
+(function(){   // open the tab named in the URL (#usah, #teamdata, #avail, #ncaa); D1 commits otherwise. #d1hudl and #d1new are earlier names.
   var want = (location.hash || '').replace('#', '');
   if(want === 'd1hudl') window._d1Src = 'hudl';
   if(want === 'd1hudl' || want === 'd1new') want = 'd1';

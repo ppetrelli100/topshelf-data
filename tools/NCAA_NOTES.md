@@ -9,3 +9,8 @@
   passes.json is not kept (regenerate from raw.json.gz with tpe_deep_pull.convert).
 - `python3 tools/build_ncaa.py` -> ncaa/games.json + ncaa/unmatched.csv. Names/positions from colrosters.json 2026-27. games[i].use says which copy counts
   (tpe over hudl); never add the two together.
+
+## The NCAA D1 page (TPE/Hudl tab -> NCAA D1 sub-tab)
+`python3 tools/build_ncaa.py` rebuilds ncaa/games.json and then ncaa/site/ (tools/build_ncaa_site.py), which the page reads through /data/ncaa/site/.
+site/ncaa.html and site/ncaa_scout.js/.css were generated from nepsac's teams.html and scout.js so the two cards match; change both when a card changes.
+Initial focus (user, Dec 27 2026): time on ice.

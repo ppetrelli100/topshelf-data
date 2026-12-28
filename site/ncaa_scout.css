@@ -1,0 +1,62 @@
+/* Teams page Scouting report card (ported from TopShelf hubteam.css) */
+.sc-note{padding:12px 0;color:var(--ink-soft);font-style:italic}
+.hi-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0 6px}
+.hi-src{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.hi-src b{font-weight:700;color:var(--ink-soft)}
+.hi-src input{accent-color:var(--accent);margin:0}
+.hi-src.hi-off{opacity:.5;cursor:default}
+.hi-hint{font-size:12px;color:var(--ink-soft)}
+.hi-src.hi-grad{margin-left:auto}
+.hi-j{flex:0 0 22px;text-align:right;font-style:italic;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.hi-bar{flex:1 1 auto;display:flex;height:14px;background:var(--surface);border-radius:4px;overflow:hidden}
+.hi-es,.hi-pp,.hi-pk{display:block;height:100%}
+.hi-es{background:var(--accent)} .hi-pp{background:#2f9e6b} .hi-pk{background:#8da6e8}
+.hi-v{flex:0 0 40px;text-align:right;font-variant-numeric:tabular-nums}
+.hi-thin{opacity:.55}
+.hi-unm,.ht-viz .ht-bar.hi-unm{opacity:.5;font-style:italic}
+.hi-foot{margin-top:10px;font-size:12px;color:var(--ink-soft)}
+.hi-foot .hi-k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.sc-sec{margin-top:14px}
+.sc-sec h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:baseline;gap:10px}
+.sc-hint{font-weight:400;font-size:11.5px;color:var(--ink-soft);text-transform:none;letter-spacing:0}
+.sc-key{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f1f3f5;font-size:13px;flex-wrap:wrap}
+.sc-key:last-child{border-bottom:0}
+.sc-kn{font-weight:400}
+.sc-why{color:var(--ink-soft);font-size:12.5px;flex:1 1 260px}
+.sc-tags{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sc-commit{font-size:12px}
+.sc-scroll{overflow-x:auto}
+.sc-tbl{width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
+.sc-tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sc-tbl td{padding:3px 8px;border-bottom:1px solid #f1f3f5;white-space:nowrap}
+.sc-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.sc-tbl td.hi-j{width:30px;padding-right:2px}
+.sc-pn{overflow:hidden;text-overflow:ellipsis}
+.sc-ttw{display:flex;align-items:center;gap:8px}
+.sc-bar{flex:1 1 auto;min-width:110px}
+.sc-tt .hi-v{flex:0 0 40px}
+.sc-tbl td,.sc-tbl th{overflow:hidden;text-overflow:ellipsis}
+.sc-hot{font-weight:700;color:var(--accent)}
+.sc-gnote{color:var(--ink-soft);font-size:12px}
+.sc-cl{color:var(--ink-soft)}
+.sc-tbl th.sc-xg{text-transform:none}
+.sc-tm{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-soft);font-size:12px}
+.lg-s{display:none}
+/* phones: narrower number + name columns, shorter ice-time bar, so the first stat columns peek in at the edge (a cue to scroll) */
+@media (max-width:700px){
+  .lg-f{display:none} .lg-s{display:inline}
+  .sc-tbl{min-width:0;width:802px}
+  .sc-tbl col:nth-child(1){width:20px !important}
+  .sc-tbl col:nth-child(2){width:112px !important}
+  .sc-tbl col:nth-child(3){width:116px !important}
+  .sc-tbl th:first-child,.sc-tbl td:first-child{padding-left:0;padding-right:0}
+  .sc-tbl th.sc-hnum{text-align:right}
+  .sc-tbl td.hi-j{width:auto;padding-right:0;text-align:right}
+  .sc-tbl th.sc-hname,.sc-tbl td.sc-pn{padding-left:6px}
+  .sc-bar{min-width:46px}
+  /* teamview.html freezes columns 1-2 of every table on phones at left:0 / left:26px; match that to this table's 20px + 112px
+     columns so nothing scrolls through the gap between the jersey number and the name */
+  .sc-tbl th:nth-child(1),.sc-tbl td:nth-child(1){left:0;width:20px;min-width:20px;max-width:20px;padding:3px 2px 3px 0;box-sizing:border-box}
+  .sc-tbl th:nth-child(2),.sc-tbl td:nth-child(2){left:20px;width:112px;min-width:112px;max-width:112px;box-sizing:border-box;padding-left:6px}
+  .sc-tbl thead th:nth-child(1),.sc-tbl thead th:nth-child(2){background:#fbfbfc}
+}

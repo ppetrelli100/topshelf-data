@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCAA D1 — TPE/Hudl</title>
+<link rel="stylesheet" href="ncaa_scout.css">
+<style>
+:root{
+  --bg:#d9e9f5; --card:#fff; --ink:#15181d; --ink-soft:#6b7280;
+  --line:#e6e8ec; --accent:#1d4ed8; --accent-soft:#eef2ff;
+  --sage:#5f7a6d; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.10);
+  --data:#4b5563; --warn:#e0281f;
+  --muted:#6b7280; --surface:#f9fafb;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+body{margin:0;background:transparent;color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
+
+/* nav — same shared-nav convention as TopShelf */
+.nav{background:var(--card,#fff);border-bottom:0.5px solid var(--line,#e5e7eb);padding:0 20px;height:52px;
+  display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.nav-logo{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted,#6b7280);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.nav-logo-icon{width:18px;height:18px;object-fit:contain}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted,#6b7280);text-decoration:none;
+  padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+.nav-links a:hover{background:var(--surface,#f9fafb)}
+.nav-links a.here{color:#1d4ed8;background:#eff6ff}
+.nav-sep{color:#e5e7eb;font-size:18px}
+@media(max-width:700px){.nav-logo{display:none} .nav-sep{display:none} .nav-links{margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}}
+
+.head{padding:26px 0 16px}
+.legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:12.5px; color:#6b7280}
+.legend-item{display:inline-flex; align-items:center; gap:5px}
+.legend .camp-x, .legend .camp-miss{padding:0; font-size:14px}
+.head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.back-link{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;
+  color:var(--accent);text-decoration:none;margin-bottom:8px}
+.back-link:hover{text-decoration:underline}
+
+/* view toggle */
+.viewtabs{display:flex;gap:6px;margin:0 0 14px}
+.vtab{font:inherit;font-weight:700;font-size:13px;padding:8px 16px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+.vtab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.vtab:hover:not(.active){background:var(--surface)}
+
+/* controls */
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:16px 18px;display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+.ctl input,.ctl select{font:inherit;padding:8px 11px;border:1px solid #d6dae0;border-radius:8px;
+  background:#fff;color:var(--ink)}
+.ctl input#teamInput{width:340px}
+.ctl input#teamInputA,.ctl input#teamInputB{width:220px}
+.ctl select#seasonSel{width:118px}
+.ctl input:focus,.ctl select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.combo{position:relative}
+.combo-list{position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:4px;background:#fff;
+  border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.14);
+  max-height:320px;overflow:auto;display:none}
+.combo-list.open{display:block}
+.combo-item{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.combo-item:hover,.combo-item.hi{background:var(--accent-soft)}
+.combo-item .ci-meta{color:var(--ink-soft);font-size:12px;white-space:nowrap}
+.combo-empty{padding:10px 12px;color:var(--ink-soft)}
+/* Team pickers: columns (A-Z down, then across) so every school is visible at once */
+.combo-list.cols{right:auto;max-height:min(70vh,520px)}
+.combo-list.cols.open{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-content:start}
+.combo-list.cols .combo-item{padding:5px 10px;font-size:13.5px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);margin-bottom:16px;min-width:0;max-width:100%}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;align-items:baseline;gap:10px}
+.card-h h2{margin:0;font-size:14px;font-weight:700}
+.card-h .sub{color:var(--ink-soft);font-size:12px}
+.card-b{padding:6px 16px 14px}
+.empty{padding:38px 16px;text-align:center;color:var(--ink-soft)}
+.est-note{margin:10px 14px 0;padding:8px 12px;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:12.5px}
+.err{padding:12px 16px;color:var(--warn);font-weight:600;margin-bottom:12px}
+
+/* team identity */
+.tname{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.th-left{display:inline-flex;align-items:center;gap:8px}
+.tname-suffix{font-size:13px;font-weight:600;color:var(--ink-soft)}
+.roster-link{display:inline-flex;align-self:center;padding:3px;border-radius:6px;color:var(--ink-soft)}
+.roster-link:hover{color:#1d4ed8;background:#eff6ff}
+.card-h.collapsible{cursor:pointer}
+.card-h.collapsible:hover{background:var(--surface)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.chev{color:var(--ink-soft);font-size:11px}
+.res{font-weight:700}
+.res-W{color:#5b9a6c}
+.res-L{color:var(--warn)}
+.res-T{color:var(--data)}
+/* Win-probability meter: five faint segments (red -> green), the team's band lit. */
+.wp-meter{display:inline-flex;align-items:center;gap:2px;cursor:pointer;user-select:none;vertical-align:middle;padding:2px 0}
+.wp-meter i{display:block;width:9px;height:12px;border-radius:2px;opacity:.22}
+.wp-meter i.on{opacity:1;height:16px}
+.wp-meter i:nth-child(1){background:#c0483f}.wp-meter i:nth-child(2){background:#e8a3a3}.wp-meter i:nth-child(3){background:#c3c8d0}
+.wp-meter i:nth-child(4){background:#8cc79e}.wp-meter i:nth-child(5){background:#2f8f4e}
+.wp-meter .wp-n{display:none;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.wp-meter.show i{display:none}.wp-meter.show .wp-n{display:inline}
+.sched-time{display:block;font-size:10.5px;color:var(--ink-soft)}
+.sched-controls{gap:6px;align-items:center}
+.sched-controls .season-sel,.sched-model{display:inline-block;font:inherit;font-size:12px;padding:3px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.sched-model{font-weight:700;color:var(--accent,#1d4ed8)}
+.res-tip{cursor:pointer}
+.res-tip{position:relative}
+.res-pred{display:none;position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:8px;white-space:nowrap;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:500}
+.res-pred b{font-weight:800}
+.res-tip.show .res-pred{display:block}
+@media (hover:hover){ .res-tip:hover .res-pred{display:block} }
+.res-pred.wp-b1{background:#c0483f;color:#fff}.res-pred.wp-b2{background:#e8a3a3;color:#1a1d23}.res-pred.wp-b3{background:#c3c8d0;color:#1a1d23}
+.res-pred.wp-b4{background:#8cc79e;color:#1a1d23}.res-pred.wp-b5{background:#2f8f4e;color:#fff}
+@media(max-width:700px){
+  .sched-card .tname-suffix{display:none}
+  .sched-card .card-h{padding:9px 8px;gap:6px}
+  .sched-card .team-logo-lg{display:none}
+  .sched-card .th-left{min-width:0;gap:4px}
+  .sched-card .tname{font-size:15px;min-width:0}
+  .sched-card .hdr-right{flex:none;gap:4px}
+  .sched-card .sched-controls{gap:4px}
+  .sched-card .sched-controls select{font-size:11px;padding:2px}
+}
+.sched-ha{color:var(--ink-soft);font-size:11px;width:22px;text-align:center}
+tr.tbd-game td{color:var(--ink-soft);font-style:italic}
+.sched-forecast{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-soft);line-height:1.5}
+.sched-forecast b{color:var(--ink)}
+.sched-record{padding:12px 16px;border-top:1px solid var(--line);font-weight:700;font-size:13px}
+.sched-more{display:block;width:100%;padding:9px 16px;border:0;border-top:1px solid var(--line);background:none;
+  font:inherit;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;text-align:left}
+.sched-more:hover{text-decoration:underline}
+.sched-record-note{font-weight:500;color:var(--ink-soft);font-size:11.5px}
+tr.nl-game td{color:var(--ink-soft)}
+tr.nl-game .res{opacity:.65}
+.opp-link{cursor:pointer}
+.opp-link:hover{color:var(--accent);text-decoration:underline}
+.nl-tag{font-size:10px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;
+  letter-spacing:.04em;margin-left:5px}
+
+
+/* Ice time card: fills the left column down to the bottom of the Schedule card */
+.hl-sched-row{align-items:stretch}
+.hl-gd-col{display:flex;flex-direction:column}
+.ice-card{flex:1 1 0;min-height:420px;display:flex;flex-direction:column;overflow:hidden}
+.ice-card.ice-collapsed{flex:0 0 auto;min-height:0}
+.ice-ctl{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
+.ice-src{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer;user-select:none}
+.ice-src b{color:var(--ink)}
+.ice-src input{margin:0;cursor:pointer}
+.ice-src:has(input:checked){border-color:var(--accent);color:var(--accent)}
+.ice-src.ice-off{opacity:.4;cursor:default}.ice-src.ice-off input{cursor:default}
+.ice-scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:10px 16px 8px}
+.ice-body{padding:14px 16px 18px}
+.ice-sec h3{margin:12px 0 4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between}
+.ice-row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12.5px}
+.ice-n{flex:0 0 138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ice-n i{font-style:normal;font-size:10.5px;color:var(--ink-soft);margin-left:5px}
+.ice-bar{flex:1 1 auto;display:flex;height:13px;background:var(--surface);border-radius:4px;overflow:hidden}
+.ice-bar span{display:block;height:100%}
+.ice-es{background:var(--accent)}.ice-pp{background:#2f9e6b}.ice-pk{background:#8da6e8}
+.ice-v{flex:0 0 40px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ice-gp,.ice-gph{flex:0 0 26px;text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.ice-thin .ice-bar{opacity:.45}.ice-thin .ice-n,.ice-thin .ice-v{color:var(--ink-soft)}
+.ice-foot{padding:8px 16px 10px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-soft)}
+.ice-k{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}.ice-foot .ice-k:first-child{margin-left:0}
+
+/* Game Data card */
+.gd-tiles{display:flex;gap:12px;flex-wrap:wrap;padding:14px 16px 4px}
+.gd-tile{min-width:150px;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.gd-tile:hover{border-color:var(--accent)}
+.gd-tile.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.gd-tile .gd-name{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.gd-tile .gd-count{display:block;font-size:22px;font-weight:800;margin-top:2px}
+.gd-tile .gd-sub{font-size:11px;color:var(--ink-soft)}
+.gd-panel{padding:14px 16px 18px;min-height:140px}
+.gd-tile.gd-opp .gd-name,.gd-tile.gd-opp .gd-count,.gd-tile.gd-opp .gd-sub{color:#9ca3af}
+.gd-tiles .hi-grad{align-self:center}
+
+/* Game Data > 49ing team-data view (one variable, one team; same idea as TopShelf's TPE Team Data) */
+.gd49-note{font-size:11.5px;color:var(--ink-soft);margin:0 0 10px}
+.gd49-ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.gd-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.gd-seg button{border:0;background:var(--card);padding:5px 14px;font:inherit;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer}
+.gd-seg button+button{border-left:1px solid var(--line)}
+.gd-seg button.on{background:var(--accent);color:#fff}
+.gd49-unm .gd49-bar-n{color:#9ca3af;font-style:italic}
+.gd49-dd{position:relative;display:inline-block}
+.gd49-ddb{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:5px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.gd49-ddb:hover{border-color:var(--accent)}
+.gd49-ddn{font-weight:500;color:var(--ink-soft)}
+.gd49-ddp{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:260px;max-height:300px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 10px}
+.gd49-ddp label{display:flex;align-items:center;gap:7px;font-size:12px;padding:4px 0;cursor:pointer;white-space:nowrap}
+.gd49-ddp label.gd49-all{font-weight:700;border-bottom:1px solid var(--line);margin-bottom:3px;padding-bottom:6px}
+.gd49-ddp input{accent-color:var(--accent);margin:0}
+.gh-picker{max-height:640px;overflow-y:auto}
+/* wide screens: long variable lists (TPE has the most) run in two columns so every variable shows without scrolling, as on TopShelf's Team Data */
+@media (min-width:1000px){
+  .gh-picker.gh-wide{flex:0 0 520px;max-height:none;overflow:visible;column-count:2;column-gap:22px}
+  .gh-picker.gh-wide h4{column-span:all}
+  .gh-picker.gh-wide .gd49-cat{break-inside:avoid}
+}
+.gh-map{display:block;width:100%;max-width:460px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0}
+.gh-mapwrap{max-width:480px}
+.gh-s circle{fill:#111;fill-opacity:.7}.gh-g circle{fill:#2f9e44;stroke:#fff;stroke-width:1.2}.gh-x path{stroke:#4b5563;stroke-width:1.6;stroke-opacity:.8;fill:none}
+.g49-kg{background:#2f9e44}.g49-ks{background:#f5c400}.g49-km{background:#e03131}.g49-kb{background:#4b5563}
+.gh-outs{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:12px}.gh-outs label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.gh-outs input{accent-color:var(--accent);margin:0}
+.gh-k{display:inline-block;width:10px;height:10px;border-radius:50%;font-style:normal;font-size:12px;line-height:10px;text-align:center}.gh-kg{background:#2f9e44}.gh-ks{background:#111}.gh-kx{background:none;color:#4b5563;border-radius:0;font-weight:700}
+.gd49-layout{display:flex;gap:16px;align-items:flex-start}
+.gd49-picker{flex:0 0 230px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.gd49-picker h4{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:6px}
+.gd49-cat{margin-bottom:12px}.gd49-cat:last-child{margin-bottom:0}
+.gd49-cat-t{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:3px}
+.gd49-picker label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-soft);padding:3px 0;cursor:pointer}
+.gd49-picker label:hover{color:var(--ink)}
+.gd49-picker input{accent-color:var(--accent);margin:0}
+.gd49-chart{flex:1 1 0;min-width:0}
+.gd49-sec{margin-bottom:22px}.gd49-sec:last-child{margin-bottom:0}
+.gd49-chart h3{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:6px}
+.gd49-bar{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12.5px}
+.gd49-bar-n{flex:0 0 130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd49-bar-t{flex:1 1 auto;height:14px;background:var(--surface);border-radius:4px;overflow:hidden}
+.gd49-bar-f{display:block;height:100%;background:var(--accent);border-radius:4px}
+.gd49-bar-t.st{display:flex}.gd49-bar-t.st>span{border-radius:0}
+.gd49-bar-v{flex:0 0 48px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+@media (max-width:900px){.gd49-layout{flex-direction:column;align-items:stretch}.gd49-picker{flex:1 1 auto;width:100%;box-sizing:border-box}.gd49-chart{flex:1 1 auto}.gd49-bar-n{flex-basis:100px}}
+
+/* Highlights card */
+.hl-body{padding-top:12px}
+.hl-stats{display:flex;gap:72px;flex-wrap:wrap;margin-bottom:20px}
+.hl-col{display:flex;flex-direction:column;gap:7px}
+.hl-stat{display:flex;gap:10px;font-size:13px}
+.hl-k{color:var(--ink-soft);min-width:150px}
+.hl-v{font-weight:700;color:var(--ink)}
+.hl-section{margin-bottom:34px}
+.hl-section:last-child{margin-bottom:0}
+.hl-section-h{font-weight:800;font-size:13px;margin-bottom:8px}
+.hl-crit{font-weight:500;font-style:italic;color:#9ca3af;font-size:11.5px;margin-left:6px}
+.hl-table{width:100%;max-width:420px;table-layout:fixed;border-collapse:collapse}
+.hl-table th{padding:2px 10px 6px 0;border-bottom:none;text-align:left;font-size:10.5px;
+  font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);cursor:default}
+.hl-table th:nth-child(1),.hl-table td:nth-child(1){width:46%}
+.hl-table th:nth-child(2),.hl-table td:nth-child(2){width:18%;text-align:center}
+.hl-table th:nth-child(3),.hl-table td:nth-child(3){width:18%;text-align:center}
+.hl-table th:nth-child(4),.hl-table td:nth-child(4){width:18%;text-align:center}
+.hl-table td{padding:4px 4px;border-bottom:none;white-space:nowrap;color:var(--data)}
+.hl-table td:first-child{padding-left:0}
+.hl-table th{padding-left:4px}
+.hl-table th:first-child{padding-left:0}
+.hl-table td.name{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.hl-table td.num{font-variant-numeric:tabular-nums}
+.hl-k[title]{cursor:help}
+.team-logo-sm{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:3px}
+.team-logo-lg{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px}
+
+/* roster table */
+table{border-collapse:collapse;width:max-content;min-width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:#fbfbfc;font-size:11px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;user-select:none;
+  border-bottom:1px solid #d6dae0}
+thead th:hover{color:var(--ink)}
+thead th .ar{color:var(--accent);font-size:10px;margin-left:3px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f7f9fc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td{color:var(--ink-soft)}
+td.idx{color:#aeb4bd;font-weight:600}
+td.name{color:var(--ink);font-weight:700;font-size:14.5px}
+td.name a{color:inherit;text-decoration:none}
+td.name a{display:inline-flex;align-items:center}
+td.name a:hover{color:var(--accent);text-decoration:underline}
+/* position badges — collegeview scheme */
+.posp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.01em}
+.posp.pF{background:#eef2ff;color:#3b5bdb}
+.posp.pD{background:#fff1e6;color:#d9480f}
+.posp.pG{background:#e6f7ee;color:#0f8a52}
+.posp.pX{background:#f3f4f6;color:var(--ink-soft)}
+.commit{color:var(--ink);font-weight:600}
+.dash{color:#c3c8d0}
+.cap{color:var(--accent);font-weight:800;margin-left:3px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.rl-short{display:none}
+th.c-camp,td.c-camp{text-align:center}
+
+/* All Teams section — full clickable list, no level/country split */
+
+/* camp attainment badges — identical to collegeview.html/teamview.html */
+.camp{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:2px 5px; border-radius:5px; white-space:nowrap; min-width:38px;
+  text-align:center; box-sizing:border-box}
+.camp-x{color:#aab0b8; background:transparent; font-weight:600; padding:2px 4px}
+.camp-miss{color:#c0392b; background:transparent; font-size:13px; padding:2px 4px}
+/* not-yet-reached class year — distinct from an empty/blank camp cell */
+.camp-future{display:inline-block; width:100%; min-width:44px; height:20px;
+  border-radius:4px; background:#d9dce1}
+
+/* summary */
+.sum table{width:100%}
+.sum th,.sum td{padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.sum thead th{position:static;background:none;border-bottom:1px solid #d6dae0;cursor:default}
+.sum td.v{text-align:right;font-variant-numeric:tabular-nums;color:var(--data);font-weight:600}
+.sum tr.tot td{border-bottom:none;font-weight:700;color:var(--ink);padding-top:7px}
+.sum tr.tot td.v{color:var(--ink)}
+
+/* comparison view */
+.cmp-tables{display:flex;gap:20px;align-items:flex-start;margin-top:20px}
+.hl-sched-row{display:flex;gap:16px;align-items:stretch}
+.hl-sched-col{flex:1;min-width:0}
+.season-radios{display:flex;gap:10px;font-size:12px;color:var(--ink-soft)}
+.season-radios label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+.season-radios input{margin:0;cursor:pointer}
+.season-sel{display:none;font:inherit;font-size:12px;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 6px}
+.cmp-panel{flex:1 1 0;min-width:0;max-width:100%}
+.cmp-summary{margin-top:16px;max-width:calc(50% - 10px)}
+.cmp-summary table{width:100%;table-layout:fixed}
+.cmp-summary th:first-child,.cmp-summary td:first-child{width:44%}
+.cmp-summary th:nth-child(2),.cmp-summary td:nth-child(2),
+.cmp-summary th:nth-child(3),.cmp-summary td:nth-child(3){width:28%}
+.cmp-summary th{padding:8px 3px;border-bottom:1px solid #d6dae0;font-size:10.5px;
+  font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-soft);text-align:center;
+  white-space:normal;word-break:break-word;line-height:1.25;vertical-align:bottom}
+.cmp-summary th:first-child{text-align:left}
+.cmp-summary td{padding:6px 3px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-summary td:first-child{padding-left:4px}
+.cmp-summary td.v{text-align:center;font-variant-numeric:tabular-nums;color:var(--data);font-weight:600}
+.cmp-summary td.v-sub{text-align:center;font-style:italic;font-size:11px;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;padding-top:0}
+/* The main total (e.g. "Goals") and its per-GP gloss read as one unit, so
+   the row separator belongs under the gloss, not wedged between them. */
+.cmp-summary tr.cmp-mainsub td{border-bottom:none;padding-bottom:1px}
+.cmp-summary tr.cmp-sub td{border-bottom:1px solid var(--line);padding-top:0;padding-bottom:5px}
+.cmp-summary tr.cmp-strong td{font-weight:700;color:var(--ink)}
+.cmp-summary tr.cmp-strong td.v{color:var(--ink)}
+tr.cmp-cat td{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-soft);background:var(--surface);padding:7px 4px 5px;border-bottom:1px solid var(--line)}
+tr.cmp-cat:first-child td{border-top:none}
+td.cmp-explain{font-size:11px;color:var(--ink-soft);white-space:normal;padding:4px 4px 8px;line-height:1.4}
+.cmp-th{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cmp-th span{white-space:normal;text-align:center;line-height:1.15}
+.cmp-summary tr.wp-gauge-row td{padding:8px 3px 10px;white-space:normal}
+.wp-gauge-wrap{display:flex;align-items:center;justify-content:center;gap:10px}
+.wp-gauge-side{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;flex:0 0 auto}
+.wp-gauge-side .team-logo-lg{margin-right:0}
+.wp-gauge-name{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;line-height:1.15;
+  white-space:normal;word-break:break-word}
+.wp-gauge{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wp-gauge svg{display:block}
+.wp-gauge-label{font-size:12.5px;font-weight:700;color:var(--ink);text-align:center;cursor:default}
+
+/* frozen #/Name columns — Comparison View at every breakpoint */
+.scroll.frz{position:relative}
+.frz thead th:nth-child(1),.frz thead th:nth-child(2),
+.frz tbody td:nth-child(1),.frz tbody td:nth-child(2){position:sticky;background:var(--card)}
+.frz thead th:nth-child(1),.frz thead th:nth-child(2){background:#fbfbfc;z-index:6}
+.frz tbody td:nth-child(1),.frz tbody td:nth-child(2){z-index:4}
+.frz th:nth-child(1),.frz td:nth-child(1){left:0;width:26px;min-width:26px;padding-right:2px}
+.frz th:nth-child(2),.frz td:nth-child(2){left:26px;width:180px;min-width:180px;max-width:180px;
+  overflow:hidden;text-overflow:ellipsis}
+.frz th:nth-child(2)::after,.frz td:nth-child(2)::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:6px;
+  transform:translateX(100%);pointer-events:none;
+  background:linear-gradient(90deg,rgba(16,24,40,.10),rgba(16,24,40,0))}
+.frz tbody tr:hover td:nth-child(1),.frz tbody tr:hover td:nth-child(2){background:#f7f9fc}
+
+@media (max-width:700px){
+  .wrap{padding:0 12px 40px}
+  .rl-full{display:none} .rl-short{display:inline}
+
+  .viewtabs{gap:8px}
+  .vtab{flex:1;text-align:center;padding:9px 10px}
+
+  .controls{padding:12px;gap:12px;flex-direction:column;align-items:stretch}
+  .ctl{width:100%}
+  .ctl input#teamInput,.ctl input#teamInputA,.ctl input#teamInputB{width:100%}
+  .ctl select#seasonSel{width:100%}
+
+  th,td{padding:5px 6px;font-size:12.5px}
+  thead th{font-size:10px;letter-spacing:.03em}
+  td.name{font-size:12.5px}
+
+  /* freeze # + Name in Single Team view; everything after scrolls */
+  .scroll{position:relative;overflow-x:auto}
+  thead th:nth-child(1),thead th:nth-child(2),
+  tbody td:nth-child(1),tbody td:nth-child(2){
+    position:sticky;background:var(--card)}
+  thead th:nth-child(1),thead th:nth-child(2){background:#fbfbfc;z-index:6}
+  tbody td:nth-child(1),tbody td:nth-child(2){z-index:4}
+  th:nth-child(1),td:nth-child(1){left:0;width:26px;min-width:26px;padding-right:2px}
+  th:nth-child(2),td:nth-child(2){left:26px;width:112px;min-width:112px;max-width:112px;
+    overflow:hidden;text-overflow:ellipsis}
+  th:nth-child(2)::after,td:nth-child(2)::after{
+    content:"";position:absolute;top:0;right:0;bottom:0;width:6px;
+    transform:translateX(100%);pointer-events:none;
+    background:linear-gradient(90deg,rgba(16,24,40,.10),rgba(16,24,40,0))}
+  tbody tr:hover td:nth-child(1),tbody tr:hover td:nth-child(2){background:#f7f9fc}
+  .posp{width:19px;height:19px;font-size:10px;border-radius:5px}
+  .camp{font-size:9.5px;padding:1px 4px;min-width:34px;letter-spacing:0}
+  .camp-future{min-width:34px;height:17px}
+  th.c-yr,td.c-yr{display:none}   /* Grad already says it */
+  /* compact roster rows so a whole team fits on a phone screen */
+  .scroll table:not(.sched-t) tbody td{padding-top:2px;padding-bottom:2px;line-height:17px}
+  .scroll table:not(.sched-t) tbody .posp{height:16px;width:18px;vertical-align:middle}
+  .scroll table:not(.sched-t) tbody .camp{line-height:13px}
+  .scroll table:not(.sched-t) tbody .camp-future{height:15px}
+  .card-h{padding:11px 12px}
+  .tname{font-size:17px}
+  .card-b{padding:4px 12px 10px}
+
+  .cmp-tables{flex-direction:column;margin-top:14px}
+  /* Highlights, then Schedule, then Game Data; all full width, aligned with the Roster card above */
+  .hl-sched-row{flex-direction:column;align-items:stretch;gap:0}
+  .hl-gd-col{display:contents}
+  .hl-sched-row>.card,.hl-gd-col>.card{width:100%;box-sizing:border-box}
+  .hl-card{order:1}.sched-card{order:2}
+  /* season chooser: dropdown instead of radios */
+  .season-radios label{display:none}
+  .season-sel{display:inline-block}
+  /* three platform tiles in one row */
+  .gd-tiles{gap:8px;padding:12px 12px 4px}
+  .gd-tile{flex:1 1 28%;min-width:0;padding:8px 8px}
+  .gd-tile .gd-count{font-size:20px}
+  .gd-tile .gd-sub{font-size:10.5px;line-height:1.25;display:block}
+  /* schedule: undo the frozen-column layout so nothing needs horizontal scrolling */
+  table.sched-t{width:100%;min-width:0}
+  table.sched-t th,table.sched-t td{white-space:normal;padding:6px 4px}
+  table.sched-t th:nth-child(1),table.sched-t td:nth-child(1),table.sched-t th:nth-child(2),table.sched-t td:nth-child(2){position:static;left:auto;width:auto;min-width:0;max-width:none;overflow:visible}
+  table.sched-t th:nth-child(2)::after,table.sched-t td:nth-child(2)::after{display:none}
+  table.sched-t td:nth-child(1){white-space:nowrap;width:1%}
+  table.sched-t td:nth-child(1),table.sched-t th:nth-child(1){padding-left:10px;padding-right:12px}
+  table.sched-t td.sched-ha,table.sched-t th:nth-child(2){width:1%;padding:6px 10px 6px 0}
+  table.sched-t td.name,table.sched-t th:nth-child(3){padding-left:0}
+  table.sched-t td.num,table.sched-t th.num{padding-right:12px}
+  table.sched-t td.num,table.sched-t th.num{white-space:nowrap;width:1%}
+  table.sched-t td.name{font-size:12.5px}
+  .frz th:nth-child(2),.frz td:nth-child(2){width:112px;min-width:112px;max-width:112px}
+  .cmp-summary{max-width:none}
+}
+
+/* NCAA page */
+.wrap{padding:4px 16px 16px}
+body{min-height:0}
+.nc-ctl{margin-bottom:14px}
+.nc-ctl .ctl select{min-width:260px}
+.nc-ctl .nc-note{font-size:12px;color:var(--ink-soft);align-self:center}
+.card-h{flex-wrap:wrap}
+.season-radios label{cursor:default}
+@media(max-width:700px){.wrap{padding:4px 10px 16px}.nc-ctl .ctl,.nc-ctl .ctl select{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="controls nc-ctl">
+    <div class="ctl"><label for="school">School</label><select id="school"></select></div>
+    <span class="nc-note" id="ncNote"></span>
+  </div>
+  <div id="view"></div>
+</div>
+<script src="ncaa_scout.js"></script>
+<script>
+"use strict";
+/* GENERATED from nepsac/teams.html (Scouting report and Game Data cards) so the two pages look and behave the same.
+   Data: /data/ncaa/site/ (topshelf-data/tools/build_ncaa_site.py). */
+const BASE = "/data/ncaa/site/";
+const SEASON = "2026-27", GAME_DATA_SEASONS = [SEASON];
+const GAME_DATA_SOURCES = [["hudl","Hudl"],["tpe","TPE"],["49ing","49ing"]];
+let gameDataSeason = SEASON, gameDataSource = "hudl", teamName = "", iceSeason = SEASON;
+const COLLAPSED = new Set(), ROSTER_URLS = {};
+let ROSTERS = {}, D1 = {}, COUNTS = {};
+const allTeamsFor = () => Object.keys(ROSTERS).map(t=>({team:t, rows:ROSTERS[t]}));
+const build = r => ({name:r.name, pos:r.pos, hs:""});
+const gdStays = () => () => true;
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dash = '<span class="dash">–</span>';
+
+function logoFilename(school){
+  return String(school||"")
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[\s.\-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    + ".png";
+}
+
+function teamLogoImg(school, cls){ return `<img src="/data/logos/${encodeURIComponent(logoFilename(school))}" alt="" class="${cls}" onerror="this.style.display='none'">`; }
+
+const POS_MAP = {
+  D:"D", DEFENSE:"D", DEFENCE:"D", DEF:"D", LD:"D", RD:"D",
+  F:"F", FORWARD:"F", FWD:"F", ATTACK:"F", ATT:"F", LW:"F", RW:"F", W:"F", C:"F", CENTER:"F", CENTRE:"F",
+  G:"G", GOALIE:"G", GOALTENDER:"G", GOAL:"G", GK:"G"
+};
+function normPos(raw){
+  if(!raw) return "";
+  return String(raw).split("/").map(tok=>{
+    const key = tok.trim().toUpperCase();
+    return POS_MAP[key] || tok.trim();
+  }).join("/");
+}
+
+
+function lvlTier(v){
+  const t = String(v==null?"":v).trim();
+  if(!t || t.toLowerCase()==="x") return 0;
+  const u = t.toUpperCase();
+  if(u.startsWith("WNT")) return 4;
+  if(u==="U18" || u==="U18-C" || u==="U18N") return 3;
+  if(u==="U1617" || u==="U18P" || /^TM/.test(u)) return 2;
+  if(u==="U15" || u==="U16" || u==="ON_U16" || u==="CCM68" || /CAMP$/i.test(u)) return 1;
+  return 0;
+}
+// Highest level across the four HS-year columns (Master's own `Highest` isn't used).
+function bestOf(vals){
+  let best = "", bestT = 0;
+  vals.forEach(v=>{ const t = lvlTier(v); if(t > bestT){ bestT = t; best = String(v).trim(); } });
+  return best;
+}
+const CAMP_SHADES_US = [
+  {color:"#3a5f8a", bg:"#eaf1fa"},
+  {color:"#1a3f7a", bg:"#a9c6ec"},
+  {color:"#fff",    bg:"#7fa4d9"},
+  {color:"#fff",    bg:"#5b8fd4"},
+];
+const CAMP_SHADES_CAN = [
+  {color:"#9a3a3a", bg:"#fbecec"},
+  {color:"#b23636", bg:"#f9e0e0"},
+  {color:"#c22f2f", bg:"#f6d2d2"},
+  {color:"#fff",    bg:"#dd9089"},
+];
+const CAMP_COLOR_INTL    = {color:"#7a5b00", bg:"#ffe27a"};
+const CAMP_COLOR_UNKNOWN = {color:"#555f6e", bg:"#eaedf0"};
+function campTier(v){
+  if(v==="WNT")   return CAMP_SHADES_US[3];
+  if(v==="U18")   return CAMP_SHADES_US[2];
+  if(v==="U1617") return CAMP_SHADES_US[1];
+  if(v==="U15" || v==="U16") return CAMP_SHADES_US[0];
+  if(v==="WNT-C")                       return CAMP_SHADES_CAN[3];
+  if(v==="U18-C" || v==="U18N" || v==="U18P") return CAMP_SHADES_CAN[2];
+  if(/^Tm/.test(v))    return CAMP_SHADES_CAN[1];
+  if(v==="ON_U16" || /camp$/i.test(v)) return CAMP_SHADES_CAN[0];
+  if(v==="WNT-O") return CAMP_COLOR_INTL;
+  return null;
+}
+function campCell(val){
+  if(val==null || val==="") return "";
+  const v = String(val).trim();
+  if(v.toLowerCase()==="x") return `<span class="camp camp-x">×</span>`;
+  const c = campTier(v) || CAMP_COLOR_UNKNOWN;
+  return `<span class="camp" style="color:${c.color};background:${c.bg}">${esc(v)}</span>`;
+}
+
+// TOI bars split like the Ice time card: even strength / power play / penalty kill (same colours as scout.css)
+function gdStackBar(x, min, span, fmt){
+  if(x.pp==null || x.pk==null) return `<span class="gd49-bar-t"><span class="gd49-bar-f" style="width:${(Math.max(0,(x.v-min)/span)*100).toFixed(1)}%"></span></span>`;
+  const es = Math.max(0, x.v-x.pp-x.pk), w = n=>(Math.max(0,n/span)*100).toFixed(1);
+  return `<span class="gd49-bar-t st" title="Even strength ${esc(fmt(es))} · PP ${esc(fmt(x.pp))} · PK ${esc(fmt(x.pk))}"><span class="hi-es" style="width:${w(es)}%"></span><span class="hi-pp" style="width:${w(x.pp)}%"></span><span class="hi-pk" style="width:${w(x.pk)}%"></span></span>`;
+}
+const GD_TOI_KEY = '<div class="hi-foot" style="margin:0 0 8px"><span class="hi-k hi-es" style="margin-left:0"></span>even strength <span class="hi-k hi-pp"></span><span class="lg-f">power play</span><span class="lg-s">PP</span> <span class="hi-k hi-pk"></span><span class="lg-f">penalty kill</span><span class="lg-s">PK</span></div>';
+function gd49Clock(v){ v=Math.round(v); return Math.floor(v/60)+":"+String(v%60).padStart(2,"0"); }
+
+// Data platforms misspell names and mislabel positions, so every platform row is matched to the
+// season's roster and shown with the roster's name and position. Exact word-set match first
+// (order-free, accent/punctuation-insensitive), then fuzzy (edit distance, either word order),
+// then surname + first initial when unique. Unmatched rows keep the platform's data, flagged.
+function rosterMatcher(firstLast, season){   // firstLast: platform already writes "First Last" (Hudl); else 49ing's "Last First"
+  const norm = n => String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['\u2019.]/g,"").replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);
+  const lev = (a,b)=>{ const d=[]; for(let i=0;i<=a.length;i++){ d[i]=[i]; } for(let j=1;j<=b.length;j++) d[0][j]=j;
+    for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[a.length][b.length]; };
+  const t = allTeamsFor(season||gameDataSeason).find(x=>x.team===teamName);
+  const ros = [];
+  if(t) t.rows.forEach(r=>{ const b = build(r); if(!b.name) return;
+    const tk = norm(b.name); ros.push({name:b.name, hs:b.hs||"", pos:String(b.pos||"").split("/")[0], tk, key:tk.slice().sort().join(" "), flat:tk.join(" "), used:false}); });
+  const exact = new Map(ros.map(r=>[r.key, r]));
+  const cache = new Map();
+  return (raw, rawPos) => {
+    const ck = raw+"|"+rawPos; if(cache.has(ck)) return cache.get(ck);
+    const tk = norm(raw); let hit = exact.get(tk.slice().sort().join(" ")) || null;
+    if(!hit && tk.length>1){
+      const vars = [tk.join(" "), tk.slice(1).concat(tk[0]).join(" "), tk[tk.length-1]+" "+tk.slice(0,-1).join(" ")].filter(Boolean);
+      let best=null, bd=1e9, second=1e9;
+      ros.forEach(r=>{ const d=Math.min(...vars.map(v=>lev(v,r.flat))); if(d<bd){ second=bd; bd=d; best=r; } else if(d<second) second=d; });
+      if(best && bd<=Math.max(2, Math.round(best.flat.length*0.2)) && bd<second) hit = best;
+      if(!hit){   // surname equal to either end word + same first initial, only if exactly one roster player fits
+        // surname within 1-2 edits + same first initial (either word order); accept only a unique fit
+        const fits = ros.filter(r=>{ const rl=r.tk[r.tk.length-1], rf=r.tk[0];
+          return [[tk[0],tk.slice(1).join("")],[tk[tk.length-1],tk.slice(0,-1).join("")]].some(([f,l])=>f&&l&&f[0]===rf[0] && lev(l,rl)<=(rl.length>6?2:1)); });
+        if(fits.length===1) hit = fits[0];
+      }
+    }
+    let out;
+    if(hit){ out = {name:hit.name, hs:hit.hs, pos:(hit.pos==="F"||hit.pos==="D"||hit.pos==="G") ? hit.pos : (rawPos||""), matched:true}; }
+    else { const p = String(raw).split(" "); out = {name: (!firstLast && p.length>1) ? p.slice(1).join(" ")+" "+p[0] : raw, pos:rawPos||"", matched:false}; }
+    cache.set(ck, out); return out;
+  };
+}
+
+function gd49Label(g){
+  const mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], d=String(g.date).split("-");
+  const home=g.home===teamName, us=home?g.hs:g.as, them=home?g.as:g.hs, opp=home?g.away:g.home;
+  return `${mo[+d[1]-1]} ${+d[2]} · ${home?"vs":"at"} ${opp} (${us>them?"W":us<them?"L":"T"} ${us}-${them})`;
+}
+
+/* ---------- Hudl (Instat) panel: Team Data charts + shot map ----------
+   Hudl captures both teams, so any school that appears in data/hudl_games.json gets a panel.
+   Player rows are matched to the season roster (rosterMatcher) for names and positions. */
+let GH = null, GH_LOADING = false, GH_ERR = null;
+let ghSrc = "hudl"; const GHC = {hudl:null, tpe:null}, GHL = {hudl:false, tpe:false};   // data cache + loading flag per platform (Hudl and TPE share this panel)
+function ghUse(src){ if(ghSrc!==src){ ghSrc = src; ghSel = null; if(src==="tpe") ghView = "stats"; } GH = GHC[src]; }
+let ghView = "stats";            // "stats" | "map"
+let ghVar = "toi", ghGVar = "svp";
+let ghPos = "ALL";               // ALL (F + D charts) | F | D | G
+let ghMode = "tot";              // counting stats: "tot" total | "pg" per game
+let ghSel = null, ghDdOpen = false;
+let ghSide = "for";              // shot map: "for" | "against"
+let ghOut = {g:true, s:true, x:true};
+const GH_VARS = [
+  {cat:"Ice time", items:[
+    {id:"toi",label:"Time on ice",agg:"avg",k:"toi",fmt:"c"},
+    {id:"shifts",label:"Shifts",agg:"avg",k:"shifts",fmt:"d1"},
+    {id:"shiftlen",label:"Avg shift length",agg:"ratio",n:"toi",d:"shifts",mult:1,fmt:"c"},
+    {id:"ppt",label:"Power-play time",agg:"avg",k:"ppt",fmt:"c"},
+    {id:"sht",label:"Short-handed time",agg:"avg",k:"sht",fmt:"c"},
+    {id:"att",label:"Playing in attack",agg:"avg",k:"att",fmt:"c"},
+    {id:"def",label:"Playing in defense",agg:"avg",k:"def",fmt:"c"}]},
+  {cat:"Scoring", items:[
+    {id:"g",label:"Goals",agg:"sum",k:"g",fmt:"n"},
+    {id:"a1",label:"First assists",agg:"sum",k:"a1",fmt:"n"},
+    {id:"a2",label:"Second assists",agg:"sum",k:"a2",fmt:"n"},
+    {id:"pts",label:"Points",agg:"sum",k:"pts",fmt:"n"},
+    {id:"pm",label:"Plus/minus",agg:"sum",k:"pm",fmt:"n"}]},
+  {cat:"Shots", items:[
+    {id:"sh",label:"Shots (attempts)",agg:"sum",k:"sh",fmt:"n"},
+    {id:"sog",label:"Shots on goal",agg:"sum",k:"sog",fmt:"n"},
+    {id:"acc",label:"Shots on goal %",agg:"ratio",n:"sog",d:"sh",mult:100,fmt:"p"},
+    {id:"miss",label:"Missed shots",agg:"sum",k:"miss",fmt:"n"},
+    {id:"blk",label:"Own shots blocked",agg:"sum",k:"blk",fmt:"n"},
+    {id:"sh5",label:"Shots 5v5",agg:"sum",k:"sh5",fmt:"n"},
+    {id:"ppsh",label:"Power-play shots",agg:"sum",k:"ppsh",fmt:"n"},
+    {id:"slap",label:"Slapshots",agg:"sum",k:"slap",fmt:"n"},
+    {id:"wrist",label:"Wrist shots",agg:"sum",k:"wrist",fmt:"n"},
+    {id:"sc",label:"Scoring chances",agg:"sum",k:"sc",fmt:"n"},
+    {id:"inner",label:"Inner-slot shots",agg:"sum",k:"inner",fmt:"n"},
+    {id:"outer",label:"Outer-slot shots",agg:"sum",k:"outer",fmt:"n"}]},
+  {cat:"Expected goals", items:[
+    {id:"xg",label:"xG",agg:"sum",k:"xg",fmt:"d2"},
+    {id:"xgps",label:"xG per shot",agg:"ratio",n:"xg",d:"sh",mult:1,fmt:"d2"},
+    {id:"nxg",label:"Net xG (on ice)",agg:"sum",k:"nxg",fmt:"d2"},
+    {id:"xgon",label:"xG for, on ice",agg:"sum",k:"xgon",fmt:"d2"},
+    {id:"xgopp",label:"xG against, on ice",agg:"sum",k:"xgopp",fmt:"d2"},
+    {id:"xgf",label:"xG for % (on ice)",agg:"ratio",n:"xgon",d:"xgon",d2:"xgopp",mult:100,fmt:"p"}]},
+  {cat:"Possession", items:[
+    {id:"corsi",label:"CORSI (on ice)",agg:"sum",k:"corsi",fmt:"n"},
+    {id:"cfp",label:"CORSI for %",agg:"ratio",n:"cf",d:"cf",d2:"ca",mult:100,fmt:"p"},
+    {id:"cf",label:"CORSI for",agg:"sum",k:"cf",fmt:"n"},
+    {id:"ca",label:"CORSI against",agg:"sum",k:"ca",fmt:"n"},
+    {id:"ffp",label:"Fenwick for %",agg:"ratio",n:"ff",d:"ff",d2:"fa",mult:100,fmt:"p"}]},
+  {cat:"Defense & physical", items:[
+    {id:"hits",label:"Hits",agg:"sum",k:"hits",fmt:"n"},
+    {id:"hitsag",label:"Hits against",agg:"sum",k:"hitsag",fmt:"n"},
+    {id:"sblk",label:"Shots blocking",agg:"sum",k:"sblk",fmt:"n"},
+    {id:"bslot",label:"Blocks from the slot",agg:"sum",k:"bslot",fmt:"n"},
+    {id:"ret",label:"Puck retrievals after shots",agg:"sum",k:"ret",fmt:"n"}]},
+  {cat:"Penalties", items:[
+    {id:"pen",label:"Penalties",agg:"sum",k:"pen",fmt:"n"},
+    {id:"pent",label:"Penalty time",agg:"sum",k:"pent",fmt:"c"},
+    {id:"pend",label:"Penalties drawn",agg:"sum",k:"pend",fmt:"n"}]},
+  {cat:"Faceoffs", items:[
+    {id:"fo",label:"Faceoffs",agg:"sum",k:"fo",fmt:"n"},
+    {id:"fow",label:"Faceoffs won",agg:"sum",k:"fow",fmt:"n"},
+    {id:"fop",label:"Faceoff %",agg:"ratio",n:"fow",d:"fo",mult:100,fmt:"p"},
+    {id:"fodzp",label:"Faceoff % (def. zone)",agg:"ratio",n:"fodzw",d:"fodz",mult:100,fmt:"p"},
+    {id:"fonzp",label:"Faceoff % (neutral zone)",agg:"ratio",n:"fonzw",d:"fonz",mult:100,fmt:"p"},
+    {id:"foozp",label:"Faceoff % (off. zone)",agg:"ratio",n:"foozw",d:"fooz",mult:100,fmt:"p"}]}
+];
+const GT_VARS = [
+  {cat:"Ice time", items:[
+    {id:"toi",label:"Time on ice",agg:"avg",k:"toi_seconds",fmt:"c"},
+    {id:"shifts",label:"Shifts",agg:"avg",k:"shifts",fmt:"d1"},
+    {id:"shiftlen",label:"Avg shift length",agg:"ratio",n:"toi_seconds",d:"shifts",mult:1,fmt:"c"},
+    {id:"ppt",label:"Power-play time",agg:"avg",k:"pp_toi_seconds",fmt:"c"},
+    {id:"pkt",label:"Penalty-kill time",agg:"avg",k:"pk_toi_seconds",fmt:"c"}]},
+  {cat:"Scoring", items:[
+    {id:"g",label:"Goals",agg:"sum",k:"goals",fmt:"n"},
+    {id:"a1",label:"First assists",agg:"sum",k:"primary_assists",fmt:"n"},
+    {id:"a2",label:"Second assists",agg:"sum",k:"secondary_assists",fmt:"n"},
+    {id:"a",label:"Assists",agg:"sum",k:"assists",fmt:"n"},
+    {id:"pts",label:"Points",agg:"sum2",k:"goals",k2:"assists",fmt:"n"},
+    {id:"pm",label:"Plus/minus",agg:"sum",k:"plus_minus",fmt:"n"}]},
+  {cat:"Shots", items:[
+    {id:"sh",label:"Shot attempts",agg:"sum",k:"shot_attempts",fmt:"n"},
+    {id:"sog",label:"Shots on goal",agg:"sum",k:"shots_on_goal",fmt:"n"},
+    {id:"acc",label:"Shots on goal %",agg:"ratio",n:"shots_on_goal",d:"shot_attempts",mult:100,fmt:"p"},
+    {id:"blk",label:"Blocks made",agg:"sum",k:"blocked_shots",fmt:"n"},
+    {id:"sc",label:"Scoring chances",agg:"sum",k:"scoring_chances",fmt:"n"},
+    {id:"dsa",label:"Danger-zone shot attempts",agg:"sum",k:"danger_shot_attempts",fmt:"n"},
+    {id:"dsog",label:"Danger-zone shots on goal",agg:"sum",k:"danger_shots_on_goal",fmt:"n"}]},
+  {cat:"Expected goals", items:[
+    {id:"xg",label:"xG",agg:"sum",k:"xg",fmt:"d2"},
+    {id:"xa",label:"xA",agg:"sum",k:"xa",fmt:"d2"},
+    {id:"xgon",label:"xG for, on ice",agg:"sum",k:"on_ice_xg_for",fmt:"d2"},
+    {id:"xgopp",label:"xG against, on ice",agg:"sum",k:"on_ice_xg_against",fmt:"d2"},
+    {id:"xgf",label:"xG for % (on ice)",agg:"ratio",n:"on_ice_xg_for",d:"on_ice_xg_for",d2:"on_ice_xg_against",mult:100,fmt:"p"}]},
+  {cat:"On-ice", items:[
+    {id:"gf",label:"Goals for, on ice",agg:"sum",k:"on_ice_goals_for",fmt:"n"},
+    {id:"gag",label:"Goals against, on ice",agg:"sum",k:"on_ice_goals_against",fmt:"n"},
+    {id:"sf",label:"Shot attempts for, on ice",agg:"sum",k:"on_ice_shots_for",fmt:"n"},
+    {id:"saa",label:"Shot attempts against, on ice",agg:"sum",k:"on_ice_shots_against",fmt:"n"},
+    {id:"sfp",label:"Shot attempt share (on ice)",agg:"ratio",n:"on_ice_shots_for",d:"on_ice_shots_for",d2:"on_ice_shots_against",mult:100,fmt:"p"}]},
+  {cat:"Possession", items:[
+    {id:"pos",label:"Puck possession time",agg:"avg",k:"total_possession_seconds",fmt:"c"},
+    {id:"poz",label:"Possession time, offensive zone",agg:"avg",k:"oz_possession_seconds",fmt:"c"},
+    {id:"pnz",label:"Possession time, neutral zone",agg:"avg",k:"nz_possession_seconds",fmt:"c"},
+    {id:"pdz",label:"Possession time, defensive zone",agg:"avg",k:"dz_possession_seconds",fmt:"c"},
+    {id:"npos",label:"Possessions",agg:"sum",k:"true_total_possessions",fmt:"n"},
+    {id:"apos",label:"Avg possession length",agg:"ratio",n:"total_possession_seconds",d:"true_total_possessions",mult:1,fmt:"d1"},
+    {id:"rec",label:"Puck recoveries",agg:"sum",k:"recoveries",fmt:"n"},
+    {id:"giv",label:"Giveaways",agg:"sum",k:"giveaways",fmt:"n"},
+    {id:"tak",label:"Takeaways",agg:"sum",k:"takeaways",fmt:"n"}]},
+  {cat:"Passing", items:[
+    {id:"ps",label:"Successful passes",agg:"sum",k:"passes_successful",fmt:"n"},
+    {id:"pu",label:"Unsuccessful passes",agg:"sum",k:"passes_unsuccessful",fmt:"n"},
+    {id:"ppc",label:"Pass completion %",agg:"ratio",n:"passes_successful",d:"passes_successful",d2:"passes_unsuccessful",mult:100,fmt:"p"},
+    {id:"kp",label:"Key passes",agg:"sum",k:"key_passes",fmt:"n"},
+    {id:"pdp",label:"Pass completion % (def. zone)",agg:"ratio",n:"passes_successful_dz",d:"passes_successful_dz",d2:"passes_unsuccessful_dz",mult:100,fmt:"p"}]},
+  {cat:"Entries & exits", items:[
+    {id:"enc",label:"Controlled entries (successful)",agg:"sum",k:"tpe_entries_successful_controlled",fmt:"n"},
+    {id:"enu",label:"Uncontrolled entries (successful)",agg:"sum",k:"tpe_entries_successful_uncontrolled",fmt:"n"},
+    {id:"enf",label:"Failed entries",agg:"sum2",k:"tpe_entries_failed_controlled",k2:"tpe_entries_failed_uncontrolled",fmt:"n"},
+    {id:"eci",label:"Carry-in entries",agg:"sum",k:"entries_carry_in",fmt:"n"},
+    {id:"exc",label:"Controlled exits (successful)",agg:"sum",k:"tpe_exits_successful_controlled",fmt:"n"},
+    {id:"exu",label:"Uncontrolled exits (successful)",agg:"sum",k:"tpe_exits_successful_uncontrolled",fmt:"n"},
+    {id:"exf",label:"Failed exits",agg:"sum2",k:"tpe_exits_failed_controlled",k2:"tpe_exits_failed_uncontrolled",fmt:"n"},
+    {id:"eco",label:"Carry-out exits",agg:"sum",k:"exits_carry_out",fmt:"n"}]},
+  {cat:"Faceoffs", items:[
+    {id:"fow",label:"Faceoffs won",agg:"sum",k:"faceoffs_won",fmt:"n"},
+    {id:"fol",label:"Faceoffs lost",agg:"sum",k:"faceoffs_lost",fmt:"n"},
+    {id:"fop",label:"Faceoff %",agg:"ratio",n:"faceoffs_won",d:"faceoffs_won",d2:"faceoffs_lost",mult:100,fmt:"p"}]}
+];
+const GH_GVARS = [
+  {cat:"Goalie", items:[
+    {id:"svp",label:"Save %",agg:"ratio",n:"sv",d:"sa",mult:100,fmt:"sv"},
+    {id:"gaa",label:"Goals against / 60",agg:"ratio",n:"ga",d:"toi",mult:3600,fmt:"d2"},
+    {id:"sa",label:"Shots against",agg:"sum",k:"sa",fmt:"n"},
+    {id:"sv",label:"Saves",agg:"sum",k:"sv",fmt:"n"},
+    {id:"ga",label:"Goals against",agg:"sum",k:"ga",fmt:"n"},
+    {id:"xgc",label:"xG conceded",agg:"sum",k:"xgc",fmt:"d2"},
+    {id:"gsax",label:"Goals saved above expected",agg:"diff",a:"xgc",b:"ga",fmt:"d2"},
+    {id:"toi",label:"Time on ice",agg:"avg",k:"toi",fmt:"c"}]}
+];
+function ghLists(){ return ghSrc==="tpe" ? [GT_VARS, {cat:"Goalie",items:GH_GVARS[0].items.filter(v=>v.id!=="xgc"&&v.id!=="gsax")}] : [GH_VARS, null]; }
+const GH_NAME = ()=>ghSrc==="tpe" ? "TPE" : "Hudl";
+function ghVarDef(list, id){ for(const c of list) for(const v of c.items) if(v.id===id) return v; return list[0].items[0]; }
+function loadHudl(){
+  const src = ghSrc;
+  if(GHC[src] || GHL[src]) return;
+  GHL[src] = true;
+  fetch(src==="tpe" ? BASE+"tpe_games.json" : BASE+"hudl_games.json").then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(j=>{ GHC[src] = j; }).catch(e=>{ GH_ERR = String(e.message||e); GHC[src] = {games:[],players:[],goalies:[],maps:{}}; })
+    .finally(()=>{ GHL[src] = false; ghUse(ghSrc); render(); });
+}
+function ghGames(){
+  return (GH ? GH.games : []).filter(g=>g.season===gameDataSeason && (g.home===teamName || g.away===teamName));
+}
+function ghSetSel(ids){
+  const all = ghGames();
+  ghSel = (ids.size===all.length && all.every(g=>ids.has(g.id))) ? null : {key:teamName+"|"+gameDataSeason, ids};
+}
+function ghFmt(f, v){
+  if(v==null || isNaN(v)) return "–";
+  if(f==="c") return gd49Clock(v);
+  if(f==="p") return v.toFixed(1)+"%";
+  if(f==="sv") return (v/100).toFixed(3).replace(/^0/,"");
+  if(f==="d1") return v.toFixed(1);
+  if(f==="d2") return v.toFixed(2);
+  return Math.abs(v-Math.round(v))<0.05 ? String(Math.round(v)) : v.toFixed(1);
+}
+function ghVal(c, o){
+  const s = o.sum, gp = o.gp || 1;
+  if(c.agg==="avg") return (s[c.k]||0)/gp;
+  if(c.agg==="sum") return ghMode==="pg" ? (s[c.k]||0)/gp : (s[c.k]||0);
+  if(c.agg==="sum2"){ const d=(s[c.k]||0)+(s[c.k2]||0); return ghMode==="pg" ? d/gp : d; }
+  if(c.agg==="diff"){ const d=(s[c.a]||0)-(s[c.b]||0); return ghMode==="pg" ? d/gp : d; }
+  const den = (s[c.d]||0) + (c.d2 ? (s[c.d2]||0) : 0);
+  return den>0 ? (s[c.n]||0)/den*(c.mult||1) : NaN;
+}
+function ghPanelHtml(total, src){
+  ghUse(src||"hudl");
+  if(!GH){ loadHudl(); return `<div class="gd-panel"><div class="gd49-note">Loading ${GH_NAME()} data…</div></div>`; }
+  const allGames = ghGames();
+  if(!allGames.length){
+    return `<div class="gd-panel"><div class="gd49-note">${GH_ERR ? "Could not load "+GH_NAME()+" data ("+esc(GH_ERR)+")." : "No "+GH_NAME()+" games loaded yet for "+esc(teamName)+" in "+esc(gameDataSeason)+"."}</div></div>`;
+  }
+  if(ghSel && ghSel.key!==teamName+"|"+gameDataSeason) ghSel = null;
+  const selSet = ghSel ? ghSel.ids : null;
+  const games = selSet ? allGames.filter(g=>selSet.has(g.id)) : allGames;
+  const gids = new Set(games.map(g=>g.id));
+  const allOn = !selSet;
+  const btnTxt = allOn ? "All games" : games.length===0 ? "No games selected" : games.length===1 ? gd49Label(games[0]) : games.length+" games";
+  const dd = `<span class="gd49-dd gh-dd"><button type="button" class="gd49-ddb" data-ghdd="1">${esc(btnTxt)} <span class="gd49-ddn">(${allGames.length} of ${total==null?"?":total} loaded)</span> &#9662;</button>${ghDdOpen ? `<div class="gd49-ddp"><label class="gd49-all"><input type="checkbox" data-ghall="1"${allOn?" checked":""}>All</label>${allGames.map(g=>`<label><input type="checkbox" name="ghGame" value="${esc(g.id)}"${(!selSet||selSet.has(g.id))?" checked":""}>${esc(gd49Label(g))}</label>`).join("")}</div>` : ""}</span>`;
+  const seg = (attr, cur, items)=>`<span class="gd-seg">${items.map(([k,l])=>`<button type="button" ${attr}="${k}" class="${cur===k?"on":""}">${l}</button>`).join("")}</span>`;
+  const viewSeg = seg("data-ghview", ghView, [["stats","Player stats"],["map","Shot map"]]);
+  let ctl, body;
+  if(ghView==="map"){
+    ctl = `${dd}${viewSeg}${seg("data-ghside", ghSide, [["for","Shots for"],["against","Shots against"]])}
+      <span class="gh-outs"><label><input type="checkbox" name="ghOut" value="g"${ghOut.g?" checked":""}><i class="gh-k gh-kg"></i>Goals</label>
+      <label><input type="checkbox" name="ghOut" value="s"${ghOut.s?" checked":""}><i class="gh-k gh-ks"></i>Shots on goal</label>
+      <label><input type="checkbox" name="ghOut" value="x"${ghOut.x?" checked":""}><i class="gh-k gh-kx">&times;</i>Missed / blocked</label></span>`;
+    body = ghMapHtml(games);
+  } else {
+    ctl = `${dd}${viewSeg}${seg("data-ghpos", ghPos, [["ALL","All"],["F","F"],["D","D"],["G","G"]])}${seg("data-ghmode", ghMode, [["tot","Totals"],["pg","Per game"]])}`;
+    body = ghStatsHtml(games, gids);
+  }
+  return `<div class="gd-panel" data-source="${ghSrc}"><div class="gd49-ctl">${ctl}</div>${body}</div>`;
+}
+function ghStatsHtml(games, gids){
+  const goalie = ghPos==="G";
+  const L = ghLists(); const list = goalie ? (L[1] ? [L[1]] : GH_GVARS) : L[0];
+  const c = ghVarDef(list, goalie ? ghGVar : ghVar);
+  const match = rosterMatcher(true);
+  const rows = goalie ? GH.goalies.filter(r=>gids.has(r.gid) && r.team===teamName) : GH.players.filter(r=>gids.has(r.gid) && r.team===teamName);
+  const by = new Map();
+  rows.forEach(r=>{
+    const m = match(r.name, goalie ? "G" : r.pos);
+    const pos = goalie ? "G" : m.pos;
+    let o = by.get(m.name); if(!o){ o = {name:m.name, ok:m.matched, pos, gp:0, sum:{}}; by.set(m.name, o); }
+    o.gp++;
+    const src = goalie ? r : r.m;
+    for(const k in src){ if(typeof src[k]==="number") o.sum[k] = (o.sum[k]||0) + src[k]; }
+  });
+  const stays = gdStays(), all = Array.from(by.values()).filter(o=>stays(o.name));
+  const ppK = ghSrc==="tpe" ? "pp_toi_seconds" : "ppt", pkK = ghSrc==="tpe" ? "pk_toi_seconds" : "sht";
+  const valsFor = pos=>all.filter(o=>o.pos===pos).map(o=>{
+    const x = {name:o.name, ok:o.ok, gp:o.gp, v:ghVal(c,o)};
+    if(!goalie && c.id==="toi" && (ppK in o.sum || pkK in o.sum)){ x.pp = (o.sum[ppK]||0)/(o.gp||1); x.pk = (o.sum[pkK]||0)/(o.gp||1); }
+    return x; }).filter(x=>!isNaN(x.v)).sort((a,b)=>b.v-a.v);
+  const sections = (goalie ? [["G","Goalies"]] : ghPos==="ALL" ? [["F","Forwards"],["D","Defense"]] : [[ghPos, ghPos==="F"?"Forwards":"Defense"]])
+    .map(([k,t])=>({t, has:all.some(o=>o.pos===k), vals:valsFor(k)}));
+  const flat = sections.flatMap(x=>x.vals);
+  const max = flat.length ? Math.max(Math.max(...flat.map(x=>x.v)), 0) : 0, min = flat.length ? Math.min(Math.min(...flat.map(x=>x.v)), 0) : 0, span = (max-min)||1;
+  const perGame = (ghMode==="pg" && (c.agg==="sum"||c.agg==="sum2"||c.agg==="diff")) ? " / game" : "";
+  const chartFor = sec=>{
+    const bars = sec.vals.length ? sec.vals.map(x=>`<div class="gd49-bar${x.ok?"":" gd49-unm"}" title="${esc(x.name)} · ${x.gp} GP${x.ok?"":" · not matched to roster"}"><span class="gd49-bar-n">${esc(x.name)}</span>${gdStackBar(x,min,span,v=>ghFmt(c.fmt,v))}<span class="gd49-bar-v">${esc(ghFmt(c.fmt,x.v))}</span></div>`).join("")
+      : `<div class="gd49-note">${sec.has ? "No values for this variable." : "No "+sec.t.toLowerCase()+" with "+GH_NAME()+" data in the selected games."}</div>`;
+    return `<div class="gd49-sec"><h3>${esc(sec.t)} · ${esc(c.label)}${perGame}</h3>${!goalie && c.id==="toi" && sec.vals.length ? GD_TOI_KEY : ""}${bars}</div>`;
+  };
+  const picker = list.map(cat=>`<div class="gd49-cat"><div class="gd49-cat-t">${esc(cat.cat)}</div>${cat.items.map(v=>`<label><input type="radio" name="ghVar" value="${v.id}"${v.id===c.id?" checked":""}>${esc(v.label)}</label>`).join("")}</div>`).join("");
+  return `<div class="gd49-layout"><div class="gd49-picker gh-picker${list.reduce((n,cat)=>n+cat.items.length,0)>18?" gh-wide":""}"><h4>Choose a variable</h4>${picker}</div><div class="gd49-chart">${sections.map(chartFor).join("")}</div></div>`;
+}
+function ghMapHtml(games){
+  const dots = []; let withMap = 0;
+  games.forEach(g=>{
+    const m = GH.maps[g.id]; if(!m) return;
+    const opp = g.home===teamName ? g.away : g.home;
+    const d = m[ghSide==="for" ? teamName : opp];
+    if(d){ withMap++; d.forEach(p=>{ if(p[2]<=426) dots.push(p); }); }
+  });
+  const cnt = [0,0,0]; dots.forEach(p=>cnt[p[0]]++);
+  const vis = dots.filter(p=> p[0]===1 ? ghOut.g : p[0]===0 ? ghOut.s : ghOut.x);
+  const x = vis.filter(p=>p[0]===2).map(p=>`<path d="M${p[1]-3.5} ${p[2]-3.5}l7 7m0 -7l-7 7"/>`).join("");
+  const s = vis.filter(p=>p[0]===0).map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="4"/>`).join("");
+  const g = vis.filter(p=>p[0]===1).map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="5.5"/>`).join("");
+  const who = ghSide==="for" ? esc(teamName) : "opponents";
+  const note = games.length && !withMap ? (ghSrc==="hudl" ? "Hudl shot spots are not captured for NCAA games yet." : "No shot map for the selected games.") : games.length ? `${dots.length} shot${dots.length===1?"":"s"} by ${who} in ${withMap} game${withMap===1?"":"s"} &middot; ${cnt[1]} goal${cnt[1]===1?"":"s"} &middot; ${cnt[0]} shot${cnt[0]===1?"":"s"} on goal &middot; ${cnt[2]} missed/blocked` : "No games selected.";
+  return `<div class="gh-mapwrap"><div class="gd49-note">${note}</div>
+    <svg class="gh-map" viewBox="0 0 400 426" role="img" aria-label="Shot map"><image href="${BASE}hudl_rink.png" width="400" height="426"/>
+    <g class="gh-x">${x}</g><g class="gh-s">${s}</g><g class="gh-g">${g}</g></svg>
+    <div class="gd49-note">${ghSrc==="tpe" ? "Shot locations from the TPE portal shot map" : "Spots on ice from Hudl Instat"}. Every shot is drawn in the attacking zone, goal at the top${ghSrc==="tpe" ? "; the few shots taken beyond the blue line are off the map" : ""}.</div></div>`;
+}
+
+
+function collapsibleHeaderHtml(t, key, label, rightHtml, collapsed){
+  const url = key==="roster" && ROSTER_URLS[t.team];
+  const web = url ? `<a class="roster-link" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(t.team)} roster page" aria-label="${esc(t.team)} roster page (opens in a new tab)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></a>` : "";
+  return `<div class="card-h collapsible" data-collapse="${key}">
+      <span class="th-left">${teamLogoImg(t.team,"team-logo-lg")}<span class="tname">${esc(t.team)} <span class="tname-suffix">${esc(label)}</span></span>${web}</span>
+      <span class="hdr-right">${rightHtml}<span class="chev">${collapsed ? "&#9656;" : "&#9662;"}</span></span>
+    </div>`;
+}
+// Independent per-card season picker (Schedule/Highlights) — separate from
+// the page-level Season control, which still drives the Roster card only.
+function seasonRadios(name, current, list){
+  return `<span class="season-radios">${(list||SEASONS).map(s=>
+    `<label><input type="radio" name="${name}" value="${esc(s)}" ${s===current?"checked":""}>${esc(s)}</label>`
+  ).join("")}<select class="season-sel" data-name="${name}" aria-label="Season">${(list||SEASONS).map(s=>`<option value="${esc(s)}"${s===current?" selected":""}>${esc(s)}</option>`).join("")}</select></span>`;
+}
+
+
+function gameDataHtml(){
+  const counts = COUNTS[teamName] || {};
+  const tiles = GAME_DATA_SOURCES.map(([k,label])=>{
+    const n = counts[k], unused = k==="49ing";
+    return `<button type="button" class="gd-tile${gameDataSource===k?" active":""}${unused?" gd-opp":""}" data-gd="${k}">
+      <span class="gd-name">${esc(label)}</span><span class="gd-count">${n==null?"&mdash;":n}</span><span class="gd-sub">${unused ? "not pulled" : "games"}</span></button>`;
+  }).join("");
+  const panel = !gameDataSource ? "" : gameDataSource==="49ing" ? `<div class="gd-panel"><div class="gd49-note">49ing games are not pulled for NCAA.</div></div>` : ghPanelHtml(counts[gameDataSource], gameDataSource);
+  return `<div class="gd-tiles">${tiles}</div>${panel}`;
+}
+function mountScout(){
+  const el = document.getElementById("scoutBody"); if(!el) return;
+  const ro = ROSTERS[teamName] || [];
+  const inf = new Map(ro.map(p=>{ const high = bestOf(p.camp); return [p.pk.toLowerCase(), {camp:high ? campCell(high) : "", commit:p.cls, yob:p.yob}]; }));
+  NepScout.show(el, {team:teamName, players:ro.map(p=>({pk:p.pk, n:p.no}))}, SEASON, {info:pk=>inf.get(pk)||null});
+}
+function render(){
+  const view = document.getElementById("view");
+  if(!teamName){ view.innerHTML = `<div class="card"><div class="empty">Select a school.</div></div>`; return; }
+  const t = {team:teamName};
+  view.innerHTML = `<div class="card">
+      ${collapsibleHeaderHtml(t, "scout", "Scouting report", seasonRadios("iceSeason", SEASON, GAME_DATA_SEASONS), COLLAPSED.has("scout"))}
+      ${COLLAPSED.has("scout") ? "" : `<div class="card-b sc-body" id="scoutBody"></div>`}
+    </div>
+    <div class="card">
+      ${collapsibleHeaderHtml(t, "gamedata", "Game Data", seasonRadios("gdSeason", SEASON, GAME_DATA_SEASONS), COLLAPSED.has("gamedata"))}
+      ${COLLAPSED.has("gamedata") ? "" : gameDataHtml()}
+    </div>`;
+  mountScout();
+}
+const view = document.getElementById("view");
+view.addEventListener("change", e=>{
+  if(gameDataSource==="hudl"||gameDataSource==="tpe") ghUse(gameDataSource);
+  const hv = e.target.closest('input[name="ghVar"]');
+  if(hv){ if(ghPos==="G") ghGVar = hv.value; else ghVar = hv.value; render(); return; }
+  const ha = e.target.closest('input[data-ghall]');
+  if(ha){ ghSel = ha.checked ? null : {key:teamName+"|"+gameDataSeason, ids:new Set()}; render(); return; }
+  const hg = e.target.closest('input[name="ghGame"]');
+  if(hg){ const all = ghGames(), ids = ghSel ? new Set(ghSel.ids) : new Set(all.map(g=>g.id)); if(hg.checked) ids.add(hg.value); else ids.delete(hg.value); ghSetSel(ids); render(); return; }
+  const ho = e.target.closest('input[name="ghOut"]');
+  if(ho){ ghOut[ho.value] = ho.checked; render(); }
+});
+view.addEventListener("click", e=>{
+  if(gameDataSource==="hudl"||gameDataSource==="tpe") ghUse(gameDataSource);
+  if(e.target.closest(".season-radios")) return;
+  if(ghDdOpen && !e.target.closest(".gh-dd")){ ghDdOpen = false; render(); }
+  if(e.target.closest("[data-ghdd]")){ ghDdOpen = !ghDdOpen; render(); return; }
+  if(e.target.closest(".gd49-ddp")) return;
+  const q = s => e.target.closest("["+s+"]");
+  let b;
+  if((b=q("data-ghview"))){ ghView = b.dataset.ghview; render(); return; }
+  if((b=q("data-ghpos"))){ ghPos = b.dataset.ghpos; render(); return; }
+  if((b=q("data-ghmode"))){ ghMode = b.dataset.ghmode; render(); return; }
+  if((b=q("data-ghside"))){ ghSide = b.dataset.ghside; render(); return; }
+  const gd = e.target.closest(".gd-tile");
+  if(gd){ gameDataSource = (gameDataSource===gd.dataset.gd) ? null : gd.dataset.gd; render(); return; }
+  const hdr = e.target.closest(".card-h.collapsible");
+  if(hdr){ const k = hdr.dataset.collapse; if(COLLAPSED.has(k)) COLLAPSED.delete(k); else COLLAPSED.add(k); render(); }
+});
+// tell the TPE/Hudl page how tall this is (it shows us in a frame)
+function postHeight(){
+  if(parent===window) return;
+  let h = document.querySelector(".wrap").offsetHeight;
+  document.querySelectorAll(".gd49-ddp").forEach(d=>{ h = Math.max(h, d.getBoundingClientRect().bottom + window.scrollY + 10); });
+  parent.postMessage({ncaaH: Math.ceil(h)}, location.origin);
+}
+new ResizeObserver(postHeight).observe(document.querySelector(".wrap"));
+new MutationObserver(postHeight).observe(document.getElementById("view"), {childList:true, subtree:true});
+
+const getJson = f => fetch(f, {cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(f+" "+r.status); return r.json(); });
+NepScout.init({ base: BASE, getMaster: ()=>({}) });
+Promise.all([getJson(BASE+"rosters.json"), getJson("/data/d1.json"), getJson(BASE+"hudl_games.json"), getJson(BASE+"tpe_games.json")]).then(([ro,d1,hudl,tpe])=>{
+  ROSTERS = ro; D1 = d1; GHC.hudl = hudl; GHC.tpe = tpe;
+  [["hudl",hudl],["tpe",tpe]].forEach(([k,j])=>j.games.forEach(g=>[g.home,g.away].forEach(s=>{ const c = COUNTS[s] || (COUNTS[s]={}); c[k] = (c[k]||0)+1; })));
+  const sel = document.getElementById("school");
+  const conf = s => (D1[s] && D1[s].conference) || "Other";
+  const byConf = {};
+  Object.keys(ROSTERS).sort().forEach(s=>(byConf[conf(s)] = byConf[conf(s)] || []).push(s));
+  sel.innerHTML = Object.keys(byConf).sort().map(c=>`<optgroup label="${esc(c)}">${byConf[c].map(s=>`<option>${esc(s)}</option>`).join("")}</optgroup>`).join("");
+  let want = ""; try{ want = localStorage.getItem("ncaaSchool") || ""; }catch(e){}
+  teamName = ROSTERS[want] ? want : (ROSTERS["Boston College"] ? "Boston College" : Object.keys(ROSTERS)[0]);
+  sel.value = teamName;
+  const last = hudl.games.concat(tpe.games).map(g=>g.date).sort().pop();
+  document.getElementById("ncNote").textContent = `${hudl.games.length} games loaded so far, through ${last}. A test sample, not the full season.`;
+  const pick = ()=>{ teamName = sel.value; try{ localStorage.setItem("ncaaSchool", teamName); }catch(e){} ghSel = null; ghDdOpen = false; render(); };
+  sel.addEventListener("change", pick);
+  render();
+}).catch(err=>{ document.getElementById("view").innerHTML = `<div class="card"><div class="empty">Could not load NCAA data (${esc(err.message)}).</div></div>`; });
+</script>
+</body>
+</html>

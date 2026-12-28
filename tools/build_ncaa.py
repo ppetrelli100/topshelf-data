@@ -102,3 +102,6 @@ with open(os.path.join(R, 'ncaa', 'unmatched.csv'), 'w', newline='', encoding='u
 n = len(out['skaters']) + len(out['goalies'])
 print('games', len(games), 'player-games', n, 'unmatched player-games', sum(un.values()), 'schools', len({r[0][1] for r in out['skaters']}))
 for k, v in sorted(un.items()): print(' ', k, v)
+
+# files for the NCAA D1 page
+subprocess.run([sys.executable, os.path.join(R, "tools", "build_ncaa_site.py")], check=True)
