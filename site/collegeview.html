@@ -934,7 +934,10 @@
   .rcap-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
   .rcap-res{font-size:13px; font-weight:800} .rcap-res.bad{color:#b91c1c} .rcap-res.ok{color:#15803d}
   .rcap-line{font-size:12.5px; color:var(--muted); margin:0 0 8px} .rcap-line b{color:var(--ink)}
-  .rcap-bar{display:flex; margin-bottom:8px}
+  .rcap-bar{display:flex; position:relative; margin:6px 0 24px}
+  .rcap-bar .capx-bar::after{display:none} /* the card draws its own limit line, past the bar's edges */
+  .rcap-limit{position:absolute; top:-5px; bottom:-5px; left:80%; width:3px; transform:translateX(-50%); background:#111827; border-radius:2px; pointer-events:none}
+  .rcap-limit-lab{position:absolute; top:calc(100% + 7px); left:80%; transform:translateX(-50%); font-size:10px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1}
   .rcap-note{margin:8px 0 0}
   .capx-brow{display:flex; align-items:center; gap:8px; margin-bottom:6px}
   .capx-bseason{width:62px; flex:none; font-size:12px; font-weight:700}
@@ -6063,20 +6066,15 @@ function renderValidateDiff(school, season, extracted, diff, sourceUrl){
 function rosterCapCard(school, season, players){
   const step = CAP_SEASONS.indexOf(season);
   const sc = CAPSC.school === school ? CAPSC : { dropped:new Set(), released:new Set(), extra:0 };
-  let m, basis;
+  let m;
   if(step >= 0){
     if(!(((COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {})[school] || []).length) return "";
     m = capModel(school, step, sc, [CAPX_KEEP27, CAPX_KEEP28]);
-    basis = step === 0 ? `${season} roster.`
-      : `${NEXT_SEASON_GATE} roster rolled forward plus commits, as on the Cap exposure tab (no transfers, so it can differ from the projected list above).`;
-    if(step > 0 && sc.released.size) basis += " Includes your test releases.";
-    if(step > 0 && !(CAPX_KEEP27 && CAPX_KEEP28)) basis += " Some international commits are unticked there.";
   } else {
     const c = { USA:0, CAN:0, Intl:0, Unk:0 };
     players.forEach(p=>{ c[capRosterBucket(p)]++; });
     const n = players.length, intl = c.CAN + c.Intl, allowed = Math.floor(n * CAP_PCT + 1e-9);
     m = { c, n, den:n, kept:n, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
-    basis = `${season} roster.`;
   }
   if(!m.n) return "";
   const res = m.over > 0 ? `<span class="rcap-res bad">${m.over} over</span>`
@@ -6085,9 +6083,9 @@ function rosterCapCard(school, season, players){
   return `<div class="capx-card rcap-card">
     <div class="rcap-top"><h3>Cap exposure ${esc(season)}</h3>${res}</div>
     <div class="rcap-line"><b>${m.intl}</b> international of <b>${m.allowed}</b> allowed (20% of ${m.n}, rounded down)</div>
-    <div class="rcap-bar">${capBarHtml(m)}</div>
+    <div class="rcap-bar">${capBarHtml(m)}<span class="rcap-limit"></span><span class="rcap-limit-lab">20% limit</span></div>
     <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span></div>
-    <p class="capx-note rcap-note">${esc(basis)} Proposed cap, not law. <button type="button" class="capx-cmtoggle" data-cap-go>Details</button></p>
+    <p class="capx-note rcap-note"><button type="button" class="capx-cmtoggle" data-cap-go>Details</button></p>
   </div>`;
 }
 
