@@ -40,12 +40,21 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2315181d' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right 4px center}
   .school-select:focus{outline:none; color:var(--accent)}
-  /* Tall, multi-column school picker (desktop). Replaces the browser's short native list; the <select> stays as the source of truth. */
+  /* Tall, multi-column school picker (all devices). Replaces the browser's short native list; the <select> stays as the source of truth. */
   .school-panel{position:absolute; left:-8px; top:calc(100% + 8px); z-index:60; width:min(780px, 94vw);
     max-height:calc(100vh - 150px); overflow:auto; background:var(--card); border:1px solid var(--line);
     border-radius:12px; box-shadow:0 12px 32px rgba(16,24,40,.18); padding:10px;
     display:grid; grid-auto-flow:column; grid-template-columns:repeat(3, 1fr); gap:2px 8px}  /* columns/rows set in JS so the list reads down each column first */
   .school-panel[hidden]{display:none}
+  .school-wrap{position:relative; display:inline-block; max-width:100%}
+  .school-hit{position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; border:0; padding:0}
+  .school-wrap:focus-within{outline:2px solid transparent}
+  .school-wrap:focus-within:has(.school-hit:focus-visible){outline-color:var(--accent); border-radius:6px}
+  .school-select[hidden] + .school-hit{display:none}
+  @media (max-width:700px){
+    .school-panel{width:calc(100vw - 16px); padding:6px; gap:1px 2px}
+    .school-panel .school-opt{font-size:12.5px; padding:6px 4px; line-height:1.25; min-width:0}
+  }
   /* Roster scan report */
   .scan-bar{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 2px 14px}
   .scan-go{font:inherit; font-weight:700; padding:8px 16px; border-radius:10px; border:0; background:var(--accent); color:#fff; cursor:pointer}
@@ -921,6 +930,12 @@
   .capx-card h3{margin:0 0 4px; font-size:14px; font-weight:800}
   .capx-note{font-size:12px; color:var(--muted); margin:0 0 10px}
   .capx-bars{max-width:760px}
+  .capx-card.rcap-card{max-width:740px; margin:14px 0 0}
+  .rcap-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+  .rcap-res{font-size:13px; font-weight:800} .rcap-res.bad{color:#b91c1c} .rcap-res.ok{color:#15803d}
+  .rcap-line{font-size:12.5px; color:var(--muted); margin:0 0 8px} .rcap-line b{color:var(--ink)}
+  .rcap-bar{display:flex; margin-bottom:8px}
+  .rcap-note{margin:8px 0 0}
   .capx-brow{display:flex; align-items:center; gap:8px; margin-bottom:6px}
   .capx-bseason{width:62px; flex:none; font-size:12px; font-weight:700}
   .capx-bres{width:64px; flex:none; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums}
@@ -1737,6 +1752,7 @@ const PROJ_SEASONS = ["2026-27","2027-28","2028-29"];
 // behavior the old `typeof ROSTERS_STATIC !== "undefined"` guards gave.
 const COLROSTERS_FEED_URL = "/data/colrosters.json";
 let COLROSTERS_STATIC = {};
+let COLROSTERS_LOADING = true; // until the roster fetch settles
 // Set by init() when the page is opened with ?school=&season=(&validate=1), e.g. the
 // "Back to the college" link on updates.html after a push. Applied once the roster
 // data has loaded (see applyDeepLinkPending), then cleared.
@@ -2017,11 +2033,12 @@ function loadColRosters(){
         ATTR_START_SEASON = ATTR_START_SEASONS.includes("2022-23") ? "2022-23" : ATTR_START_SEASONS[0];
       }
 
+      COLROSTERS_LOADING = false;
       projectSeasons();
       refreshActiveView();
       applyDeepLinkPending();
     })
-    .catch(err=>console.error("ColRosters fetch failed (rosters skipped):", err));
+    .catch(err=>{ COLROSTERS_LOADING = false; console.error("ColRosters fetch failed (rosters skipped):", err); refreshActiveView(); });
 }
 
 // Jump to the season named in the URL (and optionally re-run Validate) once the
@@ -5118,8 +5135,8 @@ function showSchoolPicker(openPanel){
   if(sel) sel.value = "";
   syncModeUi();
   urlSync(true);
-  // desktop: open the tall multi-column picker straight away (a no-op on touch, which keeps the native picker)
-  if(openPanel && sel) sel.dispatchEvent(new MouseEvent("mousedown", {bubbles:true, cancelable:true}));
+  // open the multi-column picker straight away
+  if(openPanel && sel) sel.dispatchEvent(new Event("openpicker"));
 }
 
 // Read the address and show what it names (init and Back/Forward).
@@ -6040,6 +6057,40 @@ function renderValidateDiff(school, season, extracted, diff, sourceUrl){
   if(dismissBtn) dismissBtn.addEventListener("click", ()=>{ panelEl.innerHTML = ""; });
 }
 
+// Small cap card under the Full roster. Same model and settings as the Cap exposure tab
+// (capModel, its keep-commit boxes and any what-if releases), for the season picked above.
+// Seasons before the tab's first one are counted straight off that season's actual roster.
+function rosterCapCard(school, season, players){
+  const step = CAP_SEASONS.indexOf(season);
+  const sc = CAPSC.school === school ? CAPSC : { dropped:new Set(), released:new Set(), extra:0 };
+  let m, basis;
+  if(step >= 0){
+    if(!(((COLROSTERS_STATIC && COLROSTERS_STATIC[NEXT_SEASON_GATE]) || {})[school] || []).length) return "";
+    m = capModel(school, step, sc, [CAPX_KEEP27, CAPX_KEEP28]);
+    basis = step === 0 ? `${season} roster.`
+      : `${NEXT_SEASON_GATE} roster rolled forward plus commits, as on the Cap exposure tab (no transfers, so it can differ from the projected list above).`;
+    if(step > 0 && sc.released.size) basis += " Includes your test releases.";
+    if(step > 0 && !(CAPX_KEEP27 && CAPX_KEEP28)) basis += " Some international commits are unticked there.";
+  } else {
+    const c = { USA:0, CAN:0, Intl:0, Unk:0 };
+    players.forEach(p=>{ c[capRosterBucket(p)]++; });
+    const n = players.length, intl = c.CAN + c.Intl, allowed = Math.floor(n * CAP_PCT + 1e-9);
+    m = { c, n, den:n, kept:n, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
+    basis = `${season} roster.`;
+  }
+  if(!m.n) return "";
+  const res = m.over > 0 ? `<span class="rcap-res bad">${m.over} over</span>`
+    : `<span class="rcap-res ok">${m.room ? m.room + " spot" + (m.room === 1 ? "" : "s") + " left" : "At the cap"}</span>`;
+  const dot = k=>`<span class="dot" style="background:${CAP_COLORS[k]}"></span>`;
+  return `<div class="capx-card rcap-card">
+    <div class="rcap-top"><h3>Cap exposure ${esc(season)}</h3>${res}</div>
+    <div class="rcap-line"><b>${m.intl}</b> international of <b>${m.allowed}</b> allowed (20% of ${m.n}, rounded down)</div>
+    <div class="rcap-bar">${capBarHtml(m)}</div>
+    <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span></div>
+    <p class="capx-note rcap-note">${esc(basis)} Proposed cap, not law. <button type="button" class="capx-cmtoggle" data-cap-go>Details</button></p>
+  </div>`;
+}
+
 function rosterHistoryCard(school){
   const seasons = FILL_SEASONS.slice(-5);
   const rosterURL = (SCHOOL_FACTS[school]||{}).rosterURL;
@@ -6221,7 +6272,10 @@ function renderRosters(key){  const el = document.getElementById("panel-rosters"
       <div id="validatePanel" style="margin:0 0 10px"></div>
       <div class="r-list">${rosterRows}</div>
     </details>
+    ${rosterCapCard(key, ROSTER_SEASON, players)}
     ${rosterHistoryCard(key)}`;
+  const capGo = el.querySelector("[data-cap-go]");
+  if(capGo) capGo.addEventListener("click", ()=>{ document.querySelector('.tab[data-tab="capexp"]').click(); window.scrollTo(0, 0); });
 
   showValidatedNote();
   // wire roster column sorting (asc -> desc -> default)
@@ -6523,6 +6577,7 @@ const ALL_SCHOOLS = [
 
   // Landing: League overview by default, or straight into a school's page / a specific report when the
   // address names one. Applied with URL pushes off, then the address is normalized in place (no extra history entry).
+  enhanceSchoolPicker(sel);
   URL_SUPPRESS = true;
   try{ applyUrlState(true); } finally { URL_SUPPRESS = false; }
   urlSync(false);
@@ -6530,34 +6585,38 @@ const ALL_SCHOOLS = [
     URL_SUPPRESS = true;
     try{ applyUrlState(false); } finally { URL_SUPPRESS = false; }
   });
-  enhanceSchoolPicker(sel);
 })();
 
-// Desktop only (mouse + hover): swap the browser's short scrolling school list for a tall,
-// multi-column panel so all schools show at once. The <select> stays the source of truth
-// (value + change event), so nothing else in the page needs to know. Touch devices keep
-// the native picker, which is better there.
+// Every device and window size gets the same three-column school panel; the browser's own
+// single-column list is never shown. A transparent button sits over the <select> to catch
+// clicks, taps and keys. The <select> stays the source of truth (value + change event).
 function enhanceSchoolPicker(sel){
-  if(!sel || !window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if(!sel) return;
   const host = sel.parentElement; host.style.position = "relative";
+  const wrap = document.createElement("span"); wrap.className = "school-wrap";
+  host.insertBefore(wrap, sel); wrap.appendChild(sel);
+  sel.tabIndex = -1;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "school-hit";
+  btn.setAttribute("aria-label", "Choose a school"); wrap.appendChild(btn);
   const panel = document.createElement("div"); panel.className = "school-panel"; panel.hidden = true; host.appendChild(panel);
-  const onDoc = e=>{ if(!panel.contains(e.target) && e.target !== sel) close(); };
-  const onKey = e=>{ if(e.key === "Escape"){ close(); sel.focus(); } };
+  const onDoc = e=>{ if(!panel.contains(e.target) && e.target !== btn) close(); };
+  const onKey = e=>{ if(e.key === "Escape"){ close(); btn.focus(); } };
   function close(){ panel.hidden = true; document.removeEventListener("mousedown", onDoc, true); document.removeEventListener("keydown", onKey, true); }
   function open(){
-    panel.innerHTML = Array.from(sel.options).filter(o=>o.value !== "").map(o=>
-      `<button type="button" class="school-opt${o.value === sel.value ? " cur" : ""}${o.value === "" ? " all" : ""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");
-    // Read alphabetically DOWN each column first, then across: fix the number of columns from the
-    // panel width, then the number of rows so the schools fill the columns in order.
-    const nSchools = Array.from(sel.options).filter(o=>o.value !== "").length;
-    const cols = Math.max(1, Math.min(3, Math.floor((Math.min(780, window.innerWidth * 0.94) - 20) / 190)));
-    const rows = Math.ceil(nSchools / cols);
-    panel.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
-    panel.style.gridTemplateRows = "repeat(" + rows + ", auto)";
+    const opts = Array.from(sel.options).filter(o=>o.value !== "");
+    panel.innerHTML = opts.map(o=>
+      `<button type="button" class="school-opt${o.value === sel.value ? " cur" : ""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");
+    // Alphabetical DOWN each column, then across.
+    panel.style.gridTemplateRows = "repeat(" + Math.ceil(opts.length / 3) + ", auto)";
     panel.hidden = false;
+    // keep the panel on screen, however far right the title starts
+    const hostLeft = host.getBoundingClientRect().left;
+    const vw = document.documentElement.clientWidth;
+    panel.style.left = (Math.max(8, Math.min(hostLeft - 8, vw - panel.offsetWidth - 8)) - hostLeft) + "px";
     document.addEventListener("mousedown", onDoc, true); document.addEventListener("keydown", onKey, true);
   }
-  sel.addEventListener("mousedown", e=>{ e.preventDefault(); sel.focus(); if(panel.hidden) open(); else close(); });
+  btn.addEventListener("click", ()=>{ if(panel.hidden) open(); else close(); });
+  sel.addEventListener("openpicker", ()=>{ if(panel.hidden) open(); });
   panel.addEventListener("click", e=>{
     const b = e.target.closest(".school-opt"); if(!b) return;
     sel.value = b.dataset.v; close(); sel.dispatchEvent(new Event("change", { bubbles: true }));
