@@ -480,7 +480,7 @@
     font-size:12px; font-weight:600; color:var(--muted)}
   .roster-fetching .roster-spinner{width:11px; height:11px; border-width:1.5px}
 
-  .roster-headline{max-width:680px}
+  .roster-headline{max-width:740px}
   .rh-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px}
   .rh-title{font-size:20px; font-weight:800}
   .rh-proj{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
@@ -502,7 +502,7 @@
 
   .rh-note{font-size:11.5px; color:var(--muted); line-height:1.4; border-top:1px solid var(--line-soft); padding-top:10px}
 
-  .rh-history-card{max-width:680px; margin-top:14px}
+  .rh-history-card{max-width:740px; margin-top:14px}
   table.rh-history-table{width:100%; border-collapse:collapse; font-size:13px}
   table.rh-history-table th{text-align:right; font-size:11px; font-weight:700; color:var(--muted);
     text-transform:uppercase; letter-spacing:.03em; padding:0 8px 8px; border-bottom:1px solid var(--line)}
@@ -543,7 +543,7 @@
   }
 
   /* Class Balance card -- own card, Seniors first (left) to Freshmen last (right) */
-  .cd-card{max-width:680px; margin-top:14px}
+  .cd-card{max-width:740px; margin-top:14px}
   /* Retention tab -- starting-season dropdown and the per-season declining
      bar chart (how many of the starting cohort remain each year). */
   .ret-controls{display:flex; align-items:center; gap:10px; margin:0 2px 16px; flex-wrap:wrap}
@@ -671,12 +671,12 @@
   .cdb-num{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums}
   .cd-sw{width:11px; height:11px; border-radius:3px}
 
-  .roster-detail{max-width:680px; margin-top:14px; background:var(--card); border:1px solid var(--line);
+  .roster-detail{max-width:740px; margin-top:14px; background:var(--card); border:1px solid var(--line);
     border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
   .roster-detail summary{padding:13px 18px; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink)}
   .roster-detail summary:hover{background:#f7f9fc}
   .r-list{padding:4px 18px 14px}
-  .r-row{display:grid; grid-template-columns:22px 20px 1.4fr 32px 44px 1.6fr 72px; gap:9px; align-items:center;
+  .r-row{display:grid; grid-template-columns:22px 20px 1.4fr 32px 44px 1.6fr 36px 72px; gap:9px; align-items:center;
     padding:5px 0; font-size:13px; border-top:1px solid var(--line-soft)}
   .r-no{text-align:center; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums}
   .r-name{font-weight:700}
@@ -684,6 +684,8 @@
   .r-ht{color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums}
   .r-home{color:#4b5563; font-size:12px}
   .r-flagcell{text-align:right}
+  .r-cit{display:flex; align-items:center; gap:3px}
+  .r-cit img{width:15px; height:11px; display:block; border-radius:1.5px; opacity:.85; box-shadow:0 0 0 1px rgba(0,0,0,.09)}
   .r-flag{font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; white-space:nowrap}
   .r-flag.new{color:#1a5c3a; background:#e2f2ea}
   .r-flag.tr{color:#7a5c00; background:#f5edda}
@@ -703,7 +705,7 @@
   @media (max-width:680px){
     .slot-row{grid-template-columns:1fr; gap:5px}
     .slot-meta{justify-content:flex-start}
-    .r-row{grid-template-columns:22px 18px 1fr auto auto; row-gap:2px}
+    .r-row{grid-template-columns:22px 18px minmax(0,1fr) 30px 33px 52px; gap:6px; row-gap:2px}
     .r-ht,.r-home{display:none}
     .r-name{min-width:0; overflow-wrap:break-word; white-space:normal}
   }
@@ -2852,6 +2854,41 @@ function rosterGeoBucket(c){
   if(!c||c==="__UNKNOWN__") return "Unk";
   return "Intl";
 }
+/* Guessed citizenship for the Full roster flag column: the hometown country,
+   plus the US flag for players eligibility.json lists as dual citizens.
+   US/Canada come from ctry; other countries are named (or 3-letter coded) in st. */
+const FLAG_NAMES = { us:"USA", ca:"Canada", se:"Sweden", fi:"Finland", cz:"Czechia", at:"Austria", ch:"Switzerland",
+  de:"Germany", hu:"Hungary", no:"Norway", fr:"France", ru:"Russia", sk:"Slovakia", it:"Italy", dk:"Denmark",
+  kr:"South Korea", jp:"Japan", cn:"China", lv:"Latvia", si:"Slovenia", es:"Spain", pl:"Poland", hk:"Hong Kong",
+  il:"Israel", gb:"Great Britain", lt:"Lithuania", ba:"Bosnia", th:"Thailand", nl:"Netherlands", au:"Australia",
+  be:"Belgium", nz:"New Zealand", ee:"Estonia", ua:"Ukraine", by:"Belarus", kz:"Kazakhstan", tw:"Taiwan" };
+const FLAG_ALIASES = { "czech republic":"cz", cze:"cz", swe:"se", fin:"fi", nor:"no", sui:"ch", svk:"sk", hun:"hu",
+  rus:"ru", ger:"de", aut:"at", ita:"it", fra:"fr", kor:"kr", korea:"kr", den:"dk", jpn:"jp", esp:"es", hkg:"hk",
+  isr:"il", gbr:"gb", england:"gb", ltu:"lt", bih:"ba", tha:"th", ned:"nl", chn:"cn", lat:"lv", lva:"lv", slo:"si",
+  pol:"pl", aus:"au", "quebec city":"ca", "b. c.":"ca" };
+Object.keys(FLAG_NAMES).forEach(k=>{ FLAG_ALIASES[FLAG_NAMES[k].toLowerCase()] = k; });
+function flagCode(ctry, st){
+  const b = rosterGeoBucket(ctry);
+  if(b === "USA") return "us";
+  if(b === "CAN") return "ca";
+  return FLAG_ALIASES[String(st||"").trim().toLowerCase()] || "";
+}
+function citizenFlags(p){
+  const m = MASTER_BY_PK[p.pk] || {};
+  const home = flagCode(p.ctry, p.st) || flagCode(m.Country, m.State);
+  const e = CAP_ELIG[p.pk];
+  const dual = !!(e && e.status === "US" && /dual/i.test(e.basis||""));
+  const list = home ? [home] : [];
+  if(dual && !list.includes("us")) list.push("us");
+  return list;
+}
+function citizenCell(p){
+  const list = citizenFlags(p);
+  const names = list.map(c=>FLAG_NAMES[c]).join(" / ");
+  const tip = list.length > 1 ? "Dual citizen: " + names : names;
+  return `<span class="r-cit" title="${esc(tip)}">${list.map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>`;
+}
+
 // personkey -> commit row (camp levels + youth type live only on commits)
 function commitByPk(){
   const m = {};
@@ -5566,9 +5603,7 @@ function loadEligibility(){
     .then(r=>r.ok ? r.json() : Promise.reject(r.status))
     .then(src=>{
       (src.players||[]).forEach(e=>[e.personkey].concat(e.alsoKeys||[]).forEach(k=>{ CAP_ELIG[k] = e; }));
-      if(typeof renderLeagueView === "function") renderLeagueView();
-      const tab = document.querySelector('.tab[data-tab="capexp"]');
-      if(tab && tab.classList.contains("active")) renderCapSchool(CURRENT);
+      refreshActiveView();
     })
     .catch(err=>console.error("eligibility.json fetch failed (cap report uses home country only):", err));
 }
@@ -6125,6 +6160,7 @@ function renderRosters(key){  const el = document.getElementById("panel-rosters"
     yr:   p=>yOrder[baseClassYear(p.y)]??9,
     ht:   htInches,
     home: p=>homeStr(p).toLowerCase(),
+    cit:  p=>citizenFlags(p).map(c=>FLAG_NAMES[c]).join(" / ").toLowerCase(),
     flag: p=>p.isNew?0 : p.transfer?1 : 2
   };
   const rosterListHTML = ()=>{
@@ -6145,10 +6181,10 @@ function renderRosters(key){  const el = document.getElementById("panel-rosters"
     const th = (col,label,cls)=>{
       const act = sort.col===col;
       const arr = act ? `<span class="arr">${sort.dir==="desc"?"▼":"▲"}</span>` : "";
-      return `<span class="r-sort ${cls||""}${act?" active":""}" data-col="${col}" role="button" tabindex="0" title="Sort by ${label}">${label}${arr}</span>`;
+      return `<span class="r-sort ${cls||""}${act?" active":""}" data-col="${col}" role="button" tabindex="0" title="${col==="cit" ? "Citizenship (guessed from hometown; two flags = dual)" : "Sort by "+label}">${label}${arr}</span>`;
     };
     const head = `<div class="r-row r-head">
-      ${th("no","#","r-no")}${th("pos","Pos")}${th("name","Name")}${th("yr","Yr","r-yr")}${th("ht","Ht","r-ht")}${th("home","Hometown","r-home")}<span class="r-flagcell">${th("flag","Status")}</span>
+      ${th("no","#","r-no")}${th("pos","Pos")}${th("name","Name")}${th("yr","Yr","r-yr")}${th("ht","Ht","r-ht")}${th("home","Hometown","r-home")}${th("cit","Cit.","r-cit")}<span class="r-flagcell">${th("flag","Status")}</span>
     </div>`;
     return head + rows.map(p=>{
       const yc=YEAR_COLORS[baseClassYear(p.y)]?.color||"#15181d";
@@ -6160,6 +6196,7 @@ function renderRosters(key){  const el = document.getElementById("panel-rosters"
       <span class="r-yr" style="color:${yc}">${p.y}</span>
       <span class="r-ht">${esc(normHt(p.ht))}</span>
       <span class="r-home">${esc(homeStr(p))}</span>
+      ${citizenCell(p)}
       <span class="r-flagcell">${flag}</span>
     </div>`;
     }).join("");
