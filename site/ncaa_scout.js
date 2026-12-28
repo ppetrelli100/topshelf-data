@@ -219,11 +219,22 @@
   function scoutHtml(){
     var S = cur.scout; if(!S) return '<div class="sc-note">No game data for this team in ' + esc(cur.season) + ' (TPE or Hudl).</div>';
     var P = S.hasProd, sk = S.sk;
+    // the whole college roster is listed: anyone with no ice time in the selected games goes at the bottom of her table
+    var seen = new Set(sk.concat(S.gl).map(function(o){ return String(o.pk).toLowerCase(); }));
     if(!sk.length && !S.gl.length) return '<div class="sc-note">No game data in this view. Tick a source above.</div>';
     // graduates are hidden from the tables only: team-wide figures (xGF% baseline, goalie minute shares) still count them
     var noGrad = !!(cur.gradYear && cur.isGrad && ST[cur.key].noGrad);
     function stays(o){ return !noGrad || !cur.isGrad(String(o.pk).toLowerCase()); }
     var shown = sk.filter(stays), gls = S.gl.filter(stays);
+    var idle = (cur.team.players || []).filter(function(p){ return p.pk && !seen.has(String(p.pk).toLowerCase()) && stays(p); })
+      .sort(function(a, b){ return (+a.n || 999) - (+b.n || 999) || String(a.name).localeCompare(String(b.name)); });
+    function idleRows(p, span){
+      return idle.filter(function(o){ return (o.pos === 'G' || o.pos === 'D' ? o.pos : 'F') === p; }).map(function(o){
+        var i = infoOf(o.pk);
+        return '<tr class="sc-idle" title="' + esc(o.name + ': on the roster, no ice time in the selected games') + '"><td class="hi-j sc-jn">' + jersey(o.pk) + '</td><td class="sc-pn">' + esc(o.name) + '</td><td class="sc-gnote">no ice time</td>' +
+          new Array(span + 1).join('<td></td>') + '<td>' + (i && i.camp ? i.camp : '') + '</td><td>' + (i && i.commit ? '<span class="commit sc-commit">' + esc(i.commit) + '</span>' : '') + '</td><td>' + (i && i.cit || '') + '</td><td class="num sc-cl">' + esc(i && i.yob ? i.yob : '') + '</td></tr>';
+      }).join('');
+    }
     // every count is a per-game rate: we don't hold all of a team's games, so totals would mislead
     sk.forEach(function(o){ o.gG = o.pn ? o.g / o.pn : null; o.aG = o.pn ? o.a / o.pn : null; o.ptsG = o.pn ? (o.g + o.a) / o.pn : null; o.ppT = o.pp / o.gp; o.pkT = o.pk2 / o.gp; o.sogG = o.sog / o.gp; });
     var X = !!S.hasXg && P;
@@ -233,8 +244,9 @@
     var maxT = Math.max.apply(null, [1].concat(shown.map(function(o){ return o.avg; })));
     function jersey(pk){ return esc(cur.jer.get(String(pk).toLowerCase()) || ''); }
     function table(p, title){
-      var l = shown.filter(function(o){ return o.pos === p; }).sort(function(a, b){ return (a.gp < 3) - (b.gp < 3) || b.avg - a.avg || a.name.localeCompare(b.name); });
-      if(!l.length) return '';
+      var l = shown.filter(function(o){ return o.pos === p; }).sort(function(a, b){ return !a.ros - !b.ros || (a.gp < 3) - (b.gp < 3) || b.avg - a.avg || a.name.localeCompare(b.name); });
+      var rest = idleRows(p, (P ? 4 : 0) + (X ? 1 : 0));
+      if(!l.length && !rest) return '';
       var TH = THREAT[p];
       function hot(on){ return on ? ' sc-hot' : ''; }
       function rate(v){ return v == null ? '–' : v.toFixed(1); }
@@ -249,11 +261,12 @@
             (P ? '<td class="num">' + rate(o.gG) + '</td><td class="num">' + rate(o.aG) + '</td><td class="num' + hot(o.pn && +o.ptsG.toFixed(1) >= TH.pts) + '">' + rate(o.ptsG) + '</td><td class="num' + hot(TH.sh != null && +o.sogG.toFixed(1) >= TH.sh) + '">' + o.sogG.toFixed(1) + '</td>' : '') +
             (X ? '<td class="num' + hot(o.xs != null && teamX != null && o.xs - teamX >= XHOT) + '">' + (o.xs != null ? Math.round(100 * o.xs) + '%' : '–') + '</td>' : '') +
             '<td>' + (i && i.camp ? i.camp : '') + '</td><td>' + (i && i.commit ? '<span class="commit sc-commit">' + esc(i.commit) + '</span>' : '') + '</td><td>' + (i && i.cit || '') + '</td><td class="num sc-cl">' + esc(i && i.yob ? i.yob : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div></div>';
+        }).join('') + rest + '</tbody></table></div></div>';
     }
     var tot = S.gl.reduce(function(a, g){ return a + g.toi; }, 0), top = gls.slice().sort(function(a, b){ return b.toi - a.toi; })[0];
     var gcols = [34, 168, 0, 54, 54, 58, 80].concat(X ? [66] : []).concat([74, 70, 56, 56]);     // same grid as the skater tables (with production) so camp / commit / year line up
-    var glH = !gls.length ? '<div class="sc-sec"><h3>Goalies</h3><div class="sc-note">No goalie data in this view.</div></div>' :
+    var glIdle = idleRows('G', 3 + (X ? 1 : 0));
+    var glH = !gls.length && !glIdle ? '<div class="sc-sec"><h3>Goalies</h3><div class="sc-note">No goalie data in this view.</div></div>' :
       '<div class="sc-sec"><h3>Goalies</h3><div class="sc-scroll"><table class="sc-tbl"><colgroup>' + gcols.map(function(w){ return '<col' + (w ? ' style="width:' + w + 'px"' : '') + '>'; }).join('') + '</colgroup>' +
       '<thead><tr><th class="sc-hnum">#</th><th class="sc-hname">Player</th><th></th><th class="num">SV%</th><th class="num">GA/60</th><th class="num">SA/60</th><th class="num">Min</th>' + (X ? '<th></th>' : '') + '<th>Camp</th><th>Class</th><th title="Citizenship, guessed from hometown; two flags = dual">Cit</th><th class="num">Year</th></tr></thead><tbody>' +
       gls.slice().sort(function(a, b){ return b.toi - a.toi; }).map(function(g){
@@ -262,7 +275,7 @@
         return '<tr class="' + (thin ? 'hi-thin ' : '') + (g.ros ? '' : 'hi-unm') + '" title="' + esc(g.name + ': ' + g.gp + ' game' + (g.gp === 1 ? '' : 's') + ', ' + g.sa + ' shots against, ' + g.ga + ' goals against') + '"><td class="hi-j sc-jn">' + jersey(g.pk) + '</td><td class="sc-pn">' + esc(g.name) + '</td>' +
           '<td class="sc-gnote">' + esc(note) + '</td><td class="num">' + (isNaN(sv) ? '–' : sv.toFixed(3).replace(/^0/, '')) + '</td><td class="num">' + (isNaN(gaa) ? '–' : gaa.toFixed(2)) + '</td><td class="num">' + (isNaN(saa) ? '–' : saa.toFixed(1)) + '</td><td class="num">' + Math.round(100 * g.toi / (tot || 1)) + '%</td>' + (X ? '<td></td>' : '') +
           '<td>' + (i && i.camp ? i.camp : '') + '</td><td>' + (i && i.commit ? '<span class="commit sc-commit">' + esc(i.commit) + '</span>' : '') + '</td><td>' + (i && i.cit || '') + '</td><td class="num sc-cl">' + esc(i && i.yob ? i.yob : '') + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+      }).join('') + glIdle + '</tbody></table></div></div>';
     var foot = '<div class="hi-foot"><span class="hi-k hi-es"></span>even strength <span class="hi-k hi-pp"></span><span class="lg-f">power play</span><span class="lg-s">PP</span> <span class="hi-k hi-pk"></span><span class="lg-f">penalty kill</span><span class="lg-s">PK</span> &middot; <span class="sc-hot" title="Forwards: over ' + THREAT.F.sh + ' shots or ' + THREAT.F.pts + ' points per game. Defense: over ' + THREAT.D.sh + ' shots or ' + THREAT.D.pts + ' points per game.">highlight</span> = threat' + (P ? '' : ' &middot; production not in this data build yet') + '</div>';
     return table('F', 'Forwards') + table('D', 'Defense') + foot + glH;
   }

@@ -924,7 +924,7 @@ function mountScout(){
   const ro = ROSTERS[teamName] || [];
   const citCell = l => { if(!l || !l.length) return ""; const n = l.map(c=>c[1]).join(" / "); return `<span class="sc-cit" title="${l.length>1 ? "Dual citizen: " : ""}${n}">${l.map(c=>`<img src="flags/${c[0]}.svg" alt="${c[1]}" loading="lazy">`).join("")}</span>`; };
   const inf = new Map(ro.map(p=>{ const high = bestOf(p.camp); return [p.pk.toLowerCase(), {camp:high ? campCell(high) : "", commit:p.cls, yob:p.yob, cit:citCell(p.cit)}]; }));
-  NepScout.show(el, {team:teamName, players:ro.map(p=>({pk:p.pk, n:p.no}))}, SEASON, {info:pk=>inf.get(pk)||null});
+  NepScout.show(el, {team:teamName, players:ro.map(p=>({pk:p.pk, n:p.no, name:p.name, pos:p.pos}))}, SEASON, {info:pk=>inf.get(pk)||null});
 }
 function render(){
   const view = document.getElementById("view");
