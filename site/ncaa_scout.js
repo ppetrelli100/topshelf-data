@@ -265,7 +265,7 @@
     }
     var tot = S.gl.reduce(function(a, g){ return a + g.toi; }, 0), top = gls.slice().sort(function(a, b){ return b.toi - a.toi; })[0];
     var gcols = [34, 168, 0, 54, 54, 58, 80].concat(X ? [66] : []).concat([74, 70, 56, 56]);     // same grid as the skater tables (with production) so camp / commit / year line up
-    var glIdle = idleRows('G', 3 + (X ? 1 : 0));
+    var glIdle = idleRows('G', 4 + (X ? 1 : 0));
     var glH = !gls.length && !glIdle ? '<div class="sc-sec"><h3>Goalies</h3><div class="sc-note">No goalie data in this view.</div></div>' :
       '<div class="sc-sec"><h3>Goalies</h3><div class="sc-scroll"><table class="sc-tbl"><colgroup>' + gcols.map(function(w){ return '<col' + (w ? ' style="width:' + w + 'px"' : '') + '>'; }).join('') + '</colgroup>' +
       '<thead><tr><th class="sc-hnum">#</th><th class="sc-hname">Player</th><th></th><th class="num">SV%</th><th class="num">GA/60</th><th class="num">SA/60</th><th class="num">Min</th>' + (X ? '<th></th>' : '') + '<th>Camp</th><th>Class</th><th title="Citizenship, guessed from hometown; two flags = dual">Cit</th><th class="num">Year</th></tr></thead><tbody>' +
