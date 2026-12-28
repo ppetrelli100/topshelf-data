@@ -4,6 +4,7 @@
 <title>CollegeView</title>
 <link rel="icon" type="image/png" href="favicon-64.png">
 <script src="xp_loader.js"></script>
+<script src="portal.js"></script>
 
 <!-- =========================================================================
      CollegeView  —  per-school overview, recruiting, profile, transfers, rosters
@@ -1078,6 +1079,34 @@
   }
   .upd-gated{display:none !important}
   html.upd-ok .upd-gated{display:inline-flex !important}
+  /* ---- League Transfer Portal (portal.js) ---- */
+  .pt-src{font-size:12px; color:var(--muted)}
+  .pt-bar{flex-wrap:wrap; margin:0 2px 12px}
+  .pt-sum{border-collapse:collapse; margin:0 2px 14px; font-size:13px; background:var(--card); border:1px solid var(--line)}
+  .pt-sum th, .pt-sum td{padding:3px 12px; text-align:right}
+  .pt-sum th:first-child{text-align:left; font-weight:600}
+  .pt-sum thead th{color:var(--muted); font-size:11.5px}
+  .pt-sum tbody tr{cursor:pointer}
+  .pt-sum tbody tr.on{background:var(--accent-soft)}
+  .pt-controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 2px 12px}
+  .pt-controls select, .pt-controls input{font:inherit; font-size:13px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff}
+  .pt-explorer{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:0 2px 14px}
+  .pt-ex-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:12.5px}
+  .pt-ex-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; font-size:13px; font-weight:700}
+  .pt-link{font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer}
+  .pt-title{font-size:15px; font-weight:800; margin:14px 2px 6px}
+  .pt-title span{color:var(--muted); font-weight:600}
+  .pt-wrap{overflow:auto; max-height:75vh; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
+  table.pt-table{border-collapse:separate; border-spacing:0; width:100%; font-size:12.5px; white-space:nowrap}
+  .pt-table th, .pt-table td{padding:4px 8px; text-align:left; border-bottom:1px solid var(--line-soft)}
+  .pt-table th{position:sticky; top:0; background:#f6f7f5; font-size:11px; color:var(--muted); cursor:pointer; z-index:2}
+  .pt-table .num{text-align:right; font-variant-numeric:tabular-nums}
+  .pt-table .pt-name{position:sticky; left:0; background:#fff; z-index:1; font-weight:700; border-right:1px solid var(--line-soft)}
+  .pt-table th.pt-name{z-index:3; background:#f6f7f5}
+  .pt-out{color:#c0413b} .pt-in{color:#1f6b42; font-weight:700} .pt-dim{color:var(--muted)}
+  .pt-flag{font-size:9.5px; font-weight:800; border-radius:4px; padding:0 4px; margin-left:5px; background:#eef2ff; color:#1d4ed8}
+  .pt-flag.nc{background:#fdecec; color:#c0413b} .pt-flag.dsa{background:#e8f5ee; color:#1f6b42}
+  @media (max-width:700px){ .pt-table .pt-name{max-width:130px; overflow:hidden; text-overflow:ellipsis} .pt-sum th, .pt-sum td{padding:3px 8px} }
 </style>
 
 <nav class="nav">
@@ -3358,6 +3387,7 @@ function reportTabsHtml(){
     <button class="reportbtn ${LEAGUE_MODE==="attrition"?"active":""}" data-report-mode="attrition">Attrition</button>
     <button class="reportbtn ${LEAGUE_MODE==="scan"?"active":""}" data-report-mode="scan">Scan</button>
     <button class="reportbtn ${LEAGUE_MODE==="cap"?"active":""}" data-report-mode="cap">Cap exposure</button>
+    <button class="reportbtn ${LEAGUE_MODE==="portal"?"active":""}" data-report-mode="portal">Transfer Portal</button>
   </div>`;
 }
 
@@ -3380,6 +3410,7 @@ function renderLeagueView(){
   else if(LEAGUE_MODE === "attrition") renderAttrition();
   else if(LEAGUE_MODE === "scan") renderScan();
   else if(LEAGUE_MODE === "cap") renderCapExposure();
+  else if(LEAGUE_MODE === "portal") renderPortal();
   else renderLeague(LEAGUE_SEASON);
 }
 
@@ -5092,7 +5123,7 @@ let MODE = "league";            // "league" | "school"
 let LAST_SCHOOL = null;         // last school viewed, so the School switch returns to it
 let URL_SUPPRESS = false;       // true while applying the URL itself (init / popstate), so it isn't pushed back
 const CV_TABS = ["overview","recruits","profile","rosters","transfers","retention","capexp"];
-const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap"];
+const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap","portal"];
 
 function syncModeUi(){
   const league = MODE === "league", g = id=>document.getElementById(id);

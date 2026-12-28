@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generated": "2026-09-26",
+ "generated": "2026-12-28",
  "schema": {
   "years": "Keyed by portal year (the spring window after that season ends; 2026 = players leaving after 2025-26). Newest edits are made directly in this file.",
   "row": "Sheet-style field names kept for the site (YEAR, NAME, TEAM LEAVING, POS, YR., HOMETOWN, STATE/COUNTRY, HT, DESTINATION TEAM, NOTABLE, OLD CONF, NEW CONF, DATE ADDED, personkey) plus the fields below.",
@@ -3425,11 +3425,12 @@
     "DATE ADDED": "3/11/2024",
     "personkey": "huntley|ella",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "Club",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "low"
-    }
+    },
+    "DESTINATION TEAM": "Stoney Creek Sabres (OWHL CAN)"
    },
    {
     "id": "2024|blomquist|mikayla|Boston University",
@@ -4550,11 +4551,13 @@
     "DATE ADDED": "3/19/2024",
     "personkey": "karunakar|clara",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D1",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "low"
-    }
+    },
+    "DESTINATION TEAM": "Saint Anselm",
+    "NEW CONF": "NEWHA"
    },
    {
     "id": "2024|boucher|sara|Mercyhurst",
@@ -5936,10 +5939,10 @@
     "OLD CONF": "ECAC",
     "DATE ADDED": "3/28/2024",
     "personkey": "lum|taylor",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "returned",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "low"
     }
    },
@@ -6004,11 +6007,13 @@
     "DATE ADDED": "5/8/2024",
     "personkey": "rich|darby",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "low"
-    }
+    },
+    "DESTINATION TEAM": "Salve Regina University",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2024|langbacka|mikaela|Saint Michael's",
@@ -6113,11 +6118,13 @@
     "DATE ADDED": "3/26/2024",
     "personkey": "king|olivia",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "low"
-    }
+    },
+    "DESTINATION TEAM": "Norwich University",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2024|grundhoffer|molly|St. Thomas",
@@ -6620,6 +6627,63 @@
     "qa": {
      "match": "exact",
      "conf": "low"
+    }
+   },
+   {
+    "id": "2024|sirum|millie|Holy Cross",
+    "YEAR": "2024",
+    "NAME": "Millie Sirum",
+    "TEAM LEAVING": "Holy Cross",
+    "POS": "F",
+    "YR.": "Sr",
+    "HOMETOWN": "Oslo",
+    "DESTINATION TEAM": "Providence",
+    "NEW CONF": "Hockey East",
+    "DATE ADDED": "08/31/2023",
+    "personkey": "sirum|millie",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
+     "conf": "high"
+    }
+   },
+   {
+    "id": "2024|lozowchuk|natasha|Massachusetts College of Liberal Arts (D3)",
+    "YEAR": "2024",
+    "NAME": "Natasha Lozowchuk",
+    "TEAM LEAVING": "Massachusetts College of Liberal Arts",
+    "POS": "D",
+    "YR.": "",
+    "HOMETOWN": "Canmore",
+    "DESTINATION TEAM": "Saint Anselm",
+    "NEW CONF": "NEWHA",
+    "DATE ADDED": "01/29/2024",
+    "personkey": "lozowchuk|natasha",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
+     "conf": "high"
+    }
+   },
+   {
+    "id": "2024|parento|anabella|Vermont",
+    "YEAR": "2024",
+    "NAME": "Bella Parento",
+    "TEAM LEAVING": "Vermont",
+    "POS": "D",
+    "YR.": "Sr",
+    "HOMETOWN": "Montpelier",
+    "DESTINATION TEAM": "St. Lawrence",
+    "NEW CONF": "ECAC",
+    "DATE ADDED": "01/14/2024",
+    "personkey": "parento|anabella",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
+     "conf": "high"
     }
    }
   ],
@@ -9563,11 +9627,13 @@
     "DATE ADDED": "3/26/2026",
     "personkey": "logan|reese",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "USports",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Toronto Metropolitan University",
+    "NEW CONF": "USports"
    },
    {
     "id": "2026|sambrano|georgia|Colgate",
@@ -9628,11 +9694,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "mayo|eva",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Connecticut College",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2026|valeri|mariana|Franklin Pierce",
@@ -9692,10 +9760,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "3/20/2026",
     "personkey": "levinson|brynn",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -9798,11 +9866,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "rimstad|zoe",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Gustavus Adolphus College",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2026|dods|hannah|Lindenwood",
@@ -10056,11 +10126,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "lind|erika",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D1",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Sacred Heart",
+    "NEW CONF": "NEWHA"
    },
    {
     "id": "2026|schalin|julia|Mercyhurst",
@@ -10680,11 +10752,13 @@
     "DATE ADDED": "3/28/2026",
     "personkey": "king|isabella",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D1",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Merrimack",
+    "NEW CONF": "Hockey East"
    },
    {
     "id": "2026|rauk|ruby|Quinnipiac",
@@ -10940,11 +11014,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "pierce|caitlin",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Connecticut College",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2026|morris|norah|Sacred Heart",
@@ -10960,11 +11036,13 @@
     "DATE ADDED": "3/27/2026",
     "personkey": "morris|norah",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Trinity College (Connecticut)",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2026|taylor|veronica|Sacred Heart",
@@ -10979,10 +11057,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "4/8/2026",
     "personkey": "taylor|veronica",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11216,11 +11294,13 @@
     "DATE ADDED": "5/5/2026",
     "personkey": "stirling|grace",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D3",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Trinity College (Connecticut)",
+    "NEW CONF": "DIII"
    },
    {
     "id": "2026|decoteau|lucy|Saint Anselm",
@@ -11236,11 +11316,13 @@
     "DATE ADDED": "5/5/2026",
     "personkey": "decoteau|lucy",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D1",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Mercyhurst",
+    "NEW CONF": "AHA"
    },
    {
     "id": "2026|macaulay|madison|Saint Anselm",
@@ -11276,10 +11358,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "5/6/2026",
     "personkey": "ondy|talia",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11296,10 +11378,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "5/6/2026",
     "personkey": "matyas|julia",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11317,10 +11399,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "5/6/2026",
     "personkey": "granley|eden",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11337,10 +11419,10 @@
     "OLD CONF": "NEWHA",
     "DATE ADDED": "5/15/2026",
     "personkey": "duce|julie",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11487,10 +11569,10 @@
     "OLD CONF": "WCHA",
     "DATE ADDED": "3/23/2026",
     "personkey": "hoogendam|paige",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -11598,11 +11680,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "lawrence|hali",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "USports",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Brock University",
+    "NEW CONF": "USports"
    },
    {
     "id": "2026|skiston|aruba|St. Cloud State",
@@ -11906,11 +11990,13 @@
     "DATE ADDED": "3/23/2026",
     "personkey": "gould|anabella",
     "status": "left",
-    "destType": "Unknown",
+    "destType": "D1",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
-    }
+    },
+    "DESTINATION TEAM": "Assumption",
+    "NEW CONF": "NEWHA"
    },
    {
     "id": "2026|allard|ashley|UCONN",
@@ -12028,10 +12114,10 @@
     "NAME": "Taylor Hartinger",
     "TEAM LEAVING": "Saint Anselm",
     "personkey": "hartinger|taylor",
-    "status": "left",
-    "destType": "Unknown",
+    "status": "withdrawn",
+    "destType": "Withdrawn",
     "qa": {
-     "match": "exact",
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    },
@@ -12060,6 +12146,63 @@
     "destType": "D1",
     "qa": {
      "match": "exact",
+     "conf": "high"
+    }
+   },
+   {
+    "id": "2026|kosowan|jada|Anna Maria College",
+    "YEAR": "2026",
+    "NAME": "Jada Kosowan",
+    "TEAM LEAVING": "Anna Maria College",
+    "POS": "D",
+    "YR.": "",
+    "HOMETOWN": "Mono",
+    "DESTINATION TEAM": "Saint Anselm",
+    "NEW CONF": "NEWHA",
+    "DATE ADDED": "4/28/2026",
+    "personkey": "kosowan|jada",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
+     "conf": "high"
+    }
+   },
+   {
+    "id": "2026|bustos|angelina|Wilkes University",
+    "YEAR": "2026",
+    "NAME": "Angelina Bustos",
+    "TEAM LEAVING": "Wilkes University",
+    "POS": "F",
+    "YR.": "",
+    "HOMETOWN": "Keswick",
+    "DESTINATION TEAM": "Saint Anselm",
+    "NEW CONF": "NEWHA",
+    "DATE ADDED": "4/24/2026",
+    "personkey": "bustos|angelina",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
+     "conf": "high"
+    }
+   },
+   {
+    "id": "2026|ng|renee|Wilkes University",
+    "YEAR": "2026",
+    "NAME": "Renee Ng",
+    "TEAM LEAVING": "Wilkes University",
+    "POS": "F",
+    "YR.": "",
+    "HOMETOWN": "Hong Kong",
+    "DESTINATION TEAM": "Lindenwood",
+    "NEW CONF": "AHA",
+    "DATE ADDED": "4/1/2026",
+    "personkey": "ng|renee",
+    "status": "left",
+    "destType": "D1",
+    "qa": {
+     "match": "gopherpuck+roster",
      "conf": "high"
     }
    }
