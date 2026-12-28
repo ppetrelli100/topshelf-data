@@ -102,12 +102,19 @@ for r in D['tpe']['rows']:
 
 # TPE shot maps from the deep captures (same frame as the Hudl rink image)
 import tpe_shotmap
-caps = {str(J('ncaa', 'captures', os.path.basename(f))['gid']): J('ncaa', 'captures', os.path.basename(f))['meta'] for f in glob.glob(os.path.join(R, 'ncaa', 'captures', 'tpe_game_*.json'))}
+caps = {}
+for f in glob.glob(os.path.join(R, 'ncaa', 'captures', 'tpe_game_*.json')):
+    c = json.load(open(f, encoding='utf-8')); caps[str(c['gid'])] = c
 for g in tpe['games']:
     base = os.path.join(R, 'ncaa', 'deep', 'games', g['id'])
-    if not os.path.exists(os.path.join(base, 'latest.json')): continue
-    rev = J('ncaa', 'deep', 'games', g['id'], 'latest.json')['revision']; ev = J('ncaa', 'deep', 'games', g['id'], rev, 'shots.json')
-    m = caps[g['id']]; home, away = m['homeId'], m['awayId']
+    if os.path.exists(os.path.join(base, 'latest.json')):
+        rev = J('ncaa', 'deep', 'games', g['id'], 'latest.json')['revision']; ev = J('ncaa', 'deep', 'games', g['id'], rev, 'shots.json')
+    elif caps[g['id']].get('shots'): ev = caps[g['id']]['shots']
+    else: continue
+    m = caps[g['id']]['meta']; home, away = m['homeId'], m['awayId']
+    # TPE and Hudl sometimes list home/away the other way round (neutral ice): line TPE's sides up with the game's
+    low_ = lambda t: re.sub(r'[^a-z]', '', t.lower().replace('university', '').replace(' of ', ' '))
+    if low_(caps[g['id']]['meta']['away']).startswith(low_(g['home'])) or low_(caps[g['id']]['meta']['home']).startswith(low_(g['away'])): home, away = away, home
     d = tpe_shotmap.from_events(ev, home, away)
     if abs(d['goals'][0] - g['hs']) + abs(d['goals'][1] - g['as']) > 1: print('shot map skipped', g['id'], d['goals'], g['hs'], g['as']); continue
     tpe['maps'][g['id']] = {g['home']: d['h'], g['away']: d['a']}
@@ -116,15 +123,19 @@ for g in tpe['games']:
 # (fitted to the dots Hudl itself draws, within 2 px). act 2932 goal, 3405 on goal, 5881 miss, 12694 blocked.
 ACT = {2932: 1, 3405: 0, 5881: 2, 12694: 2}
 low = lambda s: re.sub(r'[^a-z]', '', s.lower().replace('university of ', ''))
-for f in sorted(glob.glob(os.path.join(R, 'ncaa', 'captures', 'shots_hudl_*.json'))):
-    c = json.load(open(f, encoding='utf-8')); gid = str(c['match'])
+def shot_files():
+    for f in sorted(glob.glob(os.path.join(R, 'ncaa', 'captures', 'shots_hudl_*.json'))):
+        c = json.load(open(f, encoding='utf-8')); yield from (c if isinstance(c, list) else [c])
+for c in shot_files():
+    gid = str(c['match'])
     g = next((g for g in hudl['games'] if g['id'] == gid), None)
     if not g: print('shot map without a game', gid); continue
-    m = {}
+    m = {}; labels = next(x for x in D['games'] if str(x.get('id')) == gid).get('labels') or {}
     for label, shots in c['teams'].items():
         side = [s for s in (g['home'], g['away']) if low(s) in low(label) or low(label).startswith(low(s)[:8])]
+        if labels.get(label) in (g['home'], g['away']): side = [labels[label]]
         if len(side) != 1: raise SystemExit('shot map team not resolved: %r %r' % (label, gid))
-        m[side[0]] = [[ACT[s['act']], round(404.65 - 15.441 * s['y'], 1), round(971.48 - 15.856 * s['x'], 1)] for s in shots]
+        m[side[0]] = [[ACT[s['act']], round(404.65 - 15.441 * s['y'], 1), round(971.48 - 15.856 * s['x'], 1)] for s in shots if s.get('act') in ACT and s['x'] is not None and s.get('half') != 3053]   # 3053 = shootout
     goals = [sum(d[0] == 1 for d in m.get(g[k], [])) for k in ('home', 'away')]
     if abs(goals[0] - g['hs']) + abs(goals[1] - g['as']) > 1: print('shot map skipped', gid, goals, g['hs'], g['as']); continue
     hudl['maps'][gid] = m

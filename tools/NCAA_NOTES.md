@@ -19,3 +19,11 @@ Initial focus (user, Dec 27 2026): time on ice.
 - Capture with tools/ncaa_hudl_shots.js (same visit can follow the box-score capture). Name the file
   ncaa/captures/shots_hudl_<match>.json (not hudl_*, which build_ncaa.py reads as box scores).
 - tools/build_ncaa_site.py turns them into the dots on the NCAA D1 page; goals are checked against the score.
+
+## Full-season pull (Dec 28 2026): 418 games
+- tools/ncaa_hudl_pull.js captures box score + shot map in one page load (about 10 s a game, two at a time ran at ~9 a minute).
+  It replaces ncaa_hudl_shots.js. Next pull: only ids not already in ncaa/games.json.
+- Keep the Hudl tab the visible one: Chrome slows hidden tabs badly. Hudl's app loads data with fetch, so hook fetch.
+- Big hand-offs: gzip + base64 the JSON, paste into ncaa/captures/inbox/, unpack in the cloud into the normal capture files.
+- TPE: standard capture per game plus the shot feed (stored as "shots" in ncaa/captures/tpe_game_<id>.json); no deep capture.
+- Shootout shots (Hudl half code 3053) are left off the maps. Non-D1 opponents' players are not listed.

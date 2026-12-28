@@ -980,7 +980,7 @@ Promise.all([getJson(BASE+"rosters.json"), getJson("/data/d1.json"), getJson(BAS
   teamName = ROSTERS[want] ? want : (ROSTERS["Boston College"] ? "Boston College" : Object.keys(ROSTERS)[0]);
   sel.value = teamName;
   const last = hudl.games.concat(tpe.games).map(g=>g.date).sort().pop();
-  document.getElementById("ncNote").textContent = `${hudl.games.length} games loaded so far, through ${last}. A test sample, not the full season.`;
+  document.getElementById("ncNote").textContent = `${hudl.games.length} games, 2026-27 season through ${last}.`;
   const pick = ()=>{ teamName = sel.value; try{ localStorage.setItem("ncaaSchool", teamName); }catch(e){} ghSel = null; ghDdOpen = false; render(); };
   sel.addEventListener("change", pick);
   render();

@@ -57,14 +57,17 @@ for gi, g in enumerate(sorted(caps.values(), key=lambda g: (g['meta']['date'], g
     m = g['meta']
     games.append({'id': g['match'], 'date': m['date'], 'home': school(m['home']), 'away': school(m['away']), 'hs': m['hs'], 'as': m['as'], 'periods': m['periods'], 'source': 'hudl'})
     who = team_schools(g['skaters'], m)
+    games[-1]['labels'] = who
     for k in ('skaters', 'goalies'):
         for t in g[k]:
             sch = who[t['team']]
+            if sch not in ROST: continue   # non-D1 opponent (Concordia etc.): the game counts, its players are not listed
             lab = [LBL(h) for h in t['headers'][1:]]
             for c in lab:
                 if c not in cols[k]: cols[k].append(c)
             for r in t['rows']:
                 if k == 'goalies' and not any(re.match(r'\d+:\d\d$', c) for c in r[1:3]): continue
+                if re.search(r'noname|Pioneers W \d', r[0], re.I): continue   # unidentified in Hudl
                 no, name, pk, pos, how = match(sch, r[0])
                 if not how: un[(sch, no, name)] = un.get((sch, no, name), 0) + 1
                 v = {l: ('' if x == '-' else x) for l, x in zip(lab, r[1:])}
