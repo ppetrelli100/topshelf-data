@@ -24,12 +24,32 @@ def num(v):
     except ValueError: return None
     return int(f) if f == int(f) else round(f, 3)
 
+# Guessed citizenship, same rule as the flag column on the Rosters tab (citizenFlags in site/collegeview.html; the two
+# name tables are read from that page so they cannot drift): hometown country, plus US for dual citizens in eligibility.json.
+CV = open(os.path.join(R, 'site', 'collegeview.html'), encoding='utf-8').read()
+def jsmap(name):
+    body = re.search(r'const %s = \{(.*?)\};' % name, CV, re.S)[1]
+    return {a or b: v for a, b, v in re.findall(r'(?:"([^"]+)"|(\w+)):\s*"([^"]*)"', body)}
+FLAGS = jsmap('FLAG_NAMES'); ALIASF = jsmap('FLAG_ALIASES'); ALIASF.update({v.lower(): k for k, v in FLAGS.items()})
+DUAL = {k for e in J('eligibility.json')['players'] if e.get('status') == 'US' and re.search('dual', e.get('basis') or '', re.I)
+        for k in [e['personkey']] + e.get('alsoKeys', [])}
+def flag(ctry, st):
+    c = str(ctry or '').strip().upper()
+    if c in ('US', 'USA'): return 'us'
+    if c in ('CANADA', 'CAN'): return 'ca'
+    return ALIASF.get(str(st or '').strip().lower(), '')
+def citizen(p):
+    m = MASTER.get(p['pk']) or {}; home = flag(p.get('ctry'), p.get('st')) or flag(m.get('Country'), m.get('State'))
+    out = [home] if home else []
+    if p['pk'] in DUAL and 'us' not in out: out.append('us')
+    return [[c, FLAGS[c]] for c in out]
+
 def position(pk, fallback):
     p = str((MASTER.get(pk) or {}).get('Position') or '').strip().upper()
     if p in ('F', 'D', 'G'): return p
     return str(fallback or '').split('/')[0]
 rosters = {s: [{'pk': p['pk'], 'name': (MASTER.get(p['pk']) or {}).get('Name') or p['name'], 'no': str(p.get('no') or ''), 'pos': position(p['pk'], p.get('pos')), 'cls': p.get('y') or '',
-                'camp': [(MASTER.get(p['pk']) or {}).get(k) or '' for k in ('Fresh', 'Soph', 'Jr', 'Sr')], 'yob': (MASTER.get(p['pk']) or {}).get('BirthYr') or ''} for p in ro] for s, ro in ROST.items()}
+                'camp': [(MASTER.get(p['pk']) or {}).get(k) or '' for k in ('Fresh', 'Soph', 'Jr', 'Sr')], 'yob': (MASTER.get(p['pk']) or {}).get('BirthYr') or '', 'cit': citizen(p)} for p in ro] for s, ro in ROST.items()}
 dump('rosters.json', rosters)
 NAME = {(s, p['pk']): p['name'] for s, ro in rosters.items() for p in ro}
 
