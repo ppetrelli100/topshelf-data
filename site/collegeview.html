@@ -938,7 +938,7 @@
   .rcap-bar .capx-bar::after{display:none} /* the card draws its own limit line, past the bar's edges */
   .rcap-limit{position:absolute; top:-5px; bottom:-5px; left:80%; width:3px; transform:translateX(-50%); background:#111827; border-radius:2px; pointer-events:none}
   .rcap-limit-lab{position:absolute; top:calc(100% + 7px); left:80%; transform:translateX(-50%); font-size:10px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1}
-  .rcap-note{margin:8px 0 0}
+  .rcap-more{font-size:12.5px; font-weight:400; color:var(--muted); margin-left:4px}
   .capx-brow{display:flex; align-items:center; gap:8px; margin-bottom:6px}
   .capx-bseason{width:62px; flex:none; font-size:12px; font-weight:700}
   .capx-bres{width:64px; flex:none; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums}
@@ -6083,11 +6083,10 @@ function rosterCapCard(school, season, players){
     : `<span class="rcap-res ok">${m.room ? m.room + " spot" + (m.room === 1 ? "" : "s") + " left" : "At the cap"}</span>`;
   const dot = k=>`<span class="dot" style="background:${CAP_COLORS[k]}"></span>`;
   return `<div class="capx-card rcap-card">
-    <div class="rcap-top"><h3>Cap exposure ${esc(season)}</h3>${res}</div>
+    <div class="rcap-top"><h3>Cap exposure ${esc(season)} <span class="rcap-more">(<button type="button" class="capx-cmtoggle" data-cap-go>Details</button>)</span></h3>${res}</div>
     <div class="rcap-line"><b>${m.intl}</b> international of <b>${m.allowed}</b> allowed (20% of ${m.n}, rounded down)</div>
     <div class="rcap-bar">${capBarHtml(m, true)}<span class="rcap-limit"></span><span class="rcap-limit-lab">20% limit</span></div>
     <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span></div>
-    <p class="capx-note rcap-note"><button type="button" class="capx-cmtoggle" data-cap-go>Details</button></p>
   </div>`;
 }
 
