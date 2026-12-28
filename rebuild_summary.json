@@ -1,0 +1,131 @@
+{
+  "generated": "2026-12-28T15:33:25.385Z",
+  "applied": [],
+  "players": {
+    "before": 13639,
+    "after": 13639
+  },
+  "removed": [],
+  "added": [],
+  "changedPlayers": 3,
+  "changedCells": 15,
+  "fieldDiffs": {
+    "Position": 1,
+    "DOB": 2,
+    "Grad": 1,
+    "City": 2,
+    "State": 2,
+    "School": 1,
+    "Team": 3,
+    "Sr": 1,
+    "DOBPartial": 1,
+    "College": 1
+  },
+  "examples": [
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "Position",
+      "from": "F",
+      "to": "D"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "DOB",
+      "from": "",
+      "to": "11/17/2007"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "Grad",
+      "from": "",
+      "to": 2026
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "City",
+      "from": "",
+      "to": "Lake Worth"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "State",
+      "from": "",
+      "to": "FL"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "School",
+      "from": "",
+      "to": "Lovell Academy"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "Team",
+      "from": "",
+      "to": "Lovell Academy"
+    },
+    {
+      "pk": "banks|anne",
+      "name": "Annie Banks",
+      "field": "Sr",
+      "from": "",
+      "to": "x"
+    },
+    {
+      "pk": "clavelle|ava",
+      "name": "Ava Clavelle",
+      "field": "City",
+      "from": "",
+      "to": "Airdrie"
+    },
+    {
+      "pk": "clavelle|ava",
+      "name": "Ava Clavelle",
+      "field": "State",
+      "from": "",
+      "to": "AB"
+    },
+    {
+      "pk": "clavelle|ava",
+      "name": "Ava Clavelle",
+      "field": "Team",
+      "from": "",
+      "to": "Okanagan Hockey Academy"
+    },
+    {
+      "pk": "skoogman|gwynneth",
+      "name": "Gwynneth Skoogman",
+      "field": "DOBPartial",
+      "from": "11/2009",
+      "to": ""
+    },
+    {
+      "pk": "skoogman|gwynneth",
+      "name": "Gwynneth Skoogman",
+      "field": "Team",
+      "from": "Hill-Murray HS",
+      "to": "MN Elite Vegas"
+    },
+    {
+      "pk": "skoogman|gwynneth",
+      "name": "Gwynneth Skoogman",
+      "field": "DOB",
+      "from": "",
+      "to": "11/2/2009"
+    },
+    {
+      "pk": "skoogman|gwynneth",
+      "name": "Gwynneth Skoogman",
+      "field": "College",
+      "from": "",
+      "to": "Lindenwood"
+    }
+  ]
+}
