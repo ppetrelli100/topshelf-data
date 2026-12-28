@@ -938,6 +938,8 @@
   .rcap-bar .capx-bar::after{display:none} /* the card draws its own limit line, past the bar's edges */
   .rcap-limit{position:absolute; top:-5px; bottom:-5px; left:80%; width:3px; transform:translateX(-50%); background:#111827; border-radius:2px; pointer-events:none}
   .rcap-limit-lab{position:absolute; top:calc(100% + 7px); left:80%; transform:translateX(-50%); font-size:10px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1}
+  .rcap-card .cap-keeps{margin-top:10px}
+  .rcap-card .cap-keep:has(input:disabled){opacity:.45; cursor:default}
   .rcap-more{font-size:12.5px; font-weight:400; color:var(--muted); margin-left:4px}
   .capx-brow{display:flex; align-items:center; gap:8px; margin-bottom:6px}
   .capx-bseason{width:62px; flex:none; font-size:12px; font-weight:700}
@@ -6079,6 +6081,10 @@ function rosterCapCard(school, season, players){
     m = { c, who, n, den:n, kept:n, intl, allowed, over: Math.max(0, intl - allowed), room: Math.max(0, allowed - intl) };
   }
   if(!m.n) return "";
+  // A box is greyed out until the season on screen includes that class (2027 arrives 2027-28, 2028 in 2028-29).
+  let keeps = capKeepBoxes("rcapKeep27", "rcapKeep28", [CAPX_KEEP27, CAPX_KEEP28]);
+  if(step < 1) keeps = keeps.replace('id="rcapKeep27"', 'id="rcapKeep27" disabled');
+  if(step < 2) keeps = keeps.replace('id="rcapKeep28"', 'id="rcapKeep28" disabled');
   const res = m.over > 0 ? `<span class="rcap-res bad">${m.over} over</span>`
     : `<span class="rcap-res ok">${m.room ? m.room + " spot" + (m.room === 1 ? "" : "s") + " left" : "At the cap"}</span>`;
   const dot = k=>`<span class="dot" style="background:${CAP_COLORS[k]}"></span>`;
@@ -6086,8 +6092,24 @@ function rosterCapCard(school, season, players){
     <div class="rcap-top"><h3>Cap exposure ${esc(season)} <span class="rcap-more">(<button type="button" class="capx-cmtoggle" data-cap-go>Details</button>)</span></h3>${res}</div>
     <div class="rcap-line"><b>${m.intl}</b> international of <b>${m.allowed}</b> allowed (20% of ${m.n}, rounded down)</div>
     <div class="rcap-bar">${capBarHtml(m, true)}<span class="rcap-limit"></span><span class="rcap-limit-lab">20% limit</span></div>
-    <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span></div>
+    <div class="cap-legend"><span>${dot("USA")}US</span><span>${dot("CAN")}Canada</span><span>${dot("Intl")}Intl</span>${m.kept < m.n ? `<span><span class="dot" style="background:${CAP_COLORS.Open};box-shadow:inset 0 0 0 1px #cbd5e1"></span>Open spot</span>` : ""}</div>
+    ${keeps}
   </div>`;
+}
+
+// The card's Details link and keep-commit boxes. The boxes share CAPX_KEEP27/28 with the
+// Cap exposure tab, so the two always agree; only the card is redrawn on a change.
+function wireRosterCapCard(el, school, players){
+  const card = el.querySelector(".rcap-card"); if(!card) return;
+  card.querySelector("[data-cap-go]").addEventListener("click", ()=>{ document.querySelector('.tab[data-tab="capexp"]').click(); window.scrollTo(0, 0); });
+  [["#rcapKeep27", v=>{ CAPX_KEEP27 = v; }], ["#rcapKeep28", v=>{ CAPX_KEEP28 = v; }]].forEach(([id, set])=>{
+    const box = card.querySelector(id); if(!box) return;
+    box.addEventListener("change", ()=>{
+      set(box.checked);
+      card.outerHTML = rosterCapCard(school, ROSTER_SEASON, players);
+      wireRosterCapCard(el, school, players);
+    });
+  });
 }
 
 function rosterHistoryCard(school){
@@ -6273,8 +6295,7 @@ function renderRosters(key){  const el = document.getElementById("panel-rosters"
     </details>
     ${rosterCapCard(key, ROSTER_SEASON, players)}
     ${rosterHistoryCard(key)}`;
-  const capGo = el.querySelector("[data-cap-go]");
-  if(capGo) capGo.addEventListener("click", ()=>{ document.querySelector('.tab[data-tab="capexp"]').click(); window.scrollTo(0, 0); });
+  wireRosterCapCard(el, key, players);
 
   showValidatedNote();
   // wire roster column sorting (asc -> desc -> default)
