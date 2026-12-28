@@ -871,7 +871,7 @@ function ghMapHtml(games){
   const s = vis.filter(p=>p[0]===0).map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="4"/>`).join("");
   const g = vis.filter(p=>p[0]===1).map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="5.5"/>`).join("");
   const who = ghSide==="for" ? esc(teamName) : "opponents";
-  const note = games.length && !withMap ? (ghSrc==="hudl" ? "Hudl shot spots are not captured for NCAA games yet." : "No shot map for the selected games.") : games.length ? `${dots.length} shot${dots.length===1?"":"s"} by ${who} in ${withMap} game${withMap===1?"":"s"} &middot; ${cnt[1]} goal${cnt[1]===1?"":"s"} &middot; ${cnt[0]} shot${cnt[0]===1?"":"s"} on goal &middot; ${cnt[2]} missed/blocked` : "No games selected.";
+  const note = games.length && !withMap ? (ghSrc==="hudl" ? "Hudl shot spots are not captured for the selected games yet." : "No shot map for the selected games.") : games.length ? `${dots.length} shot${dots.length===1?"":"s"} by ${who} in ${withMap} game${withMap===1?"":"s"} &middot; ${cnt[1]} goal${cnt[1]===1?"":"s"} &middot; ${cnt[0]} shot${cnt[0]===1?"":"s"} on goal &middot; ${cnt[2]} missed/blocked` : "No games selected.";
   return `<div class="gh-mapwrap"><div class="gd49-note">${note}</div>
     <svg class="gh-map" viewBox="0 0 400 426" role="img" aria-label="Shot map"><image href="${BASE}hudl_rink.png" width="400" height="426"/>
     <g class="gh-x">${x}</g><g class="gh-s">${s}</g><g class="gh-g">${g}</g></svg>

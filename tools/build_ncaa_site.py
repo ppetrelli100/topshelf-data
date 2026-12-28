@@ -91,6 +91,23 @@ for g in tpe['games']:
     d = tpe_shotmap.from_events(ev, home, away)
     if abs(d['goals'][0] - g['hs']) + abs(d['goals'][1] - g['as']) > 1: print('shot map skipped', g['id'], d['goals'], g['hs'], g['as']); continue
     tpe['maps'][g['id']] = {g['home']: d['h'], g['away']: d['a']}
+# Hudl shot maps: ncaa/captures/shots_hudl_<match>.json = {match, teams:{Hudl team name:[{x, y, act, ...}]}}.
+# x = metres along the ice toward the attacked goal, y = metres across. The factors put them on the 400x426 rink image
+# (fitted to the dots Hudl itself draws, within 2 px). act 2932 goal, 3405 on goal, 5881 miss, 12694 blocked.
+ACT = {2932: 1, 3405: 0, 5881: 2, 12694: 2}
+low = lambda s: re.sub(r'[^a-z]', '', s.lower().replace('university of ', ''))
+for f in sorted(glob.glob(os.path.join(R, 'ncaa', 'captures', 'shots_hudl_*.json'))):
+    c = json.load(open(f, encoding='utf-8')); gid = str(c['match'])
+    g = next((g for g in hudl['games'] if g['id'] == gid), None)
+    if not g: print('shot map without a game', gid); continue
+    m = {}
+    for label, shots in c['teams'].items():
+        side = [s for s in (g['home'], g['away']) if low(s) in low(label) or low(label).startswith(low(s)[:8])]
+        if len(side) != 1: raise SystemExit('shot map team not resolved: %r %r' % (label, gid))
+        m[side[0]] = [[ACT[s['act']], round(404.65 - 15.441 * s['y'], 1), round(971.48 - 15.856 * s['x'], 1)] for s in shots]
+    goals = [sum(d[0] == 1 for d in m.get(g[k], [])) for k in ('home', 'away')]
+    if abs(goals[0] - g['hs']) + abs(goals[1] - g['as']) > 1: print('shot map skipped', gid, goals, g['hs'], g['as']); continue
+    hudl['maps'][gid] = m
 dump('tpe_games.json', tpe); dump('hudl_games.json', hudl)
 
 # ---- Scouting report: one team per school, one season ----
@@ -137,4 +154,4 @@ for school, gg in own.items():
 dump('scout_toi.json', {'header': ['ti', 'si', 'pk', 'name', 'pos', 'src', 'mask', 'gp', 'toi', 'shifts', 'pp', 'pk2', 'g', 'a', 'sog', 'xgf', 'xga', 'xn'], 'seasons': ['2026–27'],
                         'teams': sorted(ROST), 'games': games, 'glist': glist, 'rows': rows, 'goalies': gls})
 dump('scout_games.json', {'games': per})
-print('ncaa/site: tpe %d games, hudl %d games, %d shot maps, scout %d rows %d goalie rows' % (len(tpe['games']), len(hudl['games']), len(tpe['maps']), len(rows), len(gls)))
+print('ncaa/site: tpe %d games, hudl %d games, %d shot maps, scout %d rows %d goalie rows' % (len(tpe['games']), len(hudl['games']), len(tpe['maps']) + len(hudl['maps']), len(rows), len(gls)))

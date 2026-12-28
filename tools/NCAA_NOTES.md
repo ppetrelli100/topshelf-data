@@ -14,3 +14,8 @@
 `python3 tools/build_ncaa.py` rebuilds ncaa/games.json and then ncaa/site/ (tools/build_ncaa_site.py), which the page reads through /data/ncaa/site/.
 site/ncaa.html and site/ncaa_scout.js/.css were generated from nepsac's teams.html and scout.js so the two cards match; change both when a card changes.
 Initial focus (user, Dec 27 2026): time on ice.
+
+## Hudl shot maps (tested on match 2302520, Dec 27 2026)
+- Capture with tools/ncaa_hudl_shots.js (same visit can follow the box-score capture). Name the file
+  ncaa/captures/shots_hudl_<match>.json (not hudl_*, which build_ncaa.py reads as box scores).
+- tools/build_ncaa_site.py turns them into the dots on the NCAA D1 page; goals are checked against the score.
