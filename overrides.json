@@ -46,6 +46,7 @@
     {"personkey": "cruciano|elliana", "field": "Position", "value": "F", "notes": "Forward per rosters (Belle Tire, Little Caesars) and EP; NDC had D"},
     {"personkey": "vavrova|adela", "field": "College", "value": "Morrisville", "notes": "Decommit from Lindenwood; committed D3 Morrisville, announced 12/19/26"},
     {"personkey": "muscedere|eleanor", "field": "Notable", "value": "Dual citizen (CAN/USA)", "notes": "EP lists CAN/USA; colrosters has her as Canada, master as US (Troy, MI). Not in commits.json"},
-    {"personkey": "regan|makenna", "field": "DOBPartial", "value": "5/2008", "notes": "USA Hockey 2024 scoutbook lists May 2008 (master had 9/2008)"}
+    {"personkey": "regan|makenna", "field": "DOBPartial", "value": "5/2008", "notes": "USA Hockey 2024 scoutbook lists May 2008 (master had 9/2008)"},
+    {"personkey": "scott|peyton", "field": "College", "value": "Trinity", "notes": "Decommit from Clarkson; committed D3 Trinity (NESCAC) 12/29/26"}
   ]
 }
