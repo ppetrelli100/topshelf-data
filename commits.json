@@ -31669,8 +31669,8 @@
   },
   {
     "NAME": "Peyton Scott",
-    "College": "Clarkson",
-    "Conference": "ECAC",
+    "College": "",
+    "Conference": "",
     "DOB": "5/29/09",
     "CURRENT TEAM": "Lovell Academy",
     "Type": "Hockey Academy",
@@ -31701,7 +31701,11 @@
     "Yr3": "",
     "Insta": "https://www.instagram.com/p/DWrH7ZyDdk5/",
     "Highest": "U15",
-    "Signed": ""
+    "Signed": "",
+    "Decommit": "Y",
+    "Orig School": "Clarkson",
+    "Orig Commit": "4/3/26",
+    "Decommit Notes": "Decommit - Clarkson - Committed D3 Trinity 12/29/26"
   },
   {
     "NAME": "Emily Macaulay",
