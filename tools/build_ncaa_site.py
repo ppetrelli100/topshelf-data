@@ -44,11 +44,28 @@ def citizen(p):
     if p['pk'] in DUAL and 'us' not in out: out.append('us')
     return [[c, FLAGS[c]] for c in out]
 
-def position(pk, fallback):
-    p = str((MASTER.get(pk) or {}).get('Position') or '').strip().upper()
-    if p in ('F', 'D', 'G'): return p
-    return str(fallback or '').split('/')[0]
-rosters = {s: [{'pk': p['pk'], 'name': (MASTER.get(p['pk']) or {}).get('Name') or p['name'], 'no': str(p.get('no') or ''), 'pos': position(p['pk'], p.get('pos')), 'cls': p.get('y') or '',
+# Position comes from colrosters.json (Hudl and TPE are unreliable): the player by name key, else by jersey number on that
+# school's roster. Master settles an 'F/D'; the platform's value is used only when the roster has neither name nor number.
+def position(school, pk, no, fallback):
+    ro = ROST.get(school, [])
+    p = next((x for x in ro if x['pk'] == pk), None) or next((x for x in ro if str(no or '') and str(x.get('no') or '') == str(no)), None)
+    c = str((p or {}).get('pos') or '').strip().upper()
+    if c in ('F', 'D', 'G'): return c
+    m = str((MASTER.get((p or {}).get('pk') or pk) or {}).get('Position') or '').strip().upper()
+    if m in ('F', 'D', 'G'): return m
+    return (c or str(fallback or '')).split('/')[0]
+# A name that is not on the school's roster, wearing the number of a roster player who is not otherwise in that game, is that
+# player: TPE carries stale names on some jerseys (Hudl shows the roster player, with matching ice time, in the same games).
+for k in ('skaters', 'goalies', 'tpe'):
+    there = {(r[0], r[1], r[2]) for r in D[k]['rows']}
+    for r in D[k]['rows']:
+        gi, school, pk, name, no = r[:5]; ro = ROST.get(school, [])
+        if not str(no or '') or any(x['pk'] == pk for x in ro): continue
+        hit = [x for x in ro if str(x.get('no') or '') == str(no)]
+        if len(hit) == 1 and (gi, school, hit[0]['pk']) not in there:
+            print('by number: %s #%s %s -> %s (%s)' % (school, no, name, hit[0]['name'], k))
+            r[2], r[3] = hit[0]['pk'], hit[0]['name']
+rosters = {s: [{'pk': p['pk'], 'name': (MASTER.get(p['pk']) or {}).get('Name') or p['name'], 'no': str(p.get('no') or ''), 'pos': position(s, p['pk'], p.get('no'), p.get('pos')), 'cls': p.get('y') or '',
                 'camp': [(MASTER.get(p['pk']) or {}).get(k) or '' for k in ('Fresh', 'Soph', 'Jr', 'Sr')], 'yob': (MASTER.get(p['pk']) or {}).get('BirthYr') or '', 'cit': citizen(p)} for p in ro] for s, ro in ROST.items()}
 dump('rosters.json', rosters)
 NAME = {(s, p['pk']): p['name'] for s, ro in rosters.items() for p in ro}
@@ -81,7 +98,7 @@ for r in D['skaters']['rows']:
         if not k: continue
         x = secs(v) if k in TIMES else num(v)
         if x is not None: m[k] = x
-    pos = position(pk, r[5])
+    pos = position(school, pk, no, r[5])
     if not m.get('toi') or pos == 'G': continue
     hudl['players'].append({'gid': str(G[gi]['id']), 'team': school, 'pk': pk, 'name': NAME.get((school, pk), name), 'pos': pos, 'n': no, 'm': m})
 H = D['goalies']['header']
@@ -93,9 +110,9 @@ for r in D['goalies']['rows']:
         'ga': num(v['Goals against GA']) or 0, 'sa': num(v['Shots on goal SA']) or 0, 'sv': num(v['Saves SV']) or 0, 'xgc': num(v.get('xG conceded xG', '')) or 0})
 H = D['tpe']['header']
 for r in D['tpe']['rows']:
-    gi, school, pk, name, no = r[:5]; v = dict(zip(H[6:], r[6:])); gid = str(G[gi]['tpeId']); pos = position(pk, r[5])
+    gi, school, pk, name, no = r[:5]; v = dict(zip(H[6:], r[6:])); gid = str(G[gi]['tpeId']); pos = position(school, pk, no, r[5])
     base = {'gid': gid, 'team': school, 'pk': pk, 'name': NAME.get((school, pk), name), 'n': no}
-    if pos == 'G' or r[5] == 'G':
+    if pos == 'G':
         tpe['goalies'].append(dict(base, toi=v['toi_seconds'], ga=v['goals_against'], sa=v['shots_against'], sv=v['saves']))
     else:
         tpe['players'].append(dict(base, pos=pos, m={k: num(x) for k, x in v.items() if k not in ('saves', 'shots_against', 'goals_against') and num(x) is not None}))

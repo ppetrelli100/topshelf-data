@@ -27,3 +27,8 @@ Initial focus (user, Dec 27 2026): time on ice.
 - Big hand-offs: gzip + base64 the JSON, paste into ncaa/captures/inbox/, unpack in the cloud into the normal capture files.
 - TPE: standard capture per game plus the shot feed (stored as "shots" in ncaa/captures/tpe_game_<id>.json); no deep capture.
 - Shootout shots (Hudl half code 3053) are left off the maps. Non-D1 opponents' players are not listed.
+
+## Positions and jersey numbers
+build_ncaa_site.py takes every position from colrosters.json (by name key, else jersey number), never from Hudl or TPE when the
+roster has the player. A platform name not on the roster but wearing a roster number not otherwise in that game is renamed to
+the roster player.
