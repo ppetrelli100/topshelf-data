@@ -21430,5 +21430,29 @@
 "School(clean)": "",
 "Club (fall)": "Lakers Karnten",
 "Club(clean)": ""
+},
+{
+"NAME": "Peyton Scott",
+"College": "Trinity",
+"Conference": "NESCAC",
+"DOB": "5/29/09",
+"CURRENT TEAM": "Lovell Academy",
+"Type": "Hockey Academy",
+"EST. ARRIVAL": "2027-28",
+"HOMETOWN": "MA - Hanover",
+"POS": "G",
+"NOTABLE": "Decommit from Clarkson",
+"pre": "MA",
+"Country": "USA",
+"State/Prov": "MA",
+"Date Added": "12/29/2026",
+"Week": 80,
+"BirthYr": 2009,
+"personkey": "scott|peyton",
+"WNT-O": "",
+"School (winter)": "Lovell Academy",
+"School(clean)": "Lovell Academy",
+"Club (fall)": "Lovell Academy",
+"Club(clean)": "Lovell Academy"
 }
 ]
