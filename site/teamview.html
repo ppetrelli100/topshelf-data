@@ -2140,7 +2140,7 @@ function renderMhrCur(){
   tbl.innerHTML = h + `</tbody></table>`;
   renderMcNat();
 }
-/* Road to Nationals card: USA 14U/16U/19U, 12 district champions + 4 at-large. Projection = each district's top MHR team wins the district; at-large = next 4 by MHR rank. */
+/* Road to Nationals card: USA 14U/16U/19U, host + 12 district champions + 3 at-large (host spot back for 2027, per USA Hockey guidebook 2026-27). Projection = each district's top MHR team wins the district; at-large = next 3 by MHR rank. */
 let NAT_LEVEL = "USA 16U";
 const NAT_ABBR = {"Atlantic":"ATL","Central":"CEN","Massachusetts":"MA","Michigan":"MI","Mid-American":"MID","Minnesota":"MN","New England":"NE","New York":"NY","Northern Plains":"NP","Pacific":"PAC","Rocky Mountain":"RM","Southeastern":"SE"};
 const NAT_DISTRICTS = ["Atlantic","Central","Massachusetts","Michigan","Mid-American","Minnesota","New England","New York","Northern Plains","Pacific","Rocky Mountain","Southeastern"];
@@ -2164,11 +2164,11 @@ function renderMcNat(){
   const champs = new Set(); NAT_DISTRICTS.forEach(d=>{ if(by[d][0]) champs.add(by[d][0]); });
   const pool = []; NAT_DISTRICTS.forEach(d=>by[d].slice(1).forEach(r=>pool.push([r,d])));
   pool.sort((a,b)=>a[0][1]-b[0][1]);
-  const al = pool.slice(0,4), bub = pool.slice(4,7);
+  const al = pool.slice(0,3), bub = pool.slice(3,6);
   const alSet = new Set(al.map(x=>x[0])), bubSet = new Set(bub.map(x=>x[0]));
   const url = r => "https://myhockeyrankings.com/team_info.php?y=" + MHRC.year + "&t=" + r[7];
   const chip = ([r,d],cls) => `<span class="nat-chip ${cls||""}">${mcLogo(r[2])}<a href="${esc(url(r))}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><b>${esc(disp(r[2]))}</b></a> <small>#${r[1]} · ${esc(NAT_ABBR[d]||d)}</small></span>`;
-  mhrEl("mcNatAL").innerHTML = `<div class="nat-al"><h3>Projected at-large bids (4)</h3>${al.map(x=>chip(x)).join("")}</div>`
+  mhrEl("mcNatAL").innerHTML = `<div class="nat-al"><h3>Projected at-large bids (3)</h3>${al.map(x=>chip(x)).join("")}</div>`
     + `<div class="nat-al"><h3>Next in line</h3>${bub.map(x=>chip(x,"bub")).join("")}</div>`;
   const order = NAT_DISTRICTS.filter(d=>by[d].length).sort((a,b)=>by[a][0][1]-by[b][0][1]);
   let h = `<table class="mhr-tbl nat-tbl"><thead><tr><th>District</th><th><div style="display:flex;justify-content:space-between;gap:12px"><span>Top teams (MHR rank)</span><span>Rating</span></div></th></tr></thead><tbody>`;
@@ -2182,7 +2182,7 @@ function renderMcNat(){
   });
   tbl.innerHTML = h + `</tbody></table>`;
   mhrEl("mcNatSub").textContent = NAT_LEVEL + " · " + MHRC.season + " · updated " + MHRC.asof;
-  mhrEl("mcNatNote").textContent = "Projection, not official: nationals take 12 district champions plus 4 at-large teams. Here each district's top-ranked MHR team stands in for its champion (labeled \u201cProjected winner\u201d when it is more than 4 rating points ahead of the district's next team, otherwise \u201cCurrent lead\u201d), and the at-large picks are the next four teams by MHR rank. The real at-large decision is made by committee, not by formula, and there has been no automatic host bid since 2024-25. " + (NAT_LEVEL==="USA 16U" ? "Last season all four at-large bids came from the top 7 in MHR, two from Minnesota and two from Massachusetts." : "The 12 + 4 format is assumed here from the 16U format and not yet verified for this level.");
+  mhrEl("mcNatNote").textContent = "Projection, not official: nationals take 16 teams: the host, 12 district champions and 3 at-large teams. The host spot is back for 2027 (USA Hockey guidebook 2026-27); the host team is not identified here. Here each district's top-ranked MHR team stands in for its champion (labeled \u201cProjected winner\u201d when it is more than 4 rating points ahead of the district's next team, otherwise \u201cCurrent lead\u201d), and the at-large picks are the next three teams by MHR rank. The real at-large decision is made by committee, not by formula. " + (NAT_LEVEL==="USA 16U" ? "Last season, with no host spot, there were four at-large bids, all from the top 7 in MHR: two from Minnesota and two from Massachusetts." : "The same 16-team format applies to 14U and 19U.");
 }
 fetch(MHR_MAP_URL, {cache:"no-store"})
   .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
