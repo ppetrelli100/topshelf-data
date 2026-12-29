@@ -88,7 +88,8 @@ Per-player overrides beat everything. Totals: 4,763 full DOB, 507 partial only, 
 **Grad.** Priority: override, tourn, ndc, prov, nepsac, ma, ccm, commits, d3 (commits' EST. ARRIVAL year is used). Confirmed fine as is.
 Candidate has 633 players with a Grad the old master lacked and 106 differences.
 
-**Position.** Weighted vote, `posTrust`: ndc 5, prov 2, ccm 2, commits 1.5, d3 1.5, ma 1, nepsac 1, tourn 1, colrosters 1, ep 0.7. F/D is its
+**Position.** Override first. Then (PM rule, Dec 28 2026) a plain F, D or G in the player's newest colrosters.json row wins, because those
+rosters are verified against the college websites; an F/D there does not, so Master keeps what the vote gives. Otherwise: weighted vote, `posTrust`: ndc 5, prov 2, ccm 2, commits 1.5, d3 1.5, ma 1, nepsac 1, tourn 1, colrosters 1, ep 0.7. F/D is its
 own claim and only wins when a source says F/D (it also gives half weight to F and D); a plain F or D never creates F/D. Ties: newest row
 season/year, then priority order. About 100 F-vs-D disagreements with the old master were exported to `Claude outputs/position_conflicts.csv`
 for a PM column. Position IS overridable now (overrides.json field `Position`, value F/D/G/F/D); rulings from the PM column become overrides, everything else keeps the weighted vote.

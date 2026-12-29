@@ -181,6 +181,11 @@ function pickName(pk) {
 const rowYear = (src, r) => +String(src === 'tourn' ? r.season : src === 'ndc' ? r.YEAR : src === 'prov' ? r.Year : src === 'nepsac' ? r.Year2 : src === 'ep' ? r.updated_at : '').slice(0, 4) || 0;
 function pickPos(pk) {
   { const ov = (overrides.get(pk) || []).find(x => x.field === 'Position'); if (ov) { const v = N.pos(ov.value); if (v) return { v, src: 'override', alts: [] }; } }
+  // College roster positions are checked against the school websites, so a plain F, D or G in the newest colrosters row wins (rule of
+  // Dec 28 2026). An F/D there falls through to the vote below, which keeps what Master already showed.
+  { const g = SRC.colrosters.get.Position, row = (SRC.colrosters.t.get(pk) || []).find(x => N.pos(x[g[0]])), v = row ? N.pos(row[g[0]]) : '';
+    if (v && v !== 'F/D') { const alts = []; picks.fields.Position.forEach(src => { const o = offer(src, pk, 'Position'); if (o && o.v !== v) alts.push([src, o.v]); });
+      const r = { v, src: 'colrosters', alts }; if (alts.length) r.conflict = true; return r; } }
   const trust = picks.posTrust || {}, score = {}, from = {}, yr = {}; let any = false;
   const add = (v, w, src, y) => { score[v] = (score[v] || 0) + w; if (w > 0) { (from[v] = from[v] || new Set()).add(src); yr[v] = Math.max(yr[v] || 0, y); } };
   picks.fields.Position.forEach(src => { const g = SRC[src] && SRC[src].get.Position; if (!g) return; const w = trust[src] || 1;
