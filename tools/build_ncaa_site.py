@@ -158,6 +158,13 @@ for c in shot_files():
     hudl['maps'][gid] = m
 dump('tpe_games.json', tpe); dump('hudl_games.json', hudl)
 
+# Hudl season totals per player and school, for collegeview > League > Transfer Portal (site/portal.js)
+tot = {}
+for p in hudl['players'] + hudl['goalies']:
+    t = tot.setdefault(p['pk'], {}).setdefault(p['team'], {'gp': 0, 'toi': 0, 'g': 0, 'a': 0})
+    m = p.get('m', p); t['gp'] += 1; t['toi'] += m.get('toi') or 0; t['g'] += m.get('g') or 0; t['a'] += m.get('a') or 0
+dump('season_totals.json', {'season': SEASON, 'through': max(g['date'] for g in hudl['games']), 'players': tot})
+
 # ---- Scouting report: one team per school, one season ----
 TI = {s: i for i, s in enumerate(sorted(ROST))}
 own = {}
