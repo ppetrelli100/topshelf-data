@@ -90,11 +90,34 @@
     return g===undefined || g==="" ? null : { g:+g, a:+a||0, season:r.season };
   }
 
+  // Class year from colrosters.json (more reliable than Gopher Puck). Portal year 2027 = leaving after 2026-27, so read that
+  // season on the old school first; if she isn't on it, the nearest earlier roster, then a later one. The season is shown.
+  const seasonOf = y => `${y-1}-${String(y).slice(2)}`;
+  const nameKey = pk => { const [l,f] = String(pk||"").split("|"); return l+"|"+(f||"").charAt(0); };
+  const YR_ORDER = ["fr","r-fr","so","r-so","jr","r-jr","sr","r-sr","gr","5th"];
+  function classYear(r){
+    const src = COLROSTERS_STATIC || {}, want = seasonOf(r.year), from = r.from==="Dartmouth College" ? "Dartmouth" : r.from;
+    const all = Object.keys(src).sort();
+    const order = all.filter(s=>s<=want).reverse().concat(all.filter(s=>s>want).slice(0,1)); // never more than one season later
+    for(const se of order){
+      const ro = src[se][from] || [];
+      let p = ro.find(q=>q.pk===r.pk && q.y);
+      if(!p){ const near = ro.filter(q=>nameKey(q.pk)===nameKey(r.pk) && q.y); if(near.length===1) p = near[0]; }
+      if(!p) p = Object.values(src[se]).flat().find(q=>q && q.pk===r.pk && q.y);
+      if(p) return { y:p.y, season:se };
+    }
+    return { y:r.yr||"", season:"" };
+  }
+  const yrCell = r => { const c = classYear(r); return !c.y ? "<td></td>" : c.season
+    ? `<td title="Class year on the ${c.season} college roster">${esc(c.y)} <span class="pt-yrs">${c.season.slice(2)}</span></td>`
+    : `<td class="pt-dim" title="Not on a college roster we have: class year from Gopher Puck">${esc(c.y)}</td>`; };
+
   const dateNum = d => { const m = /^(\d+)\/(\d+)\/(\d+)/.exec(d||""); return m ? +m[3]*10000 + +m[1]*100 + +m[2] : 0; };
   const sortVal = (r,k) => k==="flag" ? (flags(r).map(c=>FLAG_NAMES[c]).join(" / ") || null)
     : k==="pts" ? (s=>s?s.g+s.a+s.g/1000:null)(scoring(r))
     : k==="hgp" ? (h=>h?h.gp:null)(hudl(r)) : k==="toi" ? (h=>h?h.toi/h.gp:null)(hudl(r))
-    : k==="date" ? dateNum(r.date) : ["name","from","to","pos","yr","elig"].includes(k) ? String(r[k]||"").toLowerCase()
+    : k==="date" ? dateNum(r.date) : k==="yr" ? (i=>i<0?null:i)(YR_ORDER.indexOf(classYear(r).y.toLowerCase()))
+    : ["name","from","to","pos","elig"].includes(k) ? String(r[k]||"").toLowerCase()
     : (r.stats[k]===undefined || r.stats[k]==="" ? null : (isNaN(+r.stats[k]) ? String(r.stats[k]) : +r.stats[k]));
   function sortRows(rows, {k,d}){
     return rows.slice().sort((a,b)=>{
@@ -124,7 +147,7 @@
       const flags_ = (r.gt?'<span class="pt-flag gt" title="Grad transfer">GT</span>':"") + (r.nc?'<span class="pt-flag nc" title="No contact">NC</span>':"") + (r.dsa?'<span class="pt-flag dsa" title="Designated student-athlete">DSA</span>':"");
       const to = r.st==="d1" ? `<span class="pt-in">${esc(r.to)}</span>` : r.st==="other" ? esc(r.to) : `<span class="pt-dim">${r.st==="none"?"—":esc(r.to)}</span>`;
       const cit = `<span class="r-cit pt-cit" title="${esc(flags(r).map(c=>FLAG_NAMES[c]).join(" / "))}">${flags(r).map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>`;
-      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}<td>${r.pos?`<span class="mv-pos pt-pos pos-${esc(r.pos)}">${esc(r.pos)}</span>`:""}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>${main(r)}
+      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}<td>${r.pos?`<span class="mv-pos pt-pos pos-${esc(r.pos)}">${esc(r.pos)}</span>`:""}</td>${yrCell(r)}<td class="pt-out">${esc(r.from)}</td><td>${to}</td>${main(r)}
         ${S.year==="all"?`<td>${r.year}</td>`:""}<td class="pt-dim">${esc(r.date)}</td><td>${esc(r.elig||"")}</td>
         ${cols.map(c=>`<td class="num">${fmt(c[0], r.stats[c[0]])}</td>`).join("")}
         ${cols.length?`<td class="pt-dim">${r.season?r.season.slice(2):""}</td>`:""}</tr>`;
