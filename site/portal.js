@@ -124,7 +124,7 @@
       const flags_ = (r.gt?'<span class="pt-flag gt" title="Grad transfer">GT</span>':"") + (r.nc?'<span class="pt-flag nc" title="No contact">NC</span>':"") + (r.dsa?'<span class="pt-flag dsa" title="Designated student-athlete">DSA</span>':"");
       const to = r.st==="d1" ? `<span class="pt-in">${esc(r.to)}</span>` : r.st==="other" ? esc(r.to) : `<span class="pt-dim">${r.st==="none"?"—":esc(r.to)}</span>`;
       const cit = `<span class="r-cit pt-cit" title="${esc(flags(r).map(c=>FLAG_NAMES[c]).join(" / "))}">${flags(r).map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>`;
-      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}<td>${esc(r.pos)}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>${main(r)}
+      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}<td>${r.pos?`<span class="mv-pos pt-pos pos-${esc(r.pos)}">${esc(r.pos)}</span>`:""}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>${main(r)}
         ${S.year==="all"?`<td>${r.year}</td>`:""}<td class="pt-dim">${esc(r.date)}</td><td>${esc(r.elig||"")}</td>
         ${cols.map(c=>`<td class="num">${fmt(c[0], r.stats[c[0]])}</td>`).join("")}
         ${cols.length?`<td class="pt-dim">${r.season?r.season.slice(2):""}</td>`:""}</tr>`;
