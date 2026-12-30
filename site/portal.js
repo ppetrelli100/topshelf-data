@@ -91,7 +91,8 @@
   }
 
   const dateNum = d => { const m = /^(\d+)\/(\d+)\/(\d+)/.exec(d||""); return m ? +m[3]*10000 + +m[1]*100 + +m[2] : 0; };
-  const sortVal = (r,k) => k==="pts" ? (s=>s?s.g+s.a+s.g/1000:null)(scoring(r))
+  const sortVal = (r,k) => k==="flag" ? (flags(r).map(c=>FLAG_NAMES[c]).join(" / ") || null)
+    : k==="pts" ? (s=>s?s.g+s.a+s.g/1000:null)(scoring(r))
     : k==="hgp" ? (h=>h?h.gp:null)(hudl(r)) : k==="toi" ? (h=>h?h.toi/h.gp:null)(hudl(r))
     : k==="date" ? dateNum(r.date) : ["name","from","to","pos","yr","elig"].includes(k) ? String(r[k]||"").toLowerCase()
     : (r.stats[k]===undefined || r.stats[k]==="" ? null : (isNaN(+r.stats[k]) ? String(r.stats[k]) : +r.stats[k]));
@@ -122,8 +123,8 @@
     const body = sortRows(rows, so).map(r=>{
       const flags_ = (r.gt?'<span class="pt-flag gt" title="Grad transfer">GT</span>':"") + (r.nc?'<span class="pt-flag nc" title="No contact">NC</span>':"") + (r.dsa?'<span class="pt-flag dsa" title="Designated student-athlete">DSA</span>':"");
       const to = r.st==="d1" ? `<span class="pt-in">${esc(r.to)}</span>` : r.st==="other" ? esc(r.to) : `<span class="pt-dim">${r.st==="none"?"—":esc(r.to)}</span>`;
-      const cit = show("flag") ? `<span class="r-cit pt-cit" title="${esc(flags(r).map(c=>FLAG_NAMES[c]).join(" / "))}">${flags(r).map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>` : "";
-      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${cit}${nameLink(r.name, r.pk)}${flags_}</td>${main(r)}
+      const cit = `<span class="r-cit pt-cit" title="${esc(flags(r).map(c=>FLAG_NAMES[c]).join(" / "))}">${flags(r).map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>`;
+      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}${main(r)}
         <td>${esc(r.pos)}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>
         ${S.year==="all"?`<td>${r.year}</td>`:""}<td class="pt-dim">${esc(r.date)}</td><td>${esc(r.elig||"")}</td>
         ${cols.map(c=>`<td class="num">${fmt(c[0], r.stats[c[0]])}</td>`).join("")}
@@ -131,7 +132,7 @@
     }).join("");
     return `<div class="pt-title">${title} <span>${rows.length}</span></div>
       <div class="pt-wrap"><table class="pt-table"><thead><tr>
-        ${th("name","Player","pt-name")}
+        ${th("name","Player","pt-name")}${show("flag")?th("flag","Flag"):""}
         ${show("pts")&&kind==="sk"?th("pts",'<span class="pt-key g"></span>G + <span class="pt-key a"></span>A = PTS'):""}
         ${show("hgp")?th("hgp","GP "+hs):""}${show("toi")?th("toi","TOI/GP "+hs):""}${th("pos","Pos")}${th("yr","Yr")}${th("from","From")}${th("to","To")}
         ${S.year==="all"?"<th>Portal</th>":""}${th("date","Date")}${th("elig","Elig")}
@@ -212,7 +213,7 @@
     function wireSort(){
       el.querySelectorAll("[data-pt-sort]").forEach(h=>h.addEventListener("click", ()=>{
         const [kind,k] = h.dataset.ptSort.split("|"), so = S.sort[kind];
-        S.sort[kind] = so.k===k ? {k, d:-so.d} : {k, d: ["name","from","to","pos","yr"].includes(k) ? 1 : -1};
+        S.sort[kind] = so.k===k ? {k, d:-so.d} : {k, d: ["name","flag","from","to","pos","yr"].includes(k) ? 1 : -1};
         el.querySelector("[data-pt-tables]").innerHTML = tables(); wireSort();
       }));
     }
