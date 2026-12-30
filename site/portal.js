@@ -124,17 +124,16 @@
       const flags_ = (r.gt?'<span class="pt-flag gt" title="Grad transfer">GT</span>':"") + (r.nc?'<span class="pt-flag nc" title="No contact">NC</span>':"") + (r.dsa?'<span class="pt-flag dsa" title="Designated student-athlete">DSA</span>':"");
       const to = r.st==="d1" ? `<span class="pt-in">${esc(r.to)}</span>` : r.st==="other" ? esc(r.to) : `<span class="pt-dim">${r.st==="none"?"—":esc(r.to)}</span>`;
       const cit = `<span class="r-cit pt-cit" title="${esc(flags(r).map(c=>FLAG_NAMES[c]).join(" / "))}">${flags(r).map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</span>`;
-      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}${main(r)}
-        <td>${esc(r.pos)}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>
+      return `<tr><td class="pt-name"${r.note?` title="${esc(r.note)}"`:""}>${nameLink(r.name, r.pk)}${flags_}</td>${show("flag")?`<td>${cit}</td>`:""}<td>${esc(r.pos)}</td><td>${esc(r.yr||"")}</td><td class="pt-out">${esc(r.from)}</td><td>${to}</td>${main(r)}
         ${S.year==="all"?`<td>${r.year}</td>`:""}<td class="pt-dim">${esc(r.date)}</td><td>${esc(r.elig||"")}</td>
         ${cols.map(c=>`<td class="num">${fmt(c[0], r.stats[c[0]])}</td>`).join("")}
         ${cols.length?`<td class="pt-dim">${r.season?r.season.slice(2):""}</td>`:""}</tr>`;
     }).join("");
     return `<div class="pt-title">${title} <span>${rows.length}</span></div>
       <div class="pt-wrap"><table class="pt-table"><thead><tr>
-        ${th("name","Player","pt-name")}${show("flag")?th("flag","Flag"):""}
+        ${th("name","Player","pt-name")}${show("flag")?th("flag","Flag"):""}${th("pos","Pos")}${th("yr","Yr")}${th("from","From")}${th("to","To")}
         ${show("pts")&&kind==="sk"?th("pts",'<span class="pt-key g"></span>G + <span class="pt-key a"></span>A = PTS'):""}
-        ${show("hgp")?th("hgp","GP "+hs):""}${show("toi")?th("toi","TOI/GP "+hs):""}${th("pos","Pos")}${th("yr","Yr")}${th("from","From")}${th("to","To")}
+        ${show("hgp")?th("hgp","GP "+hs):""}${show("toi")?th("toi","TOI/GP "+hs):""}
         ${S.year==="all"?"<th>Portal</th>":""}${th("date","Date")}${th("elig","Elig")}
         ${cols.map(c=>th(c[0],c[1],"num")).join("")}${cols.length?'<th title="Season the stats are from">Stats</th>':""}
       </tr></thead><tbody>${body}</tbody></table></div>`;
