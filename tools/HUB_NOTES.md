@@ -61,7 +61,7 @@ Stat columns (sums over games, nulls count as 0): `toi_seconds, shifts, goals, a
 - Known loose ends: duplicate overrides for `dougherty|cate` and `zhang|luoyi`; a two-way swap `yuan|emily` / `yuan|jiawei`; 60 reviewed pairs deliberately left unmatched (different people or too uncertain).
 
 ## 6. MHR rank matching (for the "top 10 / top 25 teams" comparators)
-- Source: `mhr_history.json` (finished seasons) and `mhr_current.json` (2026-27, as of its `asof` date). Levels: USA 16U, USA 19U, Canada U18, Canada U22 (plus USA 14U and Canada U15 for 2026-27 only).
+- Source: `mhr_history.json` (finished seasons) and `mhr_current.json` (2026-27, as of its `asof` date). Levels: USA 14U, 16U, 19U, Canada U15, U18, U22 (all seasons; Canada U15 is the top 100).
 - Each Hub team gets a level from its name: U16/16U -> USA 16U, U19/19U -> USA 19U, U18 -> Canada U18, U22 -> Canada U22, U14 -> USA 14U, U15 -> Canada U15. Teams with no age tag (for example "(Prep) W") get a level only via an alias.
 - Matching: both names are normalized (lowercase; drop the trailing `(MN)` state code, `(#1)`, tier words, age tags, punctuation and stop words like elite, prep, academy, school, hockey, w, aa, t1), then compared as word sets. A match needs an exact set, or one set contained in the other with similarity at least 0.5, or similarity at least 0.75. Ties between different MHR teams are left unmatched.
 - Fixes are hand-entered in `hub/hub_team_aliases.json`, Hub name to the exact MHR name; the next rebuild uses them. Review CSVs show what is missing: `mhr_top25_without_hub_team.csv` (top-25 MHR teams with no Hub team) and `hub_teams_without_mhr.csv`.
