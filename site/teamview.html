@@ -64,6 +64,8 @@ a{color:inherit}
 .mhr-tbl td.num,.mhr-tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mhr-tbl td.dim{color:#c9ced6}
 .mhr-tbl td.num:not(.dim){color:var(--ink)}
+.mhr-rk{display:inline-block;min-width:34px;margin-left:6px;font-size:11px;color:var(--ink-soft);text-align:left}
+.mhr-tbl td.dim .mhr-rk{color:inherit}
 .mhr-tbl td.name{font-weight:400;white-space:normal;min-width:220px;max-width:380px}
 .mhr-tbl th:nth-child(1),.mhr-tbl td:nth-child(1){position:sticky;left:0;background:#fff;z-index:1}
 .mhr-tbl th:nth-child(1){background:var(--surface);z-index:2}
@@ -1908,7 +1910,7 @@ function mhrBuild(){
     const th = e.target.closest("th[data-sk]");
     if(!th) return;
     const k = th.dataset.sk;
-    mhrSort = {k, d: mhrSort.k===k ? -mhrSort.d : (k==="team"?1:-1)};
+    mhrSort = {k, d: mhrSort.k===k ? -mhrSort.d : (k==="team"||k==="lv"?1:-1)};
     renderMhr();
   });
 }
@@ -1955,9 +1957,9 @@ function mhrCompute(){
     const cn = mhrStrip(mhrCanon(name, am));
     const k = lv+"|"+cn;
     let t = teams.get(k);
-    if(!t){ t = {lv, name:cn, per:{}, merged:false, from:new Set()}; teams.set(k, t); }
+    if(!t){ t = {lv, name:cn, per:{}, rank:{}, merged:false, from:new Set()}; teams.set(k, t); }
     t.from.add(name);
-    if(!(s in t.per) || rating > t.per[s]) t.per[s] = rating;
+    if(!(s in t.per) || rating > t.per[s]){ t.per[s] = rating; t.rank[s] = rank; }
   });
   const out = [];
   teams.forEach(t=>{
@@ -1970,8 +1972,14 @@ function mhrCompute(){
     out.push(t);
   });
   const {k, d} = mhrSort;
+  const yr = k.startsWith("s:") ? k.slice(2) : null;
   out.sort((a,b)=>{
-    let c = k==="team" ? a.name.localeCompare(b.name) : k==="n" ? a.n-b.n : a.avg-b.avg;
+    if(yr){ // one season: teams with no rating that year stay at the bottom either way
+      const x = a.per[yr], y = b.per[yr];
+      if(x==null || y==null) return (x==null)-(y==null) || b.avg-a.avg || a.name.localeCompare(b.name);
+      return (x-y)*d || a.rank[yr]-b.rank[yr] || a.name.localeCompare(b.name);
+    }
+    let c = k==="team" ? a.name.localeCompare(b.name) : k==="lv" ? a.lv.localeCompare(b.lv) : k==="n" ? a.n-b.n : a.avg-b.avg;
     if(c===0) c = b.avg-a.avg || a.name.localeCompare(b.name);
     else c *= d;
     return c;
@@ -1989,14 +1997,14 @@ function renderMhr(){
   const single = mhrSel.country.size + mhrSel.level.size;
   const arrow = k => mhrSort.k===k ? (mhrSort.d>0?" ▲":" ▼") : "";
   mhrEl("mhrSub").textContent = rows.length + " teams · avg of selected seasons";
-  let h = `<table class="mhr-tbl"><thead><tr><th class="num">#</th><th class="s" data-sk="team">Team${arrow("team")}</th><th>Level</th><th class="s num" data-sk="avg">Avg rating${arrow("avg")}</th><th class="s num" data-sk="n">Seasons${arrow("n")}</th>`
-    + seasons.map(s=>`<th class="num">${esc(s)}</th>`).join("") + `</tr></thead><tbody>`;
+  let h = `<table class="mhr-tbl"><thead><tr><th class="num">#</th><th class="s" data-sk="team">Team${arrow("team")}</th><th class="s" data-sk="lv">Level${arrow("lv")}</th><th class="s num" data-sk="avg">Avg rating${arrow("avg")}</th><th class="s num" data-sk="n">Seasons${arrow("n")}</th>`
+    + seasons.map(s=>`<th class="s num" data-sk="s:${esc(s)}">${esc(s)}${arrow("s:"+s)}</th>`).join("") + `</tr></thead><tbody>`;
   if(!rows.length) h += `<tr><td colspan="${5+seasons.length}"><div class="empty">No teams match these selections.</div></td></tr>`;
   rows.forEach((t,i)=>{
     h += `<tr><td class="num">${i+1}</td><td class="name">${mhrLogo(t)}${esc(t.name)}${t.merged?`<span class="mhr-badge" title="${esc("Merged: "+[...t.from].join("  +  ")+"  →  "+t.name)}">merged</span>`:""}</td><td>${esc(t.lv)}</td><td class="num"><b>${t.avg.toFixed(2)}</b></td><td class="num">${t.n}</td>`
       + seasons.map(s=>{
           const on = mhrSel.season.has(s), v = t.per[s];
-          return v==null ? `<td class="num dim">–</td>` : `<td class="num${on?"":" dim"}">${v.toFixed(2)}</td>`;
+          return v==null ? `<td class="num dim">–</td>` : `<td class="num${on?"":" dim"}">${v.toFixed(2)}<span class="mhr-rk">#${t.rank[s]}</span></td>`;
         }).join("") + `</tr>`;
   });
   tbl.innerHTML = h + `</tbody></table>`;
