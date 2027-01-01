@@ -1453,12 +1453,6 @@
   },
   {
     "pattern": "^(college\\s*)?bou?rget(\\s*college)?(\\s*(girls\\s*)?(varsity|prep))?$",
-    "type": "PREP",
-    "friendly": "Bourget College",
-    "country": "CAN"
-  },
-  {
-    "pattern": "^(college\\s*)?bou?rget(\\s*college)?(\\s*(girls\\s*)?(varsity|prep))?$",
     "type": "ACADEMY",
     "friendly": "Bourget College",
     "country": "CAN"
