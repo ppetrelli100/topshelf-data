@@ -1,0 +1,76 @@
+{
+ "batch": "hudl_2027-01-01_club2",
+ "source": "Hudl Instat web app (logged in), match Skaters + Goalies tabs with all columns, captured 2027-01-01 via hub_extras/inbox",
+ "skater_fields": [
+  "name",
+  "pos",
+  "toi",
+  "shifts",
+  "g",
+  "a1",
+  "a2",
+  "p",
+  "pm",
+  "pea",
+  "pen",
+  "fo",
+  "fow",
+  "fol",
+  "s",
+  "sog",
+  "sbl",
+  "miss",
+  "ppt",
+  "sht",
+  "pe",
+  "cf",
+  "ca",
+  "ff",
+  "fa",
+  "xg",
+  "xgon",
+  "xgopp",
+  "fod",
+  "fodw",
+  "fon",
+  "fonw",
+  "foa",
+  "foaw",
+  "wgt",
+  "hgt"
+ ],
+ "goalie_fields": [
+  "name",
+  "toi",
+  "ga",
+  "sa",
+  "sv",
+  "xgc"
+ ],
+ "games": {
+  "2230356": {
+   "date": "2026-12-12",
+   "competition": "Ontario Women's Hockey League U22",
+   "home": "OHA Mavericks Tardiff U22 AA",
+   "away": "East Ottawa Stars U22 AA",
+   "hs": 6,
+   "as": 2
+  },
+  "2311798": {
+   "date": "2026-12-12",
+   "competition": "Chicago Mission Showcase",
+   "home": "Culver Academy U19 Prep",
+   "away": "Madison Capitols 19U AAA",
+   "hs": 4,
+   "as": 2
+  },
+  "2316379": {
+   "date": "2026-12-18",
+   "competition": "Junior Women's Hockey League",
+   "home": "NAHA White 19U AAA",
+   "away": "Bourget College U19/U22 Volts",
+   "hs": 3,
+   "as": 4
+  }
+ }
+}
