@@ -497,7 +497,8 @@ function filteredRows(){
     seasons.has(r.season) &&
     (allSelected || confs.has(r.conference)) &&
     (allSchoolsSelected || schools.has(r.school)) &&
-    clubNameFor(r) !== ""   // exclude blank grouping field (mirrors spreadsheet)
+    clubNameFor(r) !== "" &&  // exclude blank grouping field (mirrors spreadsheet)
+    !(currentType === "Club-USA" && r.type === "Prep" && isCanadianClub(r.clubClean))
   );
 }
 
@@ -705,9 +706,25 @@ function applyCommits(rawRows){
   }
   $("status").textContent = ALL_COMMITS.length+" commits";
 }
+// Clubs that type_aliases.json marks as Canadian. A Prep row naming one of
+// these is left off the Club-USA tab (the club's country, not the player's).
+let CAN_CLUBS = [];
+function isCanadianClub(name){
+  return CAN_CLUBS.some(a => a.friendly === name || a.re.test(name));
+}
+function fetchClubCountries(){
+  return fetch(new URL("type_aliases.json", new URL(COMMITS_FEED_URL, location.href)), { cache: "no-store" })
+    .then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(list=>{
+      CAN_CLUBS = list.filter(a=>a.type==="CLUB" && a.country==="CAN")
+        .map(a=>({ friendly: a.friendly, re: new RegExp(a.pattern, "i") }));
+    })
+    .catch(err=>console.error("Club countries not loaded:", err));  // page still works without it
+}
 function fetchCommits(){
   $("status").innerHTML = '<span class="spinner"></span>Updating…';
-  return fetch(COMMITS_FEED_URL, { cache: "no-store" })
+  return fetchClubCountries()
+    .then(()=>fetch(COMMITS_FEED_URL, { cache: "no-store" }))
     .then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(rows=>{
       if(!Array.isArray(rows)) throw "bad response";
