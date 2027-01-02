@@ -5,6 +5,8 @@
 <link rel="icon" type="image/png" href="favicon-64.png">
 <script src="xp_loader.js"></script>
 <script src="portal.js"></script>
+<link rel="stylesheet" href="recruiting-model.css">
+<script src="recruiting-model.js"></script>
 
 <!-- =========================================================================
      CollegeView  —  per-school overview, recruiting, profile, transfers, rosters
@@ -3402,6 +3404,7 @@ function reportTabsHtml(){
     <button class="reportbtn ${LEAGUE_MODE==="scan"?"active":""}" data-report-mode="scan">Scan</button>
     <button class="reportbtn ${LEAGUE_MODE==="portal"?"active":""}" data-report-mode="portal">Transfer Portal</button>
     <button class="reportbtn ${LEAGUE_MODE==="cap"?"active":""}" data-report-mode="cap">Cap exposure</button>
+    <button class="reportbtn ${LEAGUE_MODE==="model"?"active":""}" data-report-mode="model">Recruiting Model</button>
   </div>`;
 }
 
@@ -3424,6 +3427,7 @@ function renderLeagueView(){
   else if(LEAGUE_MODE === "attrition") renderAttrition();
   else if(LEAGUE_MODE === "scan") renderScan();
   else if(LEAGUE_MODE === "cap") renderCapExposure();
+  else if(LEAGUE_MODE === "model") RecruitingModel.render();
   else if(LEAGUE_MODE === "portal") renderPortal();
   else renderLeague(LEAGUE_SEASON);
 }
@@ -5137,7 +5141,7 @@ let MODE = "league";            // "league" | "school"
 let LAST_SCHOOL = null;         // last school viewed, so the School switch returns to it
 let URL_SUPPRESS = false;       // true while applying the URL itself (init / popstate), so it isn't pushed back
 const CV_TABS = ["overview","recruits","profile","rosters","transfers","retention","capexp"];
-const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap","portal"];
+const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap","portal","model"];
 
 function syncModeUi(){
   const league = MODE === "league", g = id=>document.getElementById(id);
