@@ -153,11 +153,6 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const schoolNote=opt.enabled&&active?`${active.year} · ${active.over} of ${data.teams} teams above the limit before freshman intake. About ${Math.round(active.excess)} excess returning players across all positions.`:
       opt.enabled?'The cap starts after the displayed seasons.':'Cap off. Changes to commitment retention still apply.';
     const last=2031-2022;
-    const summary=root.parentElement.querySelector('.rm-summary');
-    const focus=future.find(r=>r.year===opt.start);
-    summary.textContent=opt.enabled && focus ?
-      `${focus.year}   ·   ${focus.sizes[0]} incoming   ·   US recruits: ${focus.base[0]} without cap → ${focus.policy[0]} with ${opt.cap}% cap (${signed(focus.gain)})`
-      : schoolNote;
     const oldScroll=[...root.querySelectorAll('.rm-scroll')].map(e=>e.scrollLeft);
     const opened=[...root.querySelectorAll('details')].map(e=>e.open);
     root.innerHTML=`<section class="rm-card">
@@ -177,7 +172,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
         <div class="rm-pair">${[r.base,r.policy].map((v,i)=>`<div>${column(v,high,r.year+' '+(i?'Scenario':'No cap')+' · '+geo.map((name,k)=>name+' '+v[k]).join(', '),geo,palette,true)}<small>${i?(opt.enabled&&r.year>=opt.start?opt.cap+'%':'Scenario'):'No cap'}</small></div>`).join('')}</div>
         <b>${r.year}</b><span class="rm-delta">${signed(r.gain)} US</span></div>`).join('')}</div></div>
       <p class="rm-insight">${schoolNote}</p>
-      <p>Cap Exposure rolls forward known players. This forecast includes attrition, fifth years and new recruits. The 2028 open spots and international fifth years have separate controls under recruiting assumptions. A team counts as over if its projected count exceeds the limit before rounding.</p>
+      <p><strong>Note:</strong> Cap Exposure rolls forward known players. This forecast includes attrition, fifth years and new recruits.</p>
       ${table(future,[...['base','policy'].flatMap(k=>geo.map((label,i)=>[(k==='base'?'No cap':'Scenario')+' · '+label,r=>r[k][i]])),['Additional US',r=>signed(r.gain)],['Teams above cap',r=>r.over]])}
     </section>`;
     root.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i]);
@@ -192,7 +187,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       return;
     }
     const wasOpen=el.querySelector('.rm-settings')?.open;
-    el.innerHTML=reportTabsHtml()+`<div id="rm-view"><div class="rm-card rm-top">${controls()}<div class="rm-summary" aria-live="polite"></div></div>
+    el.innerHTML=reportTabsHtml()+`<div id="rm-view"><div class="rm-card rm-top"><h3 style="margin-bottom:12px">Assumptions</h3>${controls()}</div>
       <div class="rm-output"></div>
       <details class="rm-card rm-notes"><summary>Model assumptions and limits</summary>
       <p>2026–27 rosters include Saint Anselm. From 2027 the model excludes its players and commitments. The league size change applies once to the full 2026 roster total. Team cap limits still use each remaining school's 2026 roster size. Redshirts follow their listed class. F/D players count once as forwards.</p>
