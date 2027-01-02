@@ -115,21 +115,89 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const emptyMix=()=>indices.map(()=>[0,0,0]);
     const row={year:y,rates,classes:matrix([]),without:emptyMix(),withCap:emptyMix(),
       over:0,excess:0,capacity:0,committed:0,open:0};
-    // Carry fractional rounding differences across schools within each position.
-    const errors=[[],[]].map(()=>indices.map(()=>[0,0]));
-    for(const [i,t] of teams.entries()){
+    // Prepare every school before allocating any uncommitted freshman seats.
+    const constrained=opt.enforceCapacity && !first;
+    const plans=teams.map((t,i)=>{
       const incoming=y<=2028?t.arrivals(y):[];
       const known=counts(incoming);
       const promoted=indices.map(j=>apportion(returning[j][i],sum(t.prev[j])?t.prev[j]:t.positions,i+y+j));
-      promoted.push(apportion(fifths[i],seniors[i]?t.prev[3]:t.positions,i+y));
+      const returningIntl=indices.map(j=>Math.min(sum(promoted[j]),t.carry[j]*retain(i,j)+additions[j]*t.n/leagueSize*sum(t.shares)));
+      const room=capacities[i]-incoming.length-sum(promoted.flat());
+      const need=indices.map(j=>capacities[i]*t.positions[j]/t.n-known[j]-sum(promoted.map(a=>a[j])));
+      promoted.push([0,0,0]);
+      returningIntl.push(0);
+      return {incoming,known,promoted,returningIntl,room,need,movedIn:[0,0,0],movedOut:[0,0,0]};
+    });
+    // Keep the usual non-Ivy allocation where possible. Pool displaced fifth
+    // years by position and carry their estimated international share with them.
+    const pool=[];
+    let budget=constrained?Math.max(0,sum(plans.map(p=>p.room))):fifthCount;
+    for(const [i,p] of plans.entries()){
+      const mix=apportion(fifths[i],seniors[i]?teams[i].prev[3]:teams[i].positions,i+y);
+      const share=fifthRate*ratio(teams[i].carry[3],seniors[i]);
+      const local=constrained?Math.max(0,Math.min(p.room,fifths[i],budget)):fifths[i];
+      budget-=local;
+      const kept=apportion(local,mix,i+y);
+      p.promoted[3]=kept;
+      p.returningIntl[3]=local*share;
+      p.room-=local;
+      for(const j of indices){
+        p.need[j]-=kept[j];
+        for(let k=kept[j];k<mix[j];k++)pool.push({j,share});
+      }
+    }
+    // Reserve space for existing players before adding optional fifth years.
+    const spare=Math.max(0,sum(plans.map(p=>p.room)));
+    for(const {j,share} of pool.slice(0,spare)){
+      let dest=null;
+      for(const [i,p] of plans.entries()){
+        if(teams[i].ivy || p.room<=0)continue;
+        if(!dest || p.need[j]>dest.need[j] || (p.need[j]===dest.need[j] && p.room>dest.room))dest=p;
+      }
+      if(!dest)continue;
+      dest.promoted[3][j]++;
+      dest.returningIntl[3]+=share;
+      dest.need[j]--;
+      dest.room--;
+    }
+    // Match returning players to vacancies, prioritizing mutual position fit.
+    // Known recruits stay at their school. No player is counted twice.
+    if(constrained)for(const src of plans){
+      while(src.room<0){
+        let best=null;
+        for(const dst of plans){
+          if(dst.room<=0)continue;
+          for(const j of indices){
+            if(!src.promoted.some((a,k)=>k<3&&a[j]))continue;
+            const score=dst.need[j]-src.need[j];
+            if(!best || score>best.score)best={dst,j,score};
+          }
+        }
+        if(!best)break;
+        const {dst,j}=best;
+        const k=indices.reduce((a,b)=>src.promoted[b][j]>src.promoted[a][j]?b:a);
+        const share=ratio(src.returningIntl[k],sum(src.promoted[k]));
+        src.promoted[k][j]--; dst.promoted[k][j]++;
+        src.returningIntl[k]-=share; dst.returningIntl[k]+=share;
+        src.movedOut[j]++; dst.movedIn[j]++;
+        src.room++; dst.room--;
+        src.need[j]++; dst.need[j]--;
+      }
+    }
+    row.unplaced=constrained?fifthCount-sum(plans.map(p=>sum(p.promoted[3]))):0;
+    row.overflow=constrained?sum(plans.map(p=>Math.max(0,-p.room))):0;
+    row.movedIn=[0,0,0];
+    row.movedOut=[0,0,0];
+    // Carry fractional rounding differences across schools within each position.
+    const errors=[[],[]].map(()=>indices.map(()=>[0,0]));
+    for(const [i,t] of teams.entries()){
+      const {incoming,known,promoted,returningIntl}=plans[i];
       const open=Math.max(0,capacities[i]-sum(promoted.flat()));
       const free=first?0:Math.max(0,open-incoming.length);
       const needs=indices.map(j=>Math.max(0,capacities[i]*t.positions[j]/t.n-known[j]-sum(promoted.map(a=>a[j]))));
       const added=apportion(free,sum(needs)?needs:t.positions,i+y);
       const fresh=indices.map(j=>known[j]+added[j]);
       const classes=[fresh,...promoted];
-      const returningIntl=indices.map(j=>Math.min(sum(promoted[j]),t.carry[j]*retain(i,j)+additions[j]*t.n/leagueSize*sum(t.shares)));
-      returningIntl.push(fifthRate*fifths[i]*ratio(t.carry[3],seniors[i]));
       const limit=Math.floor(t.n*opt.cap/100+1e-9);
       const used=sum(returningIntl);
       const beyond=enforced?Math.max(0,used-limit):0;
@@ -163,6 +231,10 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       for(const [key,a] of Object.entries({classes,without,withCap})){
         a.forEach((values,k)=>values.forEach((v,j)=>row[key][k][j]+=v));
       }
+      for(const j of indices){
+        row.movedIn[j]+=plans[i].movedIn[j];
+        row.movedOut[j]+=plans[i].movedOut[j];
+      }
       row.capacity+=capacities[i];
       row.open+=open;
       row.committed+=incoming.length;
@@ -173,7 +245,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   return output;
 }
-  const defaults={adjustLoss:true,rateYear:2027,pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:0,open28:0,intlFifth:0};
+  const defaults={enforceCapacity:true,adjustLoss:true,rateYear:2027,pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:0,open28:0,intlFifth:0};
   let opt={...defaults};
   const names=['Freshmen','Sophomores','Juniors','Seniors','Fifth years'];
   const colors=['#748393','#435670','#557797','#266887','#153f58','#ffb54c','#08776e','#5a4b92','#9c3963','#813d40','#1c719d','#6a6a34','#376354','#7b4a84'];
@@ -194,7 +266,9 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       \${field('loss0','After freshman year')}\${field('loss1','After sophomore year')}\${field('loss2','After junior year')}
       \${field('leagueChange','League size change',0,-999,' spots')}
     </div>
-    <p style="margin-top:10px">Default −27 for Saint Anselm leaving D1 in 2027. <strong class="rm-target"></strong> Enter 0 to keep the original league size across the remaining programs. The 2027 class follows named commitments.</p>
+    <label style="display:block;margin-top:12px;font-size:13px;font-weight:600"><input type="checkbox" data-key="enforceCapacity" \${opt.enforceCapacity?'checked':''}> Enforce league roster capacity</label>
+    <p style="margin-top:6px"><strong class="rm-league-size"></strong> The 2027 class follows named commitments. From 2028, enforcement reallocates fifth years and returning players before filling openings.</p>
+    <p style="margin-top:10px">Default −27 for Saint Anselm leaving D1 in 2027. <strong class="rm-target"></strong> Enter 0 to keep the original league size across the remaining programs.</p>
     <label style="display:block;margin-top:12px;font-size:13px;font-weight:600"><input type="checkbox" data-key="adjustLoss" \${opt.adjustLoss?'checked':''}> Use historical conference attrition rates</label>
     <details class="rm-data"><summary>Effective attrition by conference</summary>
       <p>Historical rates count freshmen through juniors missing from all D1 rosters the following season, across 2022–23 to 2026–27. D1 transfers count as retained. Saint Anselm is excluded.</p>
@@ -232,13 +306,14 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const opened=[...root.querySelectorAll('details')].map(e=>e.open);
     root.innerHTML=\`<section class="rm-card">
       \${heading('Roster progression','Freshmen start at the bottom. Ivy schools have no projected fifth years.')}
+      \${future.filter(r=>r.unplaced||r.overflow).map(r=>\`<p class="rm-insight">\${r.year} league-wide · \${r.unplaced?num(r.unplaced)+' fifth-year spots could not fit at non-Ivy schools. ':''}\${r.overflow?num(r.overflow)+' returning or committed players exceed available capacity.':''}</p>\`).join('')}
       \${legend(colors.slice(0,last+1).map((_,i)=>i?2022+i:'Grad / 5th'),colors)}
       <div class="rm-scroll" tabindex="0"><div class="rm-grid" style="min-width:\${rows.length*90}px">\${rows.map(r=>{
         
         return \`<div class="rm-year">\${column(r.sizes,peak,r.year+' · '+names.map((name,i)=>name+' '+r.sizes[i]).join(', '),names,names.map((_,i)=>colors[r.year-2022-i]))}
           <b>\${r.year}</b><small>\${r.year===2026?'Actual':r.year===2027?'Commits':'Projected'}</small></div>\`;
       }).join('')}</div></div>
-      \${table(rows,[...names.map((name,i)=>[name,r=>r.sizes[i]]),['Total',r=>num(r.total)]])}
+      \${table(rows,[...names.map((name,i)=>[name,r=>r.sizes[i]]),['Total',r=>num(r.total)],...(opt.enforceCapacity?[['Returning transfers in',r=>r.year<2028?'—':n(r.movedIn)],['Returning transfers out',r=>r.year<2028?'—':n(r.movedOut)]]:[])])}
     </section>
     <section class="rm-card">
       \${heading('Cap impact on incoming classes',\`Each pair compares no cap (left) with your scenario (right). The number below is the change in US recruits.\`)}
@@ -304,7 +379,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       <div class="rm-output"></div>
       <details class="rm-card rm-notes"><summary>Model assumptions and limits</summary>
       <p>2026–27 rosters include Saint Anselm. From 2027 the model excludes its players and commitments. The league size change applies once to the full 2026 roster total. Team cap limits still use each remaining school's 2026 roster size. Redshirts follow their listed class. F/D players count once as forwards.</p>
-      <p>Filters show a share of the league forecast. Each school starts with its own roster and position mix. The league size change and extra fifth years are league-wide. The 2027 class uses named commitments. From 2028 each school fills its own vacancies, prioritizing positions below target. Commitments can put a school over target. Each season adds 4.75 sophomores, 3.75 juniors and 0.5 seniors before rounding. D1 transfers stay in the league. The first fifth-year class includes the current graduate and fifth-year count plus the extra players above. Later seasons use the same percentage of league seniors. Ivy schools have no projected fifth years. Ivy seniors can transfer out. The league pool is allocated to non-Ivy schools in proportion to their senior classes. Individual transfers are not predicted.</p>
+      <p>Filters show a share of the league forecast. Each school starts with its own roster and position mix. The league size change and extra fifth years are league-wide. The 2027 class uses named commitments. From 2028 each school fills its own vacancies, prioritizing positions below target. The 2027 roster may exceed its target. With enforcement on from 2028, schools reserve spots for returners and commitments. Fifth years move to available non-Ivy programs. Returning transfers match positional needs and carry their class and estimated international share. The transfer rows exclude fifth years. If capacity is insufficient, the model reduces fifth years first and flags remaining overages. Turning enforcement off lets schools exceed target independently. Each season adds 4.75 sophomores, 3.75 juniors and 0.5 seniors before rounding. D1 transfers stay in the league. The first fifth-year class includes the current graduate and fifth-year count plus the extra players above. Later seasons use the same percentage of league seniors. Ivy schools have no projected fifth years. Ivy seniors can transfer out. The league pool is initially allocated to non-Ivy schools in proportion to their senior classes. Individual transfers are not predicted.</p>
       <p>The baseline keeps all known commitments. The two retention settings affect international commitments only. Before scenario adjustments, open spots follow each school's 2025 and 2026 commitment mix. School estimates are rounded before conference totals are combined. Changing the cap changes the mix, not total intake.</p>
       <p>Each team’s allowance rounds down using its 2026 roster size. Canada counts as international. TopShelf eligibility overrides take precedence over home country, a proxy for status. Returners have priority. Excess returners are replaced outside freshman intake. The model assumes no early adjustment beyond the controls and no redistribution of unused cap space between teams. Treat the first cap year as a stress test.</p></details></div>\`;
     wireReportTabs(el);
@@ -325,6 +400,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       view.querySelector('.rm-rates').innerHTML=LEAGUE_GROUP_ORDER.map(g=>
         \`<tr><th>\${esc(g)}</th><td>\${pct(historical(g))}</td>\${rates.map(r=>\`<td>\${pct(r[g])}</td>\`).join('')}</tr>\`
       ).join('');
+      view.querySelector('.rm-league-size').textContent='League roster target: '+num(Object.values(rosters).flat().length+opt.leagueChange)+' players.';
       view.querySelector('.rm-target').textContent='Selected roster target: '+num(data[1].capacity)+' players.';
       if(opt.confs.length<LEAGUE_GROUP_ORDER.length && Object.keys(rosters).some(s=>!LEAGUE_GROUP_ORDER.includes(leagueGroupFor(s)))){
         view.querySelector('.rm-output').innerHTML='<p class="rm-card">Conference data unavailable. Select all conferences or refresh CollegeView.</p>';
