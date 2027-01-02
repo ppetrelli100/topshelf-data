@@ -5,6 +5,7 @@
 <link rel="icon" type="image/png" href="favicon-64.png">
 <script src="xp_loader.js"></script>
 <script src="portal.js"></script>
+<script src="myschools.js"></script>
 <link rel="stylesheet" href="recruiting-model.css">
 
 
@@ -1166,12 +1167,14 @@
     <div class="modeseg" role="group" aria-label="View">
       <button type="button" id="modeLeague" class="on" aria-pressed="true">League</button>
       <button type="button" id="modeSchool" aria-pressed="false">School</button>
+      <button type="button" id="modeMine" aria-pressed="false">My Schools</button>
     </div>
   </div>
 
   <div id="schoolHint" class="school-hint" hidden>Choose a school above to see its recruits, rosters, transfers and more.</div>
 
   <div id="leagueView"></div>
+  <div id="mineView" hidden></div>
 
   <div id="schoolView" hidden>
     <div class="tabs">
@@ -2353,6 +2356,7 @@ function transformCommits(rows){
 function refreshActiveView(){
   const sv = document.getElementById("schoolView");
   if(sv && !sv.hidden && typeof CURRENT !== "undefined" && CURRENT){ renderCurrentTab(); return; }
+  if(typeof MODE !== "undefined" && MODE === "mine"){ renderMySchools(); return; }
   if(typeof renderLeagueView === "function") renderLeagueView();
 }
 
@@ -5168,21 +5172,24 @@ function goToSchoolFromLeague(school, season){
   selectSchool(school, {keepRosterSeason:keepSeason});
 }
 
-// ---- View mode (League = all-schools reports, School = one school's pages) + URL state ----
-// URL shapes: ?view=league&report=<vacancy|fill|custom|attrition|scan>  |  ?school=<name>&tab=<tab>  |  ?view=school (picker, nothing chosen yet).
+// ---- View mode (League = all-schools reports, School = one school's pages, My Schools = picked schools' openings) + URL state ----
+// URL shapes: ?view=league&report=<vacancy|fill|custom|attrition|scan>  |  ?school=<name>&tab=<tab>  |  ?view=school (picker, nothing chosen yet)  |  ?view=mine.
 // Back/Forward step through them. Old links (?school=X, ?school=X&tab=Y, &season=, &validate=1) keep working.
-let MODE = "league";            // "league" | "school"
+let MODE = "league";            // "league" | "school" | "mine"
 let LAST_SCHOOL = null;         // last school viewed, so the School switch returns to it
 let URL_SUPPRESS = false;       // true while applying the URL itself (init / popstate), so it isn't pushed back
 const CV_TABS = ["overview","recruits","profile","rosters","transfers","retention","capexp"];
 const CV_REPORTS = ["vacancy","fill","custom","attrition","scan","cap","portal","model"];
 
 function syncModeUi(){
-  const league = MODE === "league", g = id=>document.getElementById(id);
-  g("modeLeague").classList.toggle("on", league);  g("modeLeague").setAttribute("aria-pressed", String(league));
-  g("modeSchool").classList.toggle("on", !league); g("modeSchool").setAttribute("aria-pressed", String(!league));
-  g("cvLeagueTitle").hidden = !league;
-  g("school").hidden = league;
+  const g = id=>document.getElementById(id);
+  [["modeLeague","league"],["modeSchool","school"],["modeMine","mine"]].forEach(([id,m])=>{
+    g(id).classList.toggle("on", MODE === m); g(id).setAttribute("aria-pressed", String(MODE === m));
+  });
+  g("cvLeagueTitle").hidden = MODE === "school";
+  g("cvLeagueTitle").textContent = MODE === "mine" ? "My Schools" : "All Schools";
+  g("school").hidden = MODE !== "school";
+  g("mineView").hidden = MODE !== "mine";
   g("schoolHint").hidden = !(MODE === "school" && !CURRENT);
 }
 
@@ -5193,6 +5200,7 @@ function urlSync(push){
     const t = document.querySelector(".tab.active");
     qs.set("school", CURRENT); qs.set("tab", t ? t.dataset.tab : "recruits");
   } else if(MODE === "school"){ qs.set("view", "school"); }
+  else if(MODE === "mine"){ qs.set("view", "mine"); }
   else { qs.set("view", "league"); qs.set("report", LEAGUE_MODE); }
   const url = location.pathname + "?" + qs.toString() + location.hash;
   if(url === location.pathname + location.search + location.hash) return;
@@ -5227,6 +5235,18 @@ function showSchoolPicker(openPanel){
   if(openPanel && sel) sel.dispatchEvent(new Event("openpicker"));
 }
 
+function showMineView(){
+  MODE = "mine";
+  CURRENT = null;
+  document.getElementById("leagueView").hidden = true;
+  document.getElementById("schoolView").hidden = true;
+  const img = document.getElementById("cv-logo");
+  if(img) img.hidden = true;
+  syncModeUi();
+  renderMySchools();
+  urlSync(true);
+}
+
 // Read the address and show what it names (init and Back/Forward).
 function applyUrlState(initial){
   const sel = document.getElementById("school");
@@ -5244,6 +5264,8 @@ function applyUrlState(initial){
       DEEPLINK_PENDING = { school: school, season: qs.get("season") || null, validate: qs.get("validate") === "1" };
     }
     selectSchool(school);
+  } else if(qs.get("view") === "mine"){
+    showMineView();
   } else if(qs.get("view") === "school"){
     showSchoolPicker(false);
   } else {
@@ -6672,6 +6694,7 @@ const ALL_SCHOOLS = [
 
   // The League | School switch.
   document.getElementById("modeLeague").addEventListener("click", ()=>{ if(MODE !== "league") showLeagueView(); });
+  document.getElementById("modeMine").addEventListener("click", ()=>{ if(MODE !== "mine") showMineView(); });
   document.getElementById("modeSchool").addEventListener("click", ()=>{
     if(MODE === "school") return;
     if(LAST_SCHOOL){ sel.value = LAST_SCHOOL; selectSchool(LAST_SCHOOL); }
