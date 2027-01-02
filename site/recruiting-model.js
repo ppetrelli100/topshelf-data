@@ -39,7 +39,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   const retain=indices.map(j=>1-opt['loss'+j]/100);
   const additions=[4.75,3.75,0.5];
   const output=[{year:2026,classes:original}];
-  for(let y=2027;y<=2035;y++){
+  for(let y=2027;y<=2031;y++){
     const first=y===2027;
     const named=y<=2028?teams.flatMap(t=>t.arrivals(y)):[];
     const fifthCount=Math.min(sum(prev[3]),first?fifth:Math.round(sum(prev[3])*rate));
@@ -101,7 +101,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   return output;
 }
-  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,loss0:9,loss1:10,loss2:7,keep27:100,keep28:100,end:2031};
+  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,loss0:9,loss1:10,loss2:7,keep27:100,keep28:100};
   let opt={...defaults};
   const names=['Freshmen','Sophomores','Juniors','Seniors','Fifth years'];
   const colors=['#748393','#435670','#557797','#266887','#153f58','#ffb54c','#08776e','#5a4b92','#9c3963','#813d40','#1c719d','#6a6a34','#376354','#7b4a84'];
@@ -109,14 +109,13 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   const num=n=>n.toLocaleString('en-US');
   const signed=n=>(n>0?'+':'')+n;
   function controls(){
-    const group=(key,items)=>`<div class="rm-seg">${items.map(v=>`<button type="button" data-choice="${key}" data-value="${v}" aria-pressed="${opt[key]===v}">${v}${key==='cap'?'%':''}</button>`).join('')}</div>`;
+    const group=(key,items)=>`<div class="rm-seg">${items.map(v=>`<button type="button" data-choice="${key}" data-value="${v}" aria-pressed="${opt[key]===v}">${v}</button>`).join('')}</div>`;
     const field=(key,title,max=100,min=0,suffix='%')=>`<label>${title}<span class="rm-field"><input aria-label="${title}" type="number" min="${min}" max="${max}" step="1" data-key="${key}" value="${opt[key]}">${suffix}</span></label>`;
     return `<div class="rm-controls" style="column-gap:10px">
       <div>Position${group('pos',['All','F','D','G'])}</div>
-      <div>International cap <input type="checkbox" aria-label="Apply cap" data-key="enabled" ${opt.enabled?'checked':''}>${group('cap',[15,20,25,30])}</div>
-      ${field('cap','Custom cap')}${field('start','First season',2035,2027,'')}${field('extra','Extra fifth years',200,0,'')}
+      <div>International cap <input type="checkbox" aria-label="Apply cap" data-key="enabled" ${opt.enabled?'checked':''}><span class="rm-field"><input aria-label="International cap" type="number" min="0" max="100" step="any" data-key="cap" value="${opt.cap}">%</span></div>
+      ${field('start','First season',2031,2027,'')}${field('extra','Extra fifth years',200,0,'')}
       ${field('keep27','Keep 2027 intl. commits')}${field('keep28','Keep 2028 intl. commits')}
-      <div>Through${group('end',[2031,2035])}</div>
       <button type="button" class="rm-reset">Reset</button>
     </div>
     <details class="rm-settings"><summary>Attrition by class</summary><div class="rm-controls">
@@ -125,7 +124,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   function draw(root,data){
     const n=xs=>opt.pos==='All'?xs.reduce((a,b)=>a+b,0):xs['FDG'.indexOf(opt.pos)];
-    const rows=data.filter(d=>d.year<=opt.end).map(d=>{
+    const rows=data.map(d=>{
       const sizes=d.classes.map(n),total=sizes.reduce((a,b)=>a+b,0);
       const mix=a=>a?[a[2],a[0],a[1]].map(n):[];
       const base=mix(d.without),policy=mix(d.withCap);
@@ -142,7 +141,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const active=future.find(r=>r.year===opt.start);
     const schoolNote=opt.enabled&&active?`${active.year} · ${active.over} of ${data.teams} teams above the limit before freshman intake. About ${Math.round(active.excess)} excess returning players across all positions.`:
       opt.enabled?'The cap starts after the displayed seasons.':'Cap off. Changes to commitment retention still apply.';
-    const last=opt.end-2022;
+    const last=2031-2022;
     const summary=root.parentElement.querySelector('.rm-summary');
     const focus=future.find(r=>r.year===opt.start);
     summary.textContent=opt.enabled && focus ?
@@ -205,11 +204,6 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       if(b.classList.contains('rm-reset')){opt={...defaults};render();return;}
       const key=b.dataset.choice;
       opt[key]=key==='pos'?b.dataset.value:Number(b.dataset.value);
-      if(key==='cap'){
-        opt.enabled=true;
-        view.querySelector('[data-key=enabled]').checked=true;
-        view.querySelector('[data-key=cap]').value=opt.cap;
-      }
       update();
     };
     view.oninput=e=>{
