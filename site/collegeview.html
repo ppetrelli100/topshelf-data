@@ -5693,7 +5693,7 @@ const CAP_SHORT = { "Boston College":"BC", "Boston University":"BU", "Robert Mor
   "New Hampshire":"UNH", "Long Island":"LIU", "Penn State":"Penn St.", "Ohio State":"Ohio St.", "Saint Anselm":"St. Anselm",
   "Saint Michael's":"St. Mike's", "Sacred Heart":"Sacred Hrt", "Northeastern":"N'eastern", "Quinnipiac":"Quinnipiac" };
 const CAP_SEASONS = ["2026-27","2027-28","2028-29","2029-30"];
-let CAP_KEEP27 = false, CAP_KEEP28 = false; // keep international commits of the 2027 / 2028 classes in the bars and the excess / room math (2029-30 arrivals follow the 2028 box)
+let CAP_KEEP27 = true, CAP_KEEP28 = false; // keep international commits of the 2027 / 2028 classes in the bars and the excess / room math (2029-30 arrivals follow the 2028 box)
 // Is an international commit arriving in season `se` kept? keep = [2027 class, 2028 class]
 function capKeepFor(se, keep){ return se === CAP_SEASONS[1] ? keep[0] : keep[1]; }
 // Title suffix for the commits that have arrived by `step`: all kept, none kept, or one class kept
