@@ -38,6 +38,7 @@
   .ms-table .ms-pos{text-align:center}
   .ms-n{font-size:12.5px; font-weight:800; border-radius:999px; padding:2px 10px; white-space:nowrap}
   .ms-n.zero{color:var(--muted); background:#eef0f3; font-weight:600}
+  .ms-n.pos-F{background:#3b5a8a; color:#fff} .ms-n.pos-D{background:#b84b00; color:#fff} .ms-n.pos-G{background:#3a7a5a; color:#fff}
   .ms-com{font-size:12px; color:var(--muted)}
   summary .ms-com{margin-left:14px}
   .ms-wrap{overflow-x:auto; border-top:1px solid var(--line-soft)}
@@ -46,7 +47,7 @@
   .ms-table td{overflow:hidden; text-overflow:ellipsis}
   .ms-table .ms-gp{text-align:right; padding-right:16px; font-variant-numeric:tabular-nums}
   .ms-table th.ms-gp{text-align:right}
-  .ms-logo{width:30px; height:30px; object-fit:contain; flex-shrink:0}
+  .ms-logo{width:26px; height:26px; object-fit:contain; flex-shrink:0}
   .ms-table th{font-size:11px; color:var(--muted); text-align:left; padding:6px 8px; background:#f6f7f5}
   .ms-table td{padding:5px 8px; border-top:1px solid var(--line-soft)}
   .ms-table .ms-no{width:26px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
