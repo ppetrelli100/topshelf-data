@@ -6,7 +6,7 @@
 <script src="xp_loader.js"></script>
 <script src="portal.js"></script>
 <link rel="stylesheet" href="recruiting-model.css">
-<script src="recruiting-model.js"></script>
+
 
 <!-- =========================================================================
      CollegeView  —  per-school overview, recruiting, profile, transfers, rosters
@@ -3395,6 +3395,36 @@ let LEAGUE_CONF_BUILT = false; // guards the "default to all" logic in renderLea
 ------------------------------------------------------------------------- */
 let LEAGUE_MODE = "vacancy";
 
+let modelStatus="checking";
+async function checkModelAccess(){
+  try{
+    const r=await fetch("/cdn-cgi/access/get-identity",{credentials:"same-origin",cache:"no-store",redirect:"error"});
+    const user=r.ok?await r.json():null;
+    if(!["mjebben@gmail.com","paulash@gmail.com"].includes(String(user?.email||"").trim().toLowerCase())) throw Error();
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="/model-access?v=1";
+      script.onload=resolve;
+      script.onerror=reject;
+      document.head.appendChild(script);
+    });
+    modelStatus=typeof RecruitingModel==="undefined"?"denied":"allowed";
+  }catch{modelStatus="denied";}
+  if(MODE==="league") {
+    if(LEAGUE_MODE==="model") renderLeagueView();
+    else if(modelStatus==="allowed"){
+      const tabs=document.querySelector("#leagueView .report-tabs");
+      if(tabs){
+        const el=document.createElement("div");
+        el.innerHTML=reportTabsHtml();
+        wireReportTabs(el);
+        tabs.replaceWith(el.firstElementChild);
+      }
+    }
+  }
+}
+window.addEventListener("DOMContentLoaded",checkModelAccess);
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 function reportTabsHtml(){
   return `<div class="report-tabs">
     <button class="reportbtn ${LEAGUE_MODE==="vacancy"?"active":""}" data-report-mode="vacancy">Vacancy Report</button>
@@ -3404,7 +3434,7 @@ function reportTabsHtml(){
     <button class="reportbtn ${LEAGUE_MODE==="scan"?"active":""}" data-report-mode="scan">Scan</button>
     <button class="reportbtn ${LEAGUE_MODE==="portal"?"active":""}" data-report-mode="portal">Transfer Portal</button>
     <button class="reportbtn ${LEAGUE_MODE==="cap"?"active":""}" data-report-mode="cap">Cap exposure</button>
-    <button class="reportbtn ${LEAGUE_MODE==="model"?"active":""}" data-report-mode="model">Recruiting Model</button>
+    ${modelStatus==="allowed"?`<button class="reportbtn ${LEAGUE_MODE==="model"?"active":""}" data-report-mode="model">Recruiting Model</button>`:""}
   </div>`;
 }
 
@@ -3427,7 +3457,11 @@ function renderLeagueView(){
   else if(LEAGUE_MODE === "attrition") renderAttrition();
   else if(LEAGUE_MODE === "scan") renderScan();
   else if(LEAGUE_MODE === "cap") renderCapExposure();
-  else if(LEAGUE_MODE === "model") RecruitingModel.render();
+  else if(LEAGUE_MODE === "model"){
+    if(modelStatus==="allowed") RecruitingModel.render();
+    else if(modelStatus==="checking") document.getElementById("leagueView").textContent="Checking access…";
+    else {LEAGUE_MODE="vacancy"; renderLeagueView(); urlSync(false);}
+  }
   else if(LEAGUE_MODE === "portal") renderPortal();
   else renderLeague(LEAGUE_SEASON);
 }
