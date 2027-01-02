@@ -10,16 +10,17 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   const season = y => y+'-'+String(y+1).slice(-2);
   const ratio = (a,b) => b ? a/b : 0;
   const groups = (list,bucket) => ['CAN','Intl'].map(g=>list.filter(p=>bucket(p)===g));
-  // Allocate whole players, preserving both the league total and the available places.
-  function split(total, weights, room=[total,total,total]) {
-    let left=total;
-    return indices.map(i=>{
-      const target=sum(weights)?total*weights[i]/sum(weights):0;
-      const n=Math.max(0,left-sum(room.slice(i+1)),Math.min(left,room[i],Math.round(target)));
-      left-=n;
-      return n;
-    });
+  // Largest remainders keep the league pool fixed before filtering.
+  function apportion(total, weights, offset=0) {
+    const den=sum(weights);
+    const exact=weights.map(w=>total*ratio(w,den));
+    const out=exact.map(Math.floor);
+    const order=weights.map((_,i)=>i).sort((i,j)=>
+      (exact[j]-out[j])-(exact[i]-out[i]) || (i+offset)%weights.length-(j+offset)%weights.length);
+    if(den) for(let k=0,left=total-sum(out);k<left;k++) out[order[k]]++;
+    return out;
   }
+  const selected=name=>!opt.confs || opt.confs.length===LEAGUE_GROUP_ORDER.length || opt.confs.includes(leagueGroupFor(name));
   const actual=Object.values(rosters).flat();
   const teams=Object.entries(rosters).filter(([name])=>name!=="Saint Anselm").map(([name,list])=>{
     const arrivals=y=>commits[name]?.[season(y)]||[];
@@ -27,81 +28,93 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const mix=history.length?history:list;
     const [ca,other]=groups(mix,history.length?commitGeo:rosterGeo);
     const international=groups(list,rosterGeo).flat();
-    return {list,arrivals,n:list.length,shares:[ca.length/mix.length,other.length/mix.length],
+    return {name,ivy:LEAGUE_IVY.has(name),arrivals,n:list.length,positions:counts(list),
+      prev:matrix(list),shares:[ca.length/mix.length,other.length/mix.length],
       carry:[1,2,3,4].map(k=>international.filter(p=>grade(p)===k).length)};
   });
-  const continuing=teams.flatMap(t=>t.list);
-  // This is a one-time league target change, not another deduction from the continuing schools.
-  const capacity=actual.length+opt.leagueChange;
-  const targets=split(capacity,counts(continuing));
+  const sizes=teams.map(t=>t.n);
+  const leagueSize=sum(sizes);
+  const capacities=apportion(actual.length+opt.leagueChange,sizes);
   const original=matrix(actual);
-  let prev=matrix(continuing);
   const fifth=sum(original[4])+opt.extra;
   const rate=ratio(fifth,sum(original[3]));
   const retain=indices.map(j=>1-opt['loss'+j]/100);
   const additions=[4.75,3.75,0.5];
-  const output=[{year:2026,classes:original}];
+  const output=[{year:2026,classes:matrix(Object.entries(rosters).filter(([name])=>selected(name)).flatMap(([,list])=>list))}];
+  output.teams=teams.filter(t=>selected(t.name)).length;
   for(let y=2027;y<=2031;y++){
     const first=y===2027;
-    const named=y<=2028?teams.flatMap(t=>t.arrivals(y)):[];
-    const fifthCount=Math.min(sum(prev[3]),first?fifth:Math.round(sum(prev[3])*rate));
-    const returning=indices.map(j=>split(Math.round(sum(prev[j])*retain[j]+additions[j]),prev[j]));
-    returning.push(split(fifthCount,prev[3]));
-    const needs=indices.map(j=>Math.max(0,targets[j]-sum(returning.map(row=>row[j]))));
-    const open=Math.max(0,capacity-sum(returning.flat()));
-    const intake=first?named.length:Math.max(named.length,open);
-    const known=counts(named);
-    const fresh=first?known:split(intake,needs);
-    // Honor the known position minimum even when a scenario leaves too few openings.
-    if(fresh.some((n,j)=>n<known[j])){
-      const free=split(intake-named.length,needs.map((v,j)=>Math.max(0,v-known[j])));
-      indices.forEach(j=>fresh[j]=known[j]+free[j]);
-    }
-    const classes=[fresh,...returning];
     const enforced=opt.enabled && y>=opt.start;
     const keep=y===2027?opt.keep27/100:y===2028?opt.keep28/100:1;
     const openRate=opt.enabled && y===2028 ? opt.open28/100 : 1;
     const fifthRate=enforced ? opt.intlFifth/100 : 1;
-    const base=[0,0],policy=[0,0];
-    let over=0,excess=0;
-    for(const t of teams){
-      const weight=t.n/continuing.length;
+    const seniors=teams.map(t=>sum(t.prev[3]));
+    const fifthCount=Math.min(sum(seniors),first?fifth:Math.round(sum(seniors)*rate));
+    const eligible=teams.map((t,i)=>t.ivy?0:seniors[i]);
+    const fifths=apportion(fifthCount,sum(eligible)?eligible:teams.map(t=>t.ivy?0:t.n),y);
+    // Balance rounding across schools instead of rounding small losses to zero at each school.
+    const returning=indices.map(j=>{
+      const values=teams.map(t=>sum(t.prev[j])*retain[j]+additions[j]*t.n/leagueSize);
+      return apportion(Math.round(sum(values)),values,y+13*j);
+    });
+    const emptyMix=()=>indices.map(()=>[0,0,0]);
+    const row={year:y,classes:matrix([]),without:emptyMix(),withCap:emptyMix(),
+      over:0,excess:0,capacity:0,committed:0,open:0};
+    // Carry fractional rounding differences across schools within each position.
+    const errors=[[],[]].map(()=>indices.map(()=>[0,0]));
+    for(const [i,t] of teams.entries()){
       const incoming=y<=2028?t.arrivals(y):[];
-      const incomingGroups=groups(incoming,commitGeo);
-      const returningIntl=indices.map(j=>t.carry[j]*retain[j]+additions[j]*weight*sum(t.shares));
-      returningIntl.push(fifthRate*t.carry[3]*ratio(fifthCount,first?sum(original[3]):sum(prev[3])));
+      const known=counts(incoming);
+      const promoted=indices.map(j=>apportion(returning[j][i],sum(t.prev[j])?t.prev[j]:t.positions,i+y+j));
+      promoted.push(apportion(fifths[i],seniors[i]?t.prev[3]:t.positions,i+y));
+      const open=Math.max(0,capacities[i]-sum(promoted.flat()));
+      const free=first?0:Math.max(0,open-incoming.length);
+      const needs=indices.map(j=>Math.max(0,capacities[i]*t.positions[j]/t.n-known[j]-sum(promoted.map(a=>a[j]))));
+      const added=apportion(free,sum(needs)?needs:t.positions,i+y);
+      const fresh=indices.map(j=>known[j]+added[j]);
+      const classes=[fresh,...promoted];
+      const returningIntl=indices.map(j=>Math.min(sum(promoted[j]),t.carry[j]*retain[j]+additions[j]*t.n/leagueSize*sum(t.shares)));
+      returningIntl.push(fifthRate*fifths[i]*ratio(t.carry[3],seniors[i]));
       const limit=Math.floor(t.n*opt.cap/100+1e-9);
       const used=sum(returningIntl);
       const beyond=enforced?Math.max(0,used-limit):0;
-      if(beyond>1e-5)over++;
-      excess+=beyond;
-      const desired=t.shares.map((share,k)=>{
-        const newIntl=(intake-named.length)*weight*share;
-        base[k]+=incomingGroups[k].length+newIntl;
-        return incomingGroups[k].length*keep+openRate*newIntl;
-      });
-      const admitted=enforced?Math.min(sum(desired),Math.max(0,limit-used)):sum(desired);
-      desired.forEach((v,k)=>policy[k]+=admitted*ratio(v,sum(desired)));
-      // Excess returning players are replaced outside freshman intake.
+      const committed=groups(incoming,commitGeo).map(counts);
+      const base=committed.map((a,k)=>a.map((v,j)=>v+added[j]*t.shares[k]));
+      const desired=committed.map((a,k)=>a.map((v,j)=>v*keep+added[j]*t.shares[k]*openRate));
+      const demand=sum(desired.flat());
+      const admitted=enforced?Math.min(demand,Math.max(0,limit-used)):demand;
+      const policy=desired.map(a=>a.map(v=>v*ratio(admitted,demand)));
       t.carry=[admitted,...returningIntl.slice(0,3).map(v=>v*(1-ratio(beyond,used)))];
+      t.prev=classes;
+      function rounded(mix,err,ceilings){
+        const result=[[],[],[]];
+        for(const j of indices){
+          let left=fresh[j];
+          for(const k of [0,1]){
+            const v=mix[k][j];
+            const target=Math.max(Math.floor(v),Math.round(v+err[j][k]));
+            const n=Math.min(left,ceilings?ceilings[k][j]:Infinity,Math.ceil(v),target);
+            err[j][k]+=v-n;
+            result[k].push(n);
+            left-=n;
+          }
+          result[2].push(left);
+        }
+        return result;
+      }
+      const without=rounded(base,errors[0]);
+      const withCap=rounded(policy,errors[1],without);
+      if(!selected(t.name)) continue;
+      for(const [key,a] of Object.entries({classes,without,withCap})){
+        a.forEach((values,k)=>values.forEach((v,j)=>row[key][k][j]+=v));
+      }
+      row.capacity+=capacities[i];
+      row.open+=open;
+      row.committed+=incoming.length;
+      if(beyond>1e-5) row.over++;
+      row.excess+=beyond;
     }
-    const committed=groups(named,commitGeo).map(counts);
-    function allocate(values,reference){
-      const remaining=fresh.slice();
-      const result=values.map((value,k)=>{
-        const total=Math.min(sum(remaining),Math.round(value));
-        const weights=reference?reference[k]:indices.map(j=>committed[k][j]+
-          (total-sum(committed[k]))*ratio(fresh[j]-known[j],intake-named.length));
-        const seats=split(total,weights,remaining);
-        seats.forEach((n,j)=>remaining[j]-=n);
-        return seats;
-      });
-      return [...result,remaining];
-    }
-    const without=allocate(base);
-    const withCap=allocate(policy,without);
-    output.push({year:y,classes,open,without,withCap,over,excess,capacity,committed:named.length});
-    prev=classes;
+    output.push(row);
   }
   return output;
 }
@@ -118,7 +131,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     return `<div class="rm-controls" style="column-gap:10px">
       <div>Position${group('pos',['All','F','D','G'])}</div>
       <div>International cap <input type="checkbox" aria-label="Apply cap" data-key="enabled" ${opt.enabled?'checked':''}><span class="rm-field"><input aria-label="International cap" type="number" min="0" max="100" step="any" data-key="cap" value="${opt.cap}">%</span></div>
-      ${field('start','First season',2031,2027,'')}${field('extra','Extra fifth years',200,0,'')}
+      ${field('start','First season',2031,2027,'')}${field('extra','Extra fifth years (league)',200,0,'')}
       ${field('keep27','Keep 2027 intl. commits')}${field('keep28','Keep 2028 intl. commits')}
       <button type="button" class="rm-reset">Reset</button>
     </div>
@@ -156,7 +169,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const oldScroll=[...root.querySelectorAll('.rm-scroll')].map(e=>e.scrollLeft);
     const opened=[...root.querySelectorAll('details')].map(e=>e.open);
     root.innerHTML=`<section class="rm-card">
-      ${heading('Roster progression','Entering classes move up each season. Freshmen start at the bottom.')}
+      ${heading('Roster progression','Freshmen start at the bottom. Ivy schools have no projected fifth years.')}
       ${legend(colors.slice(0,last+1).map((_,i)=>i?2022+i:'Grad / 5th'),colors)}
       <div class="rm-scroll" tabindex="0"><div class="rm-grid" style="min-width:${rows.length*90}px">${rows.map(r=>{
         
@@ -178,6 +191,35 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     root.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i]);
     root.querySelectorAll('.rm-scroll').forEach((e,i)=>e.scrollLeft=oldScroll[i]||0);
   }
+  let cleanupChooser;
+  function chooser(view,update){
+    cleanupChooser?.();
+    const panel=view.querySelector('.league-conf-panel');
+    const toggle=view.querySelector('.league-conf-toggle');
+    const boxes=[...panel.querySelectorAll('input')];
+    function show(open){
+      panel.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+    }
+    function sync(){
+      opt.confs=boxes.filter(b=>b.checked).map(b=>b.value);
+      const n=opt.confs.length;
+      toggle.querySelector('span').textContent=n===boxes.length?'All conferences':n===1?opt.confs[0]:n+' of '+boxes.length+' conferences';
+      update();
+    }
+    toggle.onclick=()=>show(panel.hidden);
+    panel.onchange=sync;
+    panel.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      boxes.forEach(x=>x.checked=b.value==='all');
+      sync();
+    });
+    const outside=e=>{if(!toggle.parentElement.contains(e.target))show(false)};
+    document.addEventListener('pointerdown',outside);
+    cleanupChooser=()=>document.removeEventListener('pointerdown',outside);
+    toggle.parentElement.onkeydown=e=>{if(e.key==='Escape'){show(false);toggle.focus()}};
+    toggle.parentElement.onfocusout=e=>{if(e.relatedTarget&&!toggle.parentElement.contains(e.relatedTarget))show(false)};
+    sync();
+  }
   function render(){
     const el=document.getElementById('leagueView');
     const rosters=COLROSTERS_STATIC['2026-27'];
@@ -187,13 +229,22 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       return;
     }
     const wasOpen=el.querySelector('.rm-settings')?.open;
-    el.innerHTML=reportTabsHtml()+`<div id="rm-view"><div class="rm-card rm-top"><h3 style="margin-bottom:12px">Assumptions</h3>${controls()}</div>
+    el.innerHTML=reportTabsHtml()+`<div id="rm-view"><div class="rm-card rm-top"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <h3>Assumptions</h3>
+      <div class="league-conf-chooser" style="margin-left:auto">
+        <button type="button" class="league-conf-toggle" aria-expanded="false" aria-controls="rm-confs"><span>All conferences</span> ▾</button>
+        <div class="league-conf-panel" id="rm-confs" hidden>
+          <div class="league-conf-actions"><button type="button" value="all">Select all</button><button type="button" value="none">Clear</button></div>
+          ${LEAGUE_GROUP_ORDER.map(g=>`<label class="league-conf-opt"><input type="checkbox" value="${esc(g)}" ${!opt.confs||opt.confs.includes(g)?'checked':''}><span>${esc(g)}</span></label>`).join('')}
+        </div>
+      </div>
+    </div>${controls()}</div>
       <div class="rm-output"></div>
       <details class="rm-card rm-notes"><summary>Model assumptions and limits</summary>
       <p>2026–27 rosters include Saint Anselm. From 2027 the model excludes its players and commitments. The league size change applies once to the full 2026 roster total. Team cap limits still use each remaining school's 2026 roster size. Redshirts follow their listed class. F/D players count once as forwards.</p>
-      <p>2027 intake uses named commits. From 2028, intake fills openings with at least the known 2028 commitments. Each season adds 4.75 sophomores, 3.75 juniors and 0.5 seniors before rounding. D1 transfers stay in the league. The first fifth-year class includes the current graduate and fifth-year count plus the extra players above. Later seasons use the same percentage of seniors.</p>
-      <p>The baseline keeps all known commitments. The two retention settings affect international commitments only. Before scenario adjustments, open recruits follow team size and the 2025 and 2026 commit mix. Position splits use known commitments, then proportional estimates. Changing the cap changes the mix, not total intake.</p>
-      <p>Each team’s allowance rounds down using its 2026 roster size. Canada counts as international. TopShelf eligibility overrides take precedence over home country, a proxy for status. Returners have priority. Excess returners are replaced outside freshman intake. The model assumes no early adjustment beyond the controls and no redistribution between teams. Treat the first cap year as a stress test.</p></details></div>`;
+      <p>Filters show a share of the league forecast. Each school starts with its own roster and position mix. The league size change and extra fifth years are league-wide. The 2027 class uses named commitments. From 2028 each school fills its own vacancies, prioritizing positions below target. Commitments can put a school over target. Each season adds 4.75 sophomores, 3.75 juniors and 0.5 seniors before rounding. D1 transfers stay in the league. The first fifth-year class includes the current graduate and fifth-year count plus the extra players above. Later seasons use the same percentage of league seniors. Ivy schools have no projected fifth years. Ivy seniors can transfer out. The league pool is allocated to non-Ivy schools in proportion to their senior classes. Individual transfers are not predicted.</p>
+      <p>The baseline keeps all known commitments. The two retention settings affect international commitments only. Before scenario adjustments, open spots follow each school's 2025 and 2026 commitment mix. School estimates are rounded before conference totals are combined. Changing the cap changes the mix, not total intake.</p>
+      <p>Each team’s allowance rounds down using its 2026 roster size. Canada counts as international. TopShelf eligibility overrides take precedence over home country, a proxy for status. Returners have priority. Excess returners are replaced outside freshman intake. The model assumes no early adjustment beyond the controls and no redistribution of unused cap space between teams. Treat the first cap year as a stress test.</p></details></div>`;
     wireReportTabs(el);
     const strip=el.querySelector('.report-tabs');
     strip.scrollLeft=strip.scrollWidth;
@@ -202,13 +253,20 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     function update(){
       view.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.choice])===b.dataset.value)));
       const data=forecast(rosters,RECRUITS,opt,capRosterBucket,capCommitBucket);
-      view.querySelector('.rm-target').textContent='Roster target: '+num(data[1].capacity)+' players.';
-      data.teams=Object.keys(rosters).filter(k=>k!=="Saint Anselm").length;
+      view.querySelector('.rm-target').textContent='Selected roster target: '+num(data[1].capacity)+' players.';
+      if(opt.confs.length<LEAGUE_GROUP_ORDER.length && Object.keys(rosters).some(s=>!LEAGUE_GROUP_ORDER.includes(leagueGroupFor(s)))){
+        view.querySelector('.rm-output').innerHTML='<p class="rm-card">Conference data unavailable. Select all conferences or refresh CollegeView.</p>';
+        return;
+      }
+      if(!data.teams){
+        view.querySelector('.rm-output').innerHTML='<p class="rm-card">Select a conference to see projections.</p>';
+        return;
+      }
       draw(view.querySelector('.rm-output'),data);
     }
     view.onclick=e=>{
       const b=e.target.closest('button');
-      if(!b)return;
+      if(!b||b.closest('.league-conf-chooser'))return;
       if(b.classList.contains('rm-reset')){opt={...defaults};render();return;}
       const key=b.dataset.choice;
       opt[key]=key==='pos'?b.dataset.value:Number(b.dataset.value);
@@ -225,7 +283,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       const field=e.target;
       if(field.type==='number')field.value=opt[field.dataset.key];
     };
-    update();
+    chooser(view,update);
   }
   return {render,forecast};
 })();
