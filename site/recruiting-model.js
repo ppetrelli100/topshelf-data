@@ -111,16 +111,16 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   function controls(){
     const group=(key,items)=>`<div class="rm-seg">${items.map(v=>`<button type="button" data-choice="${key}" data-value="${v}" aria-pressed="${opt[key]===v}">${v}${key==='cap'?'%':''}</button>`).join('')}</div>`;
     const field=(key,title,max=100,min=0,suffix='%')=>`<label>${title}<span class="rm-field"><input aria-label="${title}" type="number" min="${min}" max="${max}" step="1" data-key="${key}" value="${opt[key]}">${suffix}</span></label>`;
-    return `<div class="rm-controls">
+    return `<div class="rm-controls" style="column-gap:10px">
       <div>Position${group('pos',['All','F','D','G'])}</div>
       <div>International cap <input type="checkbox" aria-label="Apply cap" data-key="enabled" ${opt.enabled?'checked':''}>${group('cap',[15,20,25,30])}</div>
       ${field('cap','Custom cap')}${field('start','First season',2035,2027,'')}${field('extra','Extra fifth years',200,0,'')}
+      ${field('keep27','Keep 2027 intl. commits')}${field('keep28','Keep 2028 intl. commits')}
       <div>Through${group('end',[2031,2035])}</div>
       <button type="button" class="rm-reset">Reset</button>
     </div>
-    <details class="rm-settings"><summary>Attrition and international commitments</summary><div class="rm-controls">
+    <details class="rm-settings"><summary>Attrition by class</summary><div class="rm-controls">
       ${field('loss0','After freshman year')}${field('loss1','After sophomore year')}${field('loss2','After junior year')}
-      ${field('keep27','Keep 2027 commits')}${field('keep28','Keep 2028 commits')}
     </div></details>`;
   }
   function draw(root,data){
