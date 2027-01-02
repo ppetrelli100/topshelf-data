@@ -31,7 +31,9 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       carry:[1,2,3,4].map(k=>international.filter(p=>grade(p)===k).length)};
   });
   const continuing=teams.flatMap(t=>t.list);
-  const capacity=continuing.length, targets=counts(continuing);
+  // This is a one-time league target change, not another deduction from the continuing schools.
+  const capacity=actual.length+opt.leagueChange;
+  const targets=split(capacity,counts(continuing));
   const original=matrix(actual);
   let prev=matrix(continuing);
   const fifth=sum(original[4])+opt.extra;
@@ -61,7 +63,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const base=[0,0],policy=[0,0];
     let over=0,excess=0;
     for(const t of teams){
-      const weight=t.n/capacity;
+      const weight=t.n/continuing.length;
       const incoming=y<=2028?t.arrivals(y):[];
       const incomingGroups=groups(incoming,commitGeo);
       const returningIntl=indices.map(j=>t.carry[j]*retain[j]+additions[j]*weight*sum(t.shares));
@@ -101,7 +103,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   return output;
 }
-  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,loss0:9,loss1:10,loss2:7,keep27:100,keep28:100};
+  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:100};
   let opt={...defaults};
   const names=['Freshmen','Sophomores','Juniors','Seniors','Fifth years'];
   const colors=['#748393','#435670','#557797','#266887','#153f58','#ffb54c','#08776e','#5a4b92','#9c3963','#813d40','#1c719d','#6a6a34','#376354','#7b4a84'];
@@ -120,7 +122,9 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     </div>
     <details class="rm-settings"><summary>Attrition by class</summary><div class="rm-controls">
       ${field('loss0','After freshman year')}${field('loss1','After sophomore year')}${field('loss2','After junior year')}
-    </div></details>`;
+      ${field('leagueChange','League size change',0,-999,' spots')}
+    </div>
+    <p style="margin-top:10px">Default −27 for Saint Anselm leaving D1 in 2027. <strong class="rm-target"></strong> Enter 0 to keep the original league size across the remaining programs. The 2027 class follows named commitments.</p></details>`;
   }
   function draw(root,data){
     const n=xs=>opt.pos==='All'?xs.reduce((a,b)=>a+b,0):xs['FDG'.indexOf(opt.pos)];
@@ -166,6 +170,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
         <div class="rm-pair">${[r.base,r.policy].map((v,i)=>`<div>${column(v,high,r.year+' '+(i?'Scenario':'No cap')+' · '+geo.map((name,k)=>name+' '+v[k]).join(', '),geo,palette,true)}<small>${i?(opt.enabled&&r.year>=opt.start?opt.cap+'%':'Scenario'):'No cap'}</small></div>`).join('')}</div>
         <b>${r.year}</b><span class="rm-delta">${signed(r.gain)} US</span></div>`).join('')}</div></div>
       <p class="rm-insight">${schoolNote}</p>
+      <p>Cap Exposure rolls forward known players. This forecast includes attrition, fifth years and new recruits. Even at 0% retention, uncommitted spots can go to international players. A team counts as over if its projected count exceeds the limit before rounding.</p>
       ${table(future,[...['base','policy'].flatMap(k=>geo.map((label,i)=>[(k==='base'?'No cap':'Scenario')+' · '+label,r=>r[k][i]])),['Additional US',r=>signed(r.gain)],['Teams above cap',r=>r.over]])}
     </section>`;
     root.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i]);
@@ -183,7 +188,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     el.innerHTML=reportTabsHtml()+`<div id="rm-view"><div class="rm-card rm-top">${controls()}<div class="rm-summary" aria-live="polite"></div></div>
       <div class="rm-output"></div>
       <details class="rm-card rm-notes"><summary>Model assumptions and limits</summary>
-      <p>2026–27 rosters include Saint Anselm. From 2027 its players, places and commitments leave the model. Redshirts follow their listed class. F/D players count once as forwards.</p>
+      <p>2026–27 rosters include Saint Anselm. From 2027 the model excludes its players and commitments. The league size change applies once to the full 2026 roster total. Team cap limits still use each remaining school's 2026 roster size. Redshirts follow their listed class. F/D players count once as forwards.</p>
       <p>2027 intake uses named commits. From 2028, intake fills openings with at least the known 2028 commitments. Each season adds 4.75 sophomores, 3.75 juniors and 0.5 seniors before rounding. D1 transfers stay in the league. The first fifth-year class includes the current graduate and fifth-year count plus the extra players above. Later seasons use the same percentage of seniors.</p>
       <p>The baseline keeps all known commitments. The two retention settings affect international commitments only. Open recruits follow team size and the 2025 and 2026 commit mix. Position splits use known commitments, then proportional estimates. Changing the cap changes the mix, not total intake.</p>
       <p>Each team’s allowance rounds down using its 2026 roster size. Canada counts as international. TopShelf eligibility overrides take precedence over home country, a proxy for status. Returners have priority. Excess returners are replaced outside freshman intake. The model assumes no early adjustment beyond the controls and no redistribution between teams. Treat the first cap year as a stress test.</p></details></div>`;
@@ -195,6 +200,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     function update(){
       view.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.choice])===b.dataset.value)));
       const data=forecast(rosters,RECRUITS,opt,capRosterBucket,capCommitBucket);
+      view.querySelector('.rm-target').textContent='Roster target: '+num(data[1].capacity)+' players.';
       data.teams=Object.keys(rosters).filter(k=>k!=="Saint Anselm").length;
       draw(view.querySelector('.rm-output'),data);
     }
