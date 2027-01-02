@@ -38,7 +38,7 @@
   .ms-table .ms-pos{text-align:center}
   .ms-n{font-size:12.5px; font-weight:800; border-radius:999px; padding:2px 10px; white-space:nowrap}
   .ms-n.zero{color:var(--muted); background:#eef0f3; font-weight:600}
-  .ms-n.pos-F{background:#3b5a8a; color:#fff} .ms-n.pos-D{background:#b84b00; color:#fff} .ms-n.pos-G{background:#3a7a5a; color:#fff}
+  .ms-n.pos-F{background:#dbe5f5; color:#2c4770; box-shadow:inset 0 0 0 2px #3b5a8a} .ms-n.pos-D{background:#fde3cf; color:#a34000; box-shadow:inset 0 0 0 2px #b84b00} .ms-n.pos-G{background:#d6eee1; color:#2a5f45; box-shadow:inset 0 0 0 2px #3a7a5a}
   .ms-com{font-size:12px; color:var(--muted)}
   summary .ms-com{margin-left:14px}
   .ms-wrap{overflow-x:auto; border-top:1px solid var(--line-soft)}
