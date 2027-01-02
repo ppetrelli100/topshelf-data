@@ -15,11 +15,13 @@
   let STATS = null, LOADING = null;
 
   const css = `
-  .ms-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:0 2px 14px}
-  .ms-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+  .ms-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin:0 2px 14px; overflow:hidden}
+  .ms-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 14px; cursor:pointer; user-select:none}
+  .ms-head:hover{background:#f6f7f5}
   .ms-head b{font-size:14px}
+  .ms-head b::before{content:attr(data-arrow); display:inline-block; width:18px; color:var(--muted)}
   .ms-link{font:inherit; font-size:12.5px; color:var(--accent); background:none; border:0; padding:0; cursor:pointer}
-  .ms-confs{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; margin-top:12px}
+  .ms-confs{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; padding:4px 14px 12px}
   .ms-confs label{display:flex; align-items:center; gap:7px; font-size:13px; padding:3px 0; cursor:pointer}
   .ms-confs label.ms-conf{font-weight:800; border-bottom:1px solid var(--line-soft); margin-bottom:3px; padding-bottom:5px}
   .ms-controls{display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin:0 2px 14px}
@@ -150,7 +152,7 @@
   function pickerHtml(gs){
     const open = S.picker === null ? !S.schools.size : S.picker;
     return `<div class="ms-card">
-      <div class="ms-head"><b>Schools <span class="ms-com">${S.schools.size} selected</span></b>
+      <div class="ms-head" data-ms-head><b data-arrow="${open?"\u25BE":"\u25B8"}">Schools <span class="ms-com">${S.schools.size} selected</span></b>
         <span><button type="button" class="ms-link" data-ms-picker>${open?"Hide list":"Choose schools"}</button>${open?` · <button type="button" class="ms-link" data-ms-all>Select all</button> · <button type="button" class="ms-link" data-ms-clear>Clear</button>`:""}</span></div>
       ${open?`<div class="ms-confs">${gs.map(([g,list])=>`<div>
         <label class="ms-conf"><input type="checkbox" data-ms-conf="${esc(g)}" ${list.every(s=>S.schools.has(s))?"checked":""}> ${esc(g)}</label>
@@ -226,7 +228,7 @@
     const redo = ()=>{ save(); render(); };
     // ticking the first school must not fold the list away under her cursor
     const keepOpen = ()=>{ if(S.picker===null) S.picker = true; };
-    on("[data-ms-picker]","click", ()=>{ S.picker = !(S.picker===null ? !S.schools.size : S.picker); render(); });
+    el.querySelector("[data-ms-head]").addEventListener("click", e=>{ if(e.target.closest("[data-ms-all],[data-ms-clear]")) return; S.picker = !(S.picker===null ? !S.schools.size : S.picker); render(); });
     on("[data-ms-all]","click", ()=>{ keepOpen(); ALL_SCHOOLS.forEach(s=>S.schools.add(s)); redo(); });
     on("[data-ms-clear]","click", ()=>{ keepOpen(); S.schools.clear(); redo(); });
     on("[data-ms-school]","change", n=>{ keepOpen(); S.schools[n.checked?"add":"delete"](n.dataset.msSchool); redo(); });
