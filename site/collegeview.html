@@ -3404,7 +3404,7 @@ async function checkModelAccess(){
   try{
     const r=await fetch("/cdn-cgi/access/get-identity",{credentials:"same-origin",cache:"no-store",redirect:"error"});
     const user=r.ok?await r.json():null;
-    if(!["mjebben@gmail.com","paulash@gmail.com"].includes(String(user?.email||"").trim().toLowerCase())) throw Error();
+    if(!["mjebben@gmail.com","paulash@gmail.com","simeen21@yahoo.com"].includes(String(user?.email||"").trim().toLowerCase())) throw Error();
     await new Promise((resolve,reject)=>{
       const script=document.createElement("script");
       script.src="/model-access?v=1";

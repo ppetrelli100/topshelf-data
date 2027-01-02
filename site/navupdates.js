@@ -1,7 +1,7 @@
 /* Reveals the "Updates" nav link only for allow-listed signed-in users.
    Cosmetic only: the real lock is the Cloudflare Access policy on updates.html. */
 (function(){
-  var OK=["paulash@gmail.com","mjebben@gmail.com"];
+  var OK=["paulash@gmail.com","mjebben@gmail.com","simeen21@yahoo.com"];
   var a=document.getElementById("navUpdates");
   try{
     fetch("/cdn-cgi/access/get-identity",{credentials:"same-origin"})

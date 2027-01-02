@@ -1,5 +1,5 @@
 // Validate this site's Access session with Cloudflare. Never accept a client email header.
-const allowed = new Set(["mjebben@gmail.com", "paulash@gmail.com"]);
+const allowed = new Set(["mjebben@gmail.com", "paulash@gmail.com", "simeen21@yahoo.com"]);
 export async function onRequest({request}) {
   const headers = {"Cache-Control":"private, no-store", "Content-Type":"text/plain; charset=utf-8", "X-Content-Type-Options":"nosniff"};
   const deny = () => new Response("Recruiting Model access denied", {status:403, headers});
