@@ -25,7 +25,8 @@
   .ms-controls{display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin:0 2px 14px}
   .ms-controls .season-bar{margin:0}
   .ms-lbl{font-size:12px; font-weight:700; color:var(--muted)}
-  .ms-total{font-size:13px; margin:0 2px 10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px}
+  .ms-total{font-size:13px; margin:0 2px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px}
+  .ms-big{display:inline-block; font-size:20px; font-weight:800; background:var(--ink); color:#fff; border-radius:8px; padding:5px 14px; margin-right:6px}
   .ms-school{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin:0 2px 10px; overflow:hidden}
   .ms-school summary{display:flex; align-items:center; flex-wrap:wrap; row-gap:6px; padding:10px 14px; cursor:pointer; list-style:none}
   .ms-school summary::-webkit-details-marker{display:none}
@@ -202,7 +203,7 @@
         ${list.length?`<div class="ms-wrap"><table class="ms-table"><colgroup><col class="c-no"><col class="c-pl"><col class="c-pos"><col class="c-flag"><col class="c-ht"><col class="c-gp"><col><col></colgroup><thead><tr><th class="ms-no">#</th><th>Leaving</th><th class="ms-pos">Pos</th><th>Flag</th><th>Ht</th><th class="ms-gp">GP</th><th>Ice time / game</th><th>G + A = PTS</th></tr></thead><tbody>${playerRows(d.school, list, maxToi, maxPts)}</tbody></table></div>`:""}
       </details>`;
     }).join("");
-    return `<div class="ms-total"><span><b>${all.length}</b> opening${all.length===1?"":"s"} at ${picked.length} school${picked.length===1?"":"s"} for ${seasonOf(S.year)}${sel.length>1?": "+sel.map(x=>count(all,x)+" "+x).join(" · "):""}${season?` <span class="ms-com">· GP, ice time and points: ${esc(season)} season</span>`:""}</span>
+    return `<div class="ms-total"><span><b class="ms-big">${all.length} opening${all.length===1?"":"s"}</b> at ${picked.length} school${picked.length===1?"":"s"} for ${seasonOf(S.year)}${sel.length>1?": "+sel.map(x=>count(all,x)+" "+x).join(" · "):""}</span>
         <span><button type="button" class="ms-link" data-ms-open="1">Expand all</button> · <button type="button" class="ms-link" data-ms-open="0">Collapse all</button></span></div>
       ${cards}
       <div class="ms-foot">Openings = players whose eligibility ends before fall ${S.year}. Transfers and extra (5th) years that aren't announced yet are not predicted.<br>
