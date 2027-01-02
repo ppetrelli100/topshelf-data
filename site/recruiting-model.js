@@ -105,7 +105,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   return output;
 }
-  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:100,open28:0,intlFifth:0};
+  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:0,open28:0,intlFifth:0};
   let opt={...defaults};
   const names=['Freshmen','Sophomores','Juniors','Seniors','Fifth years'];
   const colors=['#748393','#435670','#557797','#266887','#153f58','#ffb54c','#08776e','#5a4b92','#9c3963','#813d40','#1c719d','#6a6a34','#376354','#7b4a84'];
