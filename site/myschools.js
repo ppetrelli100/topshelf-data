@@ -36,7 +36,12 @@
   .ms-n.zero{color:var(--muted); font-weight:600}
   .ms-com{font-size:12px; color:var(--muted)}
   .ms-wrap{overflow-x:auto; border-top:1px solid var(--line-soft)}
-  table.ms-table{border-collapse:collapse; width:100%; font-size:13px; white-space:nowrap}
+  table.ms-table{border-collapse:collapse; width:100%; min-width:820px; table-layout:fixed; font-size:13px; white-space:nowrap}
+  .ms-table col.c-no{width:44px} .ms-table col.c-pl{width:230px} .ms-table col.c-pos{width:54px} .ms-table col.c-flag{width:58px} .ms-table col.c-ht{width:56px} .ms-table col.c-gp{width:52px}
+  .ms-table td{overflow:hidden; text-overflow:ellipsis}
+  .ms-table .ms-gp{text-align:right; padding-right:16px; font-variant-numeric:tabular-nums}
+  .ms-table th.ms-gp{text-align:right}
+  .ms-logo{width:30px; height:30px; object-fit:contain; flex-shrink:0}
   .ms-table th{font-size:11px; color:var(--muted); text-align:left; padding:6px 8px; background:#f6f7f5}
   .ms-table td{padding:5px 8px; border-top:1px solid var(--line-soft)}
   .ms-table .ms-no{width:26px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
@@ -44,9 +49,9 @@
   .ms-table .ms-yr{font-size:10.5px; color:var(--muted); font-weight:600; margin-left:5px}
   .ms-flags img{width:17px; height:auto; margin-right:2px; vertical-align:middle; box-shadow:0 0 0 1px var(--line)}
   .ms-bar{display:flex; align-items:center; gap:7px; font-variant-numeric:tabular-nums}
-  .ms-track{display:flex; width:170px; height:14px; background:var(--line-soft); border-radius:3px; overflow:hidden}
+  .ms-track{display:flex; flex:1 1 auto; max-width:220px; height:14px; background:var(--line-soft); border-radius:3px; overflow:hidden}
   .ms-track i{display:block; height:100%; font-style:normal; font-size:10px; font-weight:700; line-height:14px; text-align:center; overflow:hidden}
-  .ms-track.pts{width:130px}
+  .ms-bar b{flex:0 0 40px}
   .ms-es{background:var(--accent)} .ms-pp{background:#2f9e6b} .ms-pk{background:#8da6e8}
   .ms-g{background:#1d4ed8; color:#fff} .ms-a{background:#a9c0f5; color:#15181d}
   .ms-key{display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 4px 0 10px; vertical-align:baseline}
@@ -54,15 +59,19 @@
   @media (max-width:700px){
     .ms-confs{grid-template-columns:repeat(2,1fr)}
     .ms-name{min-width:0}
-    table.ms-table, .ms-table tbody{display:block}
-    .ms-table thead{display:none}
-    .ms-table tr{display:grid; grid-template-columns:24px 1fr 34px 38px 34px; align-items:center; padding:7px 10px 8px; border-top:1px solid var(--line-soft)}
+    table.ms-table, .ms-table tbody{display:block; min-width:0}
+    .ms-table thead, .ms-table colgroup{display:none}
+    .ms-table tr{display:grid; grid-template-columns:24px 1fr 26px 28px 40px 40px; align-items:center; padding:7px 10px 8px; border-top:1px solid var(--line-soft)}
     .ms-table td{padding:0 3px; border:0; min-width:0}
     .ms-table .ms-pl{overflow:hidden; text-overflow:ellipsis}
-    .ms-table td.ms-toi{grid-column:2 / 6; margin-top:6px}
-    .ms-table td.ms-pts{grid-column:2 / 6; margin-top:4px}
-    .ms-track, .ms-track.pts{width:auto; flex:1 1 auto}
-    .ms-bar b{width:40px; text-align:right}
+    .ms-table td.ms-gp{padding-right:0; font-size:11.5px; color:var(--muted)}
+    .ms-table td.ms-gp:not(:empty)::after{content:" GP"}
+    .ms-table td{text-overflow:clip}
+    .ms-table .ms-pl{text-overflow:ellipsis}
+    .ms-table td.ms-toi{grid-column:2 / 7; margin-top:6px}
+    .ms-table td.ms-pts{grid-column:2 / 7; margin-top:4px}
+    .ms-track{max-width:none}
+    .ms-bar b{text-align:right}
     .ms-wrap{overflow:visible}
   }`;
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
@@ -143,8 +152,9 @@
     return list.map(p=>{
       const st = statsFor(p, school), m = MASTER_BY_PK[p.pk] || {};
       const flags = citizenFlags(p), yr = nowClass(school, p);
-      let toi = '<span class="ms-com">—</span>', pts = '<span class="ms-com">—</span>';
+      let gp = "", toi = '<span class="ms-com">—</span>', pts = '<span class="ms-com">—</span>';
       if(st && st.gp){
+        gp = st.gp;
         const es = Math.max(0, st.toi-st.pp-st.pk)/st.gp, pp = st.pp/st.gp, pk = st.pk/st.gp;
         const tip = `${st.gp} games (${st.src===1?"Hudl":"TPE"}) · even strength ${clock(es)}, power play ${clock(pp)}, penalty kill ${clock(pk)}`;
         toi = `<span class="ms-bar" title="${tip}"><span class="ms-track">${seg("ms-es",es,maxToi)}${seg("ms-pp",pp,maxToi)}${seg("ms-pk",pk,maxToi)}</span><b>${clock(st.toi/st.gp)}</b></span>`;
@@ -156,7 +166,7 @@
         <td><span class="mv-pos pos-${esc(posParts(p)[0])}" style="display:inline-block">${esc(p.pos)}</span></td>
         <td class="ms-flags" title="${esc(flags.map(c=>FLAG_NAMES[c]).join(" / "))}">${flags.map(c=>`<img src="flags/${c}.svg" alt="${esc(FLAG_NAMES[c])}" loading="lazy">`).join("")}</td>
         <td>${esc(normHt(p.ht || m.Height))}</td>
-        <td class="ms-toi">${toi}</td><td class="ms-pts">${pts}</td></tr>`;
+        <td class="ms-gp">${gp}</td><td class="ms-toi">${toi}</td><td class="ms-pts">${pts}</td></tr>`;
     }).join("");
   }
 
@@ -170,21 +180,23 @@
     const count = (list, x) => list.filter(p=>countPos(p)===x).length;
     const all = data.flatMap(d=>d.out||[]);
     const order = p => POS.indexOf(countPos(p));
+    const season = STATS && STATS.season ? STATS.season.replace("\u2013","-") : "";
+    const logo = s => `<img class="ms-logo" src="${LOGO_BASE + encodeURIComponent(logoFilename(s))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
     const cards = data.map(d=>{
-      if(!d.out) return `<div class="ms-school"><summary style="display:flex;gap:10px;padding:10px 14px"><span class="ms-name">${esc(d.school)}</span><span class="ms-com">No roster for this school</span></summary></div>`;
+      if(!d.out) return `<div class="ms-school"><summary style="display:flex;gap:10px;padding:10px 14px">${logo(d.school)}<span class="ms-name">${esc(d.school)}</span><span class="ms-com">No roster for this school</span></summary></div>`;
       const list = d.out.slice().sort((a,b)=>order(a)-order(b) || ((s=>s&&s.gp?s.toi/s.gp:0)(statsFor(b,d.school)) - (s=>s&&s.gp?s.toi/s.gp:0)(statsFor(a,d.school))));
       const chips = sel.map(x=>{ const n = count(d.out,x); return `<span class="ms-n${n?"":" zero"}">${n} ${x} open</span>`; }).join("");
       const com = d.com.length ? `<span class="ms-com">Already committed for ${seasonOf(S.year)}: ${d.com.map(c=>nameLink(c.name,c.pk)+" ("+esc(c.pos)+")").join(", ")}</span>` : "";
       return `<details class="ms-school" data-ms-det="${esc(d.school)}" ${S.shut.has(d.school)?"":"open"}>
-        <summary><span class="ms-name">${esc(d.school)}</span>${chips}${com}</summary>
-        ${list.length?`<div class="ms-wrap"><table class="ms-table"><thead><tr><th class="ms-no">#</th><th>Leaving</th><th>Pos</th><th>Flag</th><th>Ht</th><th>Ice time / game</th><th>G + A = PTS</th></tr></thead><tbody>${playerRows(d.school, list, maxToi, maxPts)}</tbody></table></div>`:""}
+        <summary>${logo(d.school)}<span class="ms-name">${esc(d.school)}</span>${chips}${com}</summary>
+        ${list.length?`<div class="ms-wrap"><table class="ms-table"><colgroup><col class="c-no"><col class="c-pl"><col class="c-pos"><col class="c-flag"><col class="c-ht"><col class="c-gp"><col><col></colgroup><thead><tr><th class="ms-no">#</th><th>Leaving</th><th>Pos</th><th>Flag</th><th>Ht</th><th class="ms-gp">GP</th><th>Ice time / game</th><th>G + A = PTS</th></tr></thead><tbody>${playerRows(d.school, list, maxToi, maxPts)}</tbody></table></div>`:""}
       </details>`;
     }).join("");
-    return `<div class="ms-total"><span><b>${all.length}</b> opening${all.length===1?"":"s"} at ${picked.length} school${picked.length===1?"":"s"} for ${seasonOf(S.year)}${sel.length>1?": "+sel.map(x=>count(all,x)+" "+x).join(" · "):""}</span>
+    return `<div class="ms-total"><span><b>${all.length}</b> opening${all.length===1?"":"s"} at ${picked.length} school${picked.length===1?"":"s"} for ${seasonOf(S.year)}${sel.length>1?": "+sel.map(x=>count(all,x)+" "+x).join(" · "):""}${season?` <span class="ms-com">· GP, ice time and points: ${esc(season)} season</span>`:""}</span>
         <span><button type="button" class="ms-link" data-ms-open="1">Expand all</button> · <button type="button" class="ms-link" data-ms-open="0">Collapse all</button></span></div>
       ${cards}
       <div class="ms-foot">Openings = players whose eligibility ends before fall ${S.year}. Transfers and extra (5th) years that aren't announced yet are not predicted.<br>
-        ${STATS && STATS.failed ? "Ice time and scoring couldn't be loaded." : STATS ? `Ice time and scoring: ${esc(STATS.season)} season to date.<span class="ms-key ms-es"></span>even strength<span class="ms-key ms-pp"></span>power play<span class="ms-key ms-pk"></span>penalty kill<span class="ms-key ms-g"></span>goals<span class="ms-key ms-a"></span>assists` : "Loading ice time…"}</div>`;
+        ${STATS && STATS.failed ? "Ice time and scoring couldn't be loaded." : STATS ? `GP, ice time and scoring: ${esc(season)} season to date.<span class="ms-key ms-es"></span>even strength<span class="ms-key ms-pp"></span>power play<span class="ms-key ms-pk"></span>penalty kill<span class="ms-key ms-g"></span>goals<span class="ms-key ms-a"></span>assists` : "Loading ice time…"}</div>`;
   }
 
   function render(){
