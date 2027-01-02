@@ -1,5 +1,15 @@
 // CollegeView league report. Calculate from the shared feeds on every refresh.
 const RecruitingModel = (function makeRecruitingModel(){
+// ColRosters, four transitions from 2022-23 to 2026-27, continuing programs.
+// [missing from next D1 season, Fr/So/Jr player-seasons], grouped by origin.
+const historyLoss={
+  'ECAC-Ivy':[32,465], 'ECAC-Other':[23,425], 'Hockey East':[37,715],
+  WCHA:[32,542], AHA:[49,428], NEWHA:[72,549]
+};
+function historical(g){
+  const [lost,total]=historyLoss[g] || [245,3124];
+  return lost/total;
+}
 function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   const sum = xs => xs.reduce((a,b)=>a+b,0);
   const pos = p => /^(G|GK)$/.test(p.pos)?2:/^(D|LD|RD)$/.test(p.pos)?1:0;
@@ -38,7 +48,28 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   const original=matrix(actual);
   const fifth=sum(original[4])+opt.extra;
   const rate=ratio(fifth,sum(original[3]));
-  const retain=indices.map(j=>1-opt['loss'+j]/100);
+  const groupsByTeam=teams.map(t=>leagueGroupFor(t.name));
+  const conferences=Object.keys(historyLoss);
+  // Reweight each class before filtering. Saturate at 100% for extreme inputs.
+  function classRates(j){
+    const target=opt['loss'+j]/100;
+    const weights=teams.map(t=>sum(t.prev[j]));
+    const total=sum(weights);
+    const rates={};
+    if(!opt.adjustLoss || !total || target===0 || target===1){
+      for(const g of conferences) rates[g]=target;
+      return rates;
+    }
+    const shares=conferences.map(g=>sum(weights.map((w,i)=>groupsByTeam[i]===g?w:0))/total);
+    let lo=0,hi=1/Math.min(...conferences.map(historical));
+    for(let step=0;step<48;step++){
+      const mid=(lo+hi)/2;
+      const loss=sum(conferences.map((g,k)=>shares[k]*Math.min(1,mid*historical(g))));
+      if(loss<target)lo=mid;else hi=mid;
+    }
+    for(const g of conferences) rates[g]=Math.min(1,hi*historical(g));
+    return rates;
+  }
   const additions=[4.75,3.75,0.5];
   const output=[{year:2026,classes:matrix(Object.entries(rosters).filter(([name])=>selected(name)).flatMap(([,list])=>list))}];
   output.teams=teams.filter(t=>selected(t.name)).length;
@@ -53,12 +84,14 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     const eligible=teams.map((t,i)=>t.ivy?0:seniors[i]);
     const fifths=apportion(fifthCount,sum(eligible)?eligible:teams.map(t=>t.ivy?0:t.n),y);
     // Balance rounding across schools instead of rounding small losses to zero at each school.
+    const rates=indices.map(classRates);
+    const retain=(i,j)=>1-(rates[j][groupsByTeam[i]]??opt['loss'+j]/100);
     const returning=indices.map(j=>{
-      const values=teams.map(t=>sum(t.prev[j])*retain[j]+additions[j]*t.n/leagueSize);
+      const values=teams.map((t,i)=>sum(t.prev[j])*retain(i,j)+additions[j]*t.n/leagueSize);
       return apportion(Math.round(sum(values)),values,y+13*j);
     });
     const emptyMix=()=>indices.map(()=>[0,0,0]);
-    const row={year:y,classes:matrix([]),without:emptyMix(),withCap:emptyMix(),
+    const row={year:y,rates,classes:matrix([]),without:emptyMix(),withCap:emptyMix(),
       over:0,excess:0,capacity:0,committed:0,open:0};
     // Carry fractional rounding differences across schools within each position.
     const errors=[[],[]].map(()=>indices.map(()=>[0,0]));
@@ -73,7 +106,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       const added=apportion(free,sum(needs)?needs:t.positions,i+y);
       const fresh=indices.map(j=>known[j]+added[j]);
       const classes=[fresh,...promoted];
-      const returningIntl=indices.map(j=>Math.min(sum(promoted[j]),t.carry[j]*retain[j]+additions[j]*t.n/leagueSize*sum(t.shares)));
+      const returningIntl=indices.map(j=>Math.min(sum(promoted[j]),t.carry[j]*retain(i,j)+additions[j]*t.n/leagueSize*sum(t.shares)));
       returningIntl.push(fifthRate*fifths[i]*ratio(t.carry[3],seniors[i]));
       const limit=Math.floor(t.n*opt.cap/100+1e-9);
       const used=sum(returningIntl);
@@ -118,7 +151,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
   }
   return output;
 }
-  const defaults={pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:0,open28:0,intlFifth:0};
+  const defaults={adjustLoss:true,rateYear:2027,pos:'All',cap:20,enabled:true,start:2029,extra:60,leagueChange:-27,loss0:9,loss1:10,loss2:7,keep27:100,keep28:0,open28:0,intlFifth:0};
   let opt={...defaults};
   const names=['Freshmen','Sophomores','Juniors','Seniors','Fifth years'];
   const colors=['#748393','#435670','#557797','#266887','#153f58','#ffb54c','#08776e','#5a4b92','#9c3963','#813d40','#1c719d','#6a6a34','#376354','#7b4a84'];
@@ -140,6 +173,13 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
       ${field('leagueChange','League size change',0,-999,' spots')}
     </div>
     <p style="margin-top:10px">Default −27 for Saint Anselm leaving D1 in 2027. <strong class="rm-target"></strong> Enter 0 to keep the original league size across the remaining programs. The 2027 class follows named commitments.</p>
+    <label style="display:block;margin-top:12px;font-size:13px;font-weight:600"><input type="checkbox" data-key="adjustLoss" ${opt.adjustLoss?'checked':''}> Use historical conference attrition rates</label>
+    <details class="rm-data"><summary>Effective attrition by conference</summary>
+      <p>Historical rates count freshmen through juniors missing from all D1 rosters the following season, across 2022–23 to 2026–27. D1 transfers count as retained. Saint Anselm is excluded.</p>
+      <p>Each class keeps its league-wide rate before rounding. Conference rates adjust each year to reflect class sizes. Filters do not change the rates.</p>
+      <label style="font-size:13px">Entering season <select data-key="rateYear">${[2027,2028,2029,2030,2031].map(y=>`<option value="${y}" ${y===opt.rateYear?'selected':''}>${y}–${String(y+1).slice(-2)}</option>`).join('')}</select></label>
+      <div class="rm-scroll"><table><thead><tr><th>Conference</th><th>Historical</th><th>After Fr</th><th>After So</th><th>After Jr</th></tr></thead><tbody class="rm-rates"></tbody></table></div>
+    </details>
     <div class="rm-controls">
       ${field('open28','New 2028 intl. recruits')}
       ${field('intlFifth','Intl. fifth years from cap start')}
@@ -252,7 +292,17 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     view.querySelector('.rm-settings').open=!!wasOpen;
     function update(){
       view.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(String(opt[b.dataset.choice])===b.dataset.value)));
+      const ready=Object.keys(rosters).every(s=>Object.hasOwn(historyLoss,leagueGroupFor(s)));
+      if(!ready && opt.adjustLoss){
+        view.querySelector('.rm-output').innerHTML='<p class="rm-card">Waiting for conference data. Refresh CollegeView or turn off conference attrition to use league rates.</p>';
+        return;
+      }
       const data=forecast(rosters,RECRUITS,opt,capRosterBucket,capCommitBucket);
+      const rates=data.find(r=>r.year===opt.rateYear).rates;
+      const pct=x=>(100*x).toFixed(1)+'%';
+      view.querySelector('.rm-rates').innerHTML=LEAGUE_GROUP_ORDER.map(g=>
+        `<tr><th>${esc(g)}</th><td>${pct(historical(g))}</td>${rates.map(r=>`<td>${pct(r[g])}</td>`).join('')}</tr>`
+      ).join('');
       view.querySelector('.rm-target').textContent='Selected roster target: '+num(data[1].capacity)+' players.';
       if(opt.confs.length<LEAGUE_GROUP_ORDER.length && Object.keys(rosters).some(s=>!LEAGUE_GROUP_ORDER.includes(leagueGroupFor(s)))){
         view.querySelector('.rm-output').innerHTML='<p class="rm-card">Conference data unavailable. Select all conferences or refresh CollegeView.</p>';
@@ -275,7 +325,7 @@ function forecast(rosters, commits, opt, rosterGeo, commitGeo) {
     view.oninput=e=>{
       const input=e.target,key=input.dataset.key;
       if(!key||!input.validity.valid||input.value==='')return;
-      opt[key]=input.type==='checkbox'?input.checked:input.valueAsNumber;
+      opt[key]=input.type==='checkbox'?input.checked:Number(input.value);
       if(key==='cap'){opt.enabled=true;view.querySelector('[data-key=enabled]').checked=true;}
       update();
     };
